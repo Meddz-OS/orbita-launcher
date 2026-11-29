@@ -3,6 +3,8 @@ name: Build Windows
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -21,14 +23,15 @@ jobs:
       - run: npm run pack:win
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path dist/Orbita-win32-x64/* -DestinationPath "Orbita-${{ github.ref_name }}-win64.zip"
+        run: Compress-Archive -Path dist/Orbita-win32-x64/* -DestinationPath "Orbita-${{ github.event.release.tag_name || github.ref_name }}-win64.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: Orbita-win64
           path: Orbita-*-win64.zip
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name || github.ref_name }}
           files: Orbita-*-win64.zip
           generate_release_notes: true
