@@ -1,0 +1,328 @@
+'use strict';
+const { app, BrowserWindow, ipcMain, protocol, net, dialog, shell, globalShortcut } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { pathToFileURL } = require('url');
+
+const portable = require('./src/main/portable');
+// Precisa vir antes de qualquer outro módulo usar app.getPath('userData')
+portable.setup(app, { legacyDir: [path.join(app.getPath('appData'), 'Arcadia' + ' Launcher'), app.getPath('userData')] });
+const store = require('./src/main/store');
+const libraries = require('./src/main/libraries');
+const metadata = require('./src/main/metadata');
+const media = require('./src/main/media');
+const launcher = require('./src/main/launcher');
+const emulators = require('./src/main/emulators');
+const demo = require('./src/main/demo');
+const recompstore = require('./src/main/recompstore');
+
+const DEMO = process.argv.includes('--demo');
+if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
+]);
+
+let win = null;
+
+function send(channel, payload) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+}
+
+function createWindow() {
+  const s = store.getSettings();
+  win = new BrowserWindow({
+    width: 1600,
+    height: 900,
+    fullscreen: s.general.startFullscreen,
+    backgroundColor: '#07080c',
+    autoHideMenuBar: true,
+    show: false,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+      autoplayPolicy: 'no-user-gesture-required'
+    }
+  });
+  win.setMenu(null);
+  win.loadFile(path.join(__dirname, 'src', 'renderer', 'index.html'));
+  win.once('ready-to-show', () => win.show());
+  win.on('enter-full-screen', () => send('window:fullscreen', true));
+  win.on('leave-full-screen', () => send('window:fullscreen', false));
+  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+}
+
+app.whenReady().then(async () => {
+  store.init(app.getPath('userData'), { demo: DEMO });
+  recompstore.init(path.dirname(store.mediaDir()));
+  if (portable.state.migratedFrom) setTimeout(() => send('app:notice', `Sua biblioteca foi copiada de ${portable.state.migratedFrom} para a pasta do launcher.`), 3000);
+  if (!portable.state.portable && portable.state.reason === 'sem permissão de escrita') setTimeout(() => send('app:notice', 'A pasta do launcher não permite gravação (ex.: Arquivos de Programas). Os dados estão indo para o AppData. Mova o Orbita para outra pasta para usar o modo portátil.'), 3000);
+  if (DEMO) await demo.seed(store);
+
+  protocol.handle('media', (req) => {
+    // media://local/<gameId>/<file>  ou  media://file/<absolute path encoded>
+    const u = new URL(req.url);
+    let file;
+    if (u.host === 'local') {
+      const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+      file = path.join(store.mediaDir(), rel);
+      if (!file.startsWith(store.mediaDir())) return new Response('forbidden', { status: 403 });
+    } else if (u.host === 'file') {
+      file = decodeURIComponent(u.pathname.replace(/^\/+/, ''));
+      if (process.platform !== 'win32' && !file.startsWith('/')) file = '/' + file;
+      if (!/\.(png|jpe?g|webp|gif|ico|bmp|avif|mp3|ogg|oga|opus|flac|wav|m4a|aac|webm|mp4|m4v|mkv|mov)$/i.test(file)) return new Response('forbidden', { status: 403 });
+    } else if (u.host === 'theme') {
+      const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+      file = path.join(store.themesDir(), rel);
+    }
+    if (!file || !fs.existsSync(file)) return new Response('not found', { status: 404 });
+    if (/\.(mp4|m4v|webm|mkv|mov|mp3|ogg|oga|opus|flac|wav|m4a|aac)$/i.test(file)) return serveRange(file, req);
+    return net.fetch(pathToFileURL(file).toString());
+  });
+
+  createWindow();
+  const shotsArg = process.argv.find((a) => a.startsWith('--shots='));
+  if (shotsArg) require('./tools/shots')(win, shotsArg.slice(8));
+  registerIpc();
+
+  launcher.events.on('started', (g) => {
+    send('game:started', g);
+    const s = store.getSettings();
+    if (s.general.minimizeOnLaunch && win) win.minimize();
+  });
+  launcher.events.on('stopped', (info) => {
+    send('game:stopped', info);
+    send('library:changed', null);
+    const s = store.getSettings();
+    if (s.general.restoreOnExit && win) { win.restore(); win.focus(); if (s.general.startFullscreen) win.setFullScreen(true); }
+  });
+  metadata.events.on('progress', (p) => send('metadata:progress', p));
+  recompstore.events.on('progress', (p) => send('recomp:progress', p));
+  metadata.events.on('game-updated', (id) => send('game:updated', store.getGame(id)));
+
+  const s = store.getSettings();
+  if (!DEMO && s.general.syncOnStartup) {
+    setTimeout(() => runSync().catch((e) => console.error(e)), 1500);
+  }
+});
+
+app.on('window-all-closed', () => app.quit());
+
+let syncing = null;
+async function runSync() {
+  if (syncing) return syncing;
+  syncing = (async () => {
+    send('sync:progress', { stage: 'start', message: 'Sincronizando bibliotecas...' });
+    const result = await libraries.syncAll(store, (p) => send('sync:progress', p));
+    send('library:changed', null);
+    const s = store.getSettings();
+    if (s.metadata.autoDownload) {
+      const ids = store.listGames().filter((g) => metadata.needsMetadata(g)).map((g) => g.id);
+      if (ids.length) metadata.queue(ids, store);
+    }
+    send('sync:progress', { stage: 'done', message: `Biblioteca sincronizada: ${result.added} novos, ${result.updated} atualizados.`, result });
+    return result;
+  })();
+  try { return await syncing; } finally { syncing = null; }
+}
+
+function registerIpc() {
+  ipcMain.handle('app:info', () => ({
+    version: app.getVersion(), platform: process.platform, demo: DEMO,
+    mediaBase: 'media://local/', userData: app.getPath('userData'), portable: portable.info()
+  }));
+  ipcMain.handle('app:quit', () => app.quit());
+  ipcMain.handle('app:minimize', () => win && win.minimize());
+  ipcMain.handle('app:toggleFullscreen', () => { if (win) win.setFullScreen(!win.isFullScreen()); return win && win.isFullScreen(); });
+  ipcMain.handle('app:openExternal', (_e, url) => shell.openExternal(url));
+  ipcMain.handle('app:openPath', (_e, p) => shell.openPath(p));
+  ipcMain.handle('app:openRoot', () => shell.openPath(portable.state.root));
+  ipcMain.handle('app:shutdownPc', (_e, mode) => launcher.power(mode));
+
+  ipcMain.handle('library:list', () => store.listGames());
+  ipcMain.handle('library:get', (_e, id) => store.getGame(id));
+  ipcMain.handle('library:sync', () => runSync());
+  ipcMain.handle('library:update', (_e, id, patch) => { const g = store.updateGame(id, patch); return g; });
+  ipcMain.handle('library:remove', (_e, id) => { store.removeGame(id); media.removeGameMedia(store, id); return true; });
+  ipcMain.handle('library:addManual', async (_e, data) => {
+    const g = store.addManualGame(data);
+    if (store.getSettings().metadata.autoDownload) metadata.queue([g.id], store);
+    return g;
+  });
+  ipcMain.handle('library:scanFolder', async (_e, folder) => libraries.scanGameFolder(folder));
+  ipcMain.handle('library:addMany', async (_e, list) => {
+    const added = list.map((d) => store.addManualGame(d));
+    if (store.getSettings().metadata.autoDownload) metadata.queue(added.map((g) => g.id), store);
+    return added.length;
+  });
+
+  ipcMain.handle('game:launch', async (_e, id) => launcher.launch(store, id));
+  ipcMain.handle('game:stop', async (_e, id) => launcher.stop(id));
+  ipcMain.handle('game:running', () => launcher.running());
+  ipcMain.handle('game:openFolder', (_e, id) => { const g = store.getGame(id); if (g && g.installDir) shell.openPath(g.installDir); });
+
+  ipcMain.handle('settings:get', () => store.getSettings());
+  ipcMain.handle('settings:set', (_e, patch) => {
+    const s = store.setSettings(patch);
+    if (patch.general && 'startWithWindows' in patch.general) {
+      try { app.setLoginItemSettings({ openAtLogin: !!s.general.startWithWindows, args: [] }); } catch (_) { /* ignore */ }
+    }
+    return s;
+  });
+
+  ipcMain.handle('emulators:presets', () => emulators.PRESETS);
+  ipcMain.handle('emulators:platforms', () => emulators.PLATFORMS);
+  ipcMain.handle('emulators:detect', (_e, exe) => emulators.detectPreset(exe));
+  ipcMain.handle('emulators:scanRoms', async () => {
+    const r = await libraries.syncOnly(store, ['emulators'], (p) => send('sync:progress', p));
+    send('library:changed', null);
+    if (store.getSettings().metadata.autoDownload) {
+      metadata.queue(store.listGames().filter((g) => metadata.needsMetadata(g)).map((g) => g.id), store);
+    }
+    return r;
+  });
+
+  ipcMain.handle('metadata:fetch', (_e, ids, opts) => { metadata.queue(ids, store, opts || {}); return true; });
+  ipcMain.handle('metadata:fetchMissing', () => {
+    const ids = store.listGames().filter((g) => metadata.needsMetadata(g)).map((g) => g.id);
+    metadata.queue(ids, store);
+    return ids.length;
+  });
+  ipcMain.handle('metadata:refetchAll', () => {
+    const ids = store.listGames().map((g) => g.id);
+    metadata.queue(ids, store, { force: true });
+    return ids.length;
+  });
+  ipcMain.handle('metadata:options', (_e, id, kind) => metadata.artOptions(store, id, kind));
+  ipcMain.handle('metadata:searchSgdb', (_e, term) => metadata.searchSgdb(store, term));
+  ipcMain.handle('metadata:setSgdbGame', async (_e, id, sgdbId) => {
+    store.updateGame(id, { meta: { sgdbId } });
+    return true;
+  });
+  ipcMain.handle('metadata:searchInfo', (_e, term) => metadata.searchInfo(store, term));
+  ipcMain.handle('metadata:applyInfo', async (_e, id, choice) => metadata.applyInfo(store, id, choice));
+  ipcMain.handle('media:set', async (_e, id, kind, src) => {
+    await metadata.applyCandidate(store, id, kind, src);
+    store.updateGame(id, { media: { [kind + 'User']: true } });
+    const g = store.getGame(id);
+    send('game:updated', g);
+    return g;
+  });
+  ipcMain.handle('media:clear', (_e, id, kind) => { media.clear(store, id, kind); const g = store.getGame(id); send('game:updated', g); return g; });
+  ipcMain.handle('media:cacheSize', () => media.cacheSize(store));
+
+  const syncRecomps = async () => {
+    await libraries.syncOnly(store, ['recomps'], () => {});
+    send('library:changed', null);
+    const ids = store.listGames().filter((g) => g.source === 'recomps' && metadata.needsMetadata(g)).map((g) => g.id);
+    if (ids.length) metadata.queue(ids, store);
+  };
+  ipcMain.handle('recomp:list', (_e, force) => recompstore.listing(!!force));
+  ipcMain.handle('recomp:install', async (_e, id) => {
+    try { const r = await recompstore.install(store, id); await syncRecomps(); return { ok: true, record: r, gameId: 'recomps:' + id }; }
+    catch (e) { return { ok: false, error: e.message || String(e) }; }
+  });
+  ipcMain.handle('recomp:uninstall', async (_e, id) => {
+    await recompstore.uninstall(id);
+    store.removeGame('recomps:' + id); media.removeGameMedia(store, 'recomps:' + id);
+    send('library:changed', null);
+    return true;
+  });
+  ipcMain.handle('recomp:romInfo', (_e, id) => recompstore.romInfo(id));
+  ipcMain.handle('recomp:configureRom', async (_e, id, p) => {
+    try { const r = await recompstore.configureRom(store, id, p); await syncRecomps(); return r; }
+    catch (e) { return { ok: false, error: e.message || String(e) }; }
+  });
+  ipcMain.handle('recomp:setExe', async (_e, id, exe) => { recompstore.setExe(id, exe); await syncRecomps(); return true; });
+  ipcMain.handle('recomp:installs', () => recompstore.installs());
+  ipcMain.handle('music:scan', (_e, folders, files) => scanMusic(folders, files));
+  ipcMain.handle('music:import', (_e, src) => importMusic(src));
+  ipcMain.handle('music:folder', () => portable.dir('Musicas'));
+  ipcMain.handle('game:setMusic', (_e, id, file) => {
+    if (!file) { store.updateGame(id, { music: '' }); return store.getGame(id); }
+    const dest = path.join(store.mediaDir(), store.safeId(id));
+    fs.mkdirSync(dest, { recursive: true });
+    for (const f of fs.readdirSync(dest)) if (f.startsWith('music.')) fs.rmSync(path.join(dest, f), { force: true });
+    const target = path.join(dest, 'music' + path.extname(file).toLowerCase());
+    fs.copyFileSync(file, target);
+    store.updateGame(id, { music: target });
+    return store.getGame(id);
+  });
+  ipcMain.handle('app:copyAvatar', (_e, file) => {
+    const target = path.join(path.dirname(store.mediaDir()), 'avatar' + path.extname(file).toLowerCase());
+    fs.copyFileSync(file, target);
+    return target;
+  });
+  ipcMain.handle('themes:custom', () => store.listCustomThemes());
+  ipcMain.handle('themes:openFolder', () => shell.openPath(store.themesDir()));
+
+  ipcMain.handle('dialog:openFile', async (_e, opts) => {
+    const r = await dialog.showOpenDialog(win, {
+      properties: ['openFile'],
+      filters: opts && opts.filters ? opts.filters : [{ name: 'Todos', extensions: ['*'] }],
+      defaultPath: (opts && opts.defaultPath) || portable.state.root
+    });
+    return r.canceled ? null : r.filePaths[0];
+  });
+  ipcMain.handle('dialog:openFolder', async (_e, opts) => {
+    const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], defaultPath: (opts && opts.defaultPath) || portable.state.root });
+    return r.canceled ? null : r.filePaths[0];
+  });
+}
+
+const AUDIO_RE = /\.(mp3|ogg|oga|opus|flac|wav|m4a|aac|webm)$/i;
+function scanMusic(folders = [], files = []) {
+  const out = [];
+  const walk = (d, depth) => {
+    let ents = [];
+    try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (_) { return; }
+    for (const e of ents) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory() && depth < 5) walk(p, depth + 1);
+      else if (AUDIO_RE.test(e.name)) out.push(p);
+      if (out.length > 5000) return;
+    }
+  };
+  const auto = portable.dir('Musicas');
+  for (const f of [auto, ...(folders || [])]) walk(f, 0);
+  for (const f of files || []) if (AUDIO_RE.test(f) && fs.existsSync(f)) out.push(f);
+  return [...new Set(out)];
+}
+
+/** Copia músicas (arquivo ou pasta inteira) para a pasta Musicas do launcher */
+function importMusic(src) {
+  const destRoot = portable.dir('Musicas');
+  fs.mkdirSync(destRoot, { recursive: true });
+  let n = 0;
+  const copy = (from, to) => {
+    const st = fs.statSync(from);
+    if (st.isDirectory()) {
+      fs.mkdirSync(to, { recursive: true });
+      for (const e of fs.readdirSync(from)) copy(path.join(from, e), path.join(to, e));
+    } else if (AUDIO_RE.test(from)) { if (!fs.existsSync(to)) fs.copyFileSync(from, to); n++; }
+  };
+  copy(src, path.join(destRoot, path.basename(src)));
+  return n;
+}
+
+/** Serve áudio/vídeo com suporte a Range (necessário para loop e busca em vídeos) */
+const MIME = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mkv: 'video/x-matroska', mov: 'video/quicktime', mp3: 'audio/mpeg', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac' };
+function serveRange(file, req) {
+  const { Readable } = require('stream');
+  const size = fs.statSync(file).size;
+  const type = MIME[path.extname(file).slice(1).toLowerCase()] || 'application/octet-stream';
+  const range = req.headers.get('range');
+  const m = range && range.match(/bytes=(\d*)-(\d*)/);
+  if (m) {
+    let start = m[1] ? parseInt(m[1], 10) : 0;
+    let end = m[2] ? parseInt(m[2], 10) : size - 1;
+    if (!m[1] && m[2]) { start = size - parseInt(m[2], 10); end = size - 1; }
+    end = Math.min(end, size - 1);
+    if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+    return new Response(Readable.toWeb(fs.createReadStream(file, { start, end })), { status: 206, headers: { 'Content-Type': type, 'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes' } });
+  }
+  return new Response(Readable.toWeb(fs.createReadStream(file)), { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(size), 'Accept-Ranges': 'bytes' } });
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' media: https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' media: https:; font-src 'self' data:; media-src 'self' media: https:">
+  <title>Orbita</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/themes.css">
+</head>
+<body data-input="keyboard">
+  <div id="boot"><img class="boot-mark" src="img/orbita-mark.svg" alt=""><img class="boot-word" src="img/orbita-logo-on-dark.svg" alt="Orbita" style="display:none"></div>
+  <div class="bg-layer"><div class="bg-img a"></div><div class="bg-img b"></div><video class="bg-video" muted loop playsinline preload="none"></video><div class="bg-shade"></div></div>
+  <div id="main-layer">
+    <main id="home" class="home"></main>
+    <div id="hints"></div>
+  </div>
+  <div id="overlays"></div>
+  <div id="statusbar"></div>
+  <div id="toasts"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

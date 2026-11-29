@@ -1,0 +1,12 @@
+node_modules/
+dist/
+shots*/
+preview/
+Musicas/
+Temas/
+Recomps/
+Emuladores/
+ROMs/
+*.zip
+Orbita Data/
+Arcadia Data/

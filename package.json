@@ -1,0 +1,24 @@
+{
+  "name": "orbita",
+  "productName": "Orbita",
+  "version": "1.3.0",
+  "description": "Launcher em tela cheia, estilo console, para toda a sua biblioteca de jogos: Steam, Epic, GOG, Xbox, Ubisoft, EA, Battle.net, Hydra, RecompLauncher, recomps e emuladores.",
+  "main": "main.js",
+  "author": "Orbita",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "pack:win": "electron-packager . Orbita --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --asar.unpack=\"**/*.node\" --ignore=^/dist --ignore=^/shots --ignore=^/preview --ignore=\"^/Orbita Data\" --ignore=\"^/Arcadia Data\" --ignore=^/Musicas --ignore=^/Temas --ignore=^/Recomps --ignore=^/Emuladores --ignore=^/ROMs --ignore=^/tools --ignore=^/assets/brand/.*\\.svg$ --ignore=\\.zip$ && node tools/set-exe-icon.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.5.0",
+    "resedit": "^3.1.1"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "classic-level": "^3.0.0"
+  },
+  "homepage": "https://github.com/OWNER/orbita"
+}

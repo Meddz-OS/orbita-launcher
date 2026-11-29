@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs>
+  <linearGradient id="mwhitep" x1="70" y1="70" x2="186" y2="186" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient>
+  <linearGradient id="mwhiter" x1="16" y1="128" x2="240" y2="128" gradientUnits="userSpaceOnUse" gradientTransform="rotate(-24 128 128)"><stop offset="0" stop-color="#22D3EE"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient>
+  <mask id="mwhitem" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+    <rect width="256" height="256" fill="#fff"/>
+    <g transform="rotate(-24 128 128)"><path d="M240 128 A112 38 0 0 1 16 128" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round"/><circle cx="216.26" cy="151.40" r="20" fill="#000"/></g>
+    <path d="M114 100 L114 156 L160 128 Z" fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+  </mask></defs>
+  <g transform="translate(0 0) scale(1.0)">
+    <g transform="rotate(-24 128 128)"><path d="M16 128 A112 38 0 0 1 240 128" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity=".55"/></g>
+    <circle cx="128" cy="128" r="58" fill="#FFFFFF" mask="url(#mwhitem)"/>
+    <g transform="rotate(-24 128 128)">
+      <path d="M240 128 A112 38 0 0 1 16 128" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="216.26" cy="151.40" r="11" fill="#FFFFFF"/>
+    </g>
+  </g>
+</svg>

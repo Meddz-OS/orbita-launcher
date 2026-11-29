@@ -1,0 +1,151 @@
+<p align="center"><img src="assets/brand/readme-banner.png" alt="Orbita" width="100%"></p>
+
+<p align="center"><b>Sua biblioteca inteira de jogos, em tela cheia e no controle.</b><br>Steam · Epic · GOG · Ubisoft · EA · Xbox · Battle.net · Hydra · Recomp · Emuladores</p>
+
+# Orbita
+
+Launcher em tela cheia, estilo console, para juntar toda a sua biblioteca de jogos do PC num lugar só: lojas, emuladores, ports do Recomp e jogos avulsos. Funciona com controle (Xbox, PlayStation e outros compatíveis com XInput/Gamepad), teclado e mouse.
+
+## Como rodar
+
+**Versão pronta (Windows 10/11, 64 bits):** extraia o `.zip` e abra `Orbita.exe`. Não precisa instalar.
+
+**Pelo código-fonte:** instale o [Node.js 20+](https://nodejs.org) e, dentro da pasta do projeto, rode:
+
+```
+npm install
+npm start          # abre o launcher
+npm run demo       # abre com uma biblioteca fictícia, para testar os temas
+npm run pack:win   # gera a versão portátil em dist/
+```
+
+## Modo portátil
+
+Tudo fica na pasta do launcher, então você pode copiar a pasta inteira para outro PC ou rodar de um pendrive:
+
+```
+Orbita.exe
+Orbita Data\   configurações, biblioteca, capas, fundos, logos, vídeos e cache
+Musicas\        suas músicas (é só soltar os arquivos aqui)
+Temas\          temas CSS personalizados
+Recomps\        recomps instalados pela loja
+Emuladores\     coloque seus emuladores aqui para levar junto
+ROMs\           e suas ROMs aqui
+```
+
+- Caminhos dentro dessa pasta são guardados como relativos, então nada quebra se a pasta mudar de lugar ou o pendrive mudar de letra. Mantenha emuladores e ROMs dentro da pasta do launcher para que eles viajem junto.
+- Músicas, avatar e a música de cada jogo que você adiciona pelo launcher são **copiados** para a pasta. Também há a opção "Usar uma pasta sem copiar".
+- Na primeira vez que abre, se existir uma biblioteca da versão anterior em `%APPDATA%\Orbita`, ela é copiada para cá automaticamente.
+- Se a pasta não permitir gravação (por exemplo, dentro de `Arquivos de Programas`), o launcher usa o AppData e avisa. Para desligar o modo portátil de propósito, crie um arquivo `nao-portatil.txt` ao lado do executável.
+
+## Vídeos de fundo
+
+Cada jogo pode ter um vídeo que toca atrás da tela quando ele está em foco e na página de detalhes. Você pode usar um trailer da Steam ou um vídeo seu (MP4 ou WEBM) em Opções do jogo › Escolher vídeo de fundo. O download automático de trailers fica em Configurações › Artes e metadados e vem desligado por ocupar espaço. Os vídeos tocam sem som por padrão; com o som ligado, a música de fundo pausa enquanto o vídeo toca.
+
+## Primeiros passos
+
+1. Abra **Configurações › Artes e metadados**, clique em **Obter chave grátis**, gere sua chave de API no SteamGridDB e cole no campo. Sem a chave o launcher ainda baixa artes da Steam, da Epic, do IGDB e do libretro, mas o SteamGridDB é a fonte principal.
+2. Em **Lojas e bibliotecas**, ligue as lojas que você usa e clique em **Sincronizar agora**. Capas, fundos, logos, ícones e descrições (em português, quando a Steam tem) são baixados sozinhos.
+3. Em **Emuladores**, clique em **Adicionar emulador** e escolha o `.exe`. O preset com os argumentos certos é detectado automaticamente. Depois adicione as **Pastas de ROMs**; o sistema é adivinhado pelo nome da pasta (`snes`, `ps2`, `gamecube`…).
+4. Abra a **loja de recomps** (ícone ✦ no topo, ou Menu › Loja de recomps) para instalar ports nativos com um clique. Os jogos que você já tem no **RecompLauncher** e no **Hydra** entram sozinhos.
+5. Em **Aparência e temas**, escolha um dos 10 visuais. Em **Música**, escolha o estilo da trilha ou adicione suas músicas.
+
+## Integrações
+
+| Fonte | O que importa | Como abre |
+|---|---|---|
+| Steam | Jogos instalados em todas as bibliotecas e tempo de jogo local. Opcionalmente, também os não instalados (chave da Steam Web API) | `steam://rungameid/` |
+| Epic Games | Jogos instalados. Opcionalmente, também os não instalados (cache de catálogo do launcher da Epic) | protocolo do Epic Games Launcher |
+| GOG | Jogos instalados (registro do GOG Galaxy) | executável direto ou pelo Galaxy |
+| Xbox / Game Pass | Jogos da Microsoft Store/GDK (pastas com `MicrosoftGame.config`) | `shell:AppsFolder` |
+| Ubisoft Connect | Jogos instalados | `uplay://launch/` |
+| EA app | Jogos instalados | executável principal |
+| Battle.net | Jogos instalados | `Battle.net.exe --exec="launch …"` |
+| RecompLauncher (elripalda) | Jogos instalados (`%APPDATA%\com.recomplauncher.app\library.json`), tempo de jogo e artes do catálogo dele | `RecompLauncher.exe --play <id>` (saves na nuvem dele) ou executável direto |
+| Hydra Launcher | Jogos com executável na biblioteca do Hydra (`hydra-db`), tempo de jogo, artes e recomps instalados pelo Hydra | `hydralauncher://run` (o Hydra conta tempo e conquistas) ou executável direto |
+| Loja de recomps do Orbita | Recomps instalados pelo próprio Orbita | executável, com os argumentos da cópia do jogo |
+| N64Recomp Launcher (SirDiabo) | Ports instalados em `Apps\` e listados no `apps.json` | executável direto ou `--run "Nome"` |
+| Pastas monitoradas | Cada subpasta vira um jogo, com o executável principal detectado | executável |
+| Emuladores | Cada ROM vira um jogo | emulador + argumentos do preset |
+
+**Emuladores com preset:** RetroArch (com core por sistema), DuckStation, PCSX2, RPCS3, shadPS4, PPSSPP, Vita3K, Dolphin, Cemu, Ryujinx/Ryubing, Eden/Citron/Sudachi, Azahar/Lime3DS/Citra, melonDS, mGBA, Snes9x, Mesen, Project64, simple64/RMG, Flycast, Redream, xemu, Xenia/Xenia Canary, MAME e DOSBox. Qualquer outro emulador funciona como "Personalizado". Nos argumentos você pode usar `{rom}`, `{romName}`, `{romDir}`, `{emuDir}` e `{core}`.
+
+## Artes e informações
+
+A ordem de busca é: **SteamGridDB → Steam (cache local, CDN e loja) → Epic → IGDB → libretro-thumbnails (para ROMs) → Wikipédia (para descrições)**. Para trocar qualquer arte, abra o jogo e escolha **Artes**. Lá aparecem todas as opções de cada fonte, e você também pode buscar outro jogo no SteamGridDB, usar um arquivo do PC ou colar uma URL. As artes escolhidas à mão nunca são sobrescritas pela atualização automática.
+
+## Loja de recomps
+
+Recomps são versões nativas de PC de jogos de console. A loja usa o mesmo catálogo do RecompLauncher (recomplauncher.com), com capa, fundo e logo de cada projeto.
+
+- **Instalar e atualizar:** baixa a versão para Windows direto do GitHub do projeto, confere o SHA-256 publicado pelo GitHub, extrai e acha o executável. Na atualização, seus saves e configurações dentro da pasta ficam.
+- **Configurar cópia do jogo:** você escolhe a sua ROM, ISO ou pasta e o Orbita faz o resto quando o projeto permite: converte ROMs de N64 para `.z64`, confere a versão pelo hash, copia para o lugar que o jogo espera, escreve o caminho no arquivo de configuração ou passa por argumento. Projetos que pedem o arquivo no próprio menu avisam isso.
+- **Nada de arquivos de jogo:** a loja só baixa os programas dos projetos; você usa a sua própria cópia.
+- Os jogos instalados vão para a pasta `Recomps` ao lado do launcher (dá para mudar em Configurações › Recomps). Se o GitHub reclamar de limite de consultas, adicione um token lá também.
+
+## Música de fundo
+
+- **Trilhas generativas:** o Orbita compõe música ao vivo, sem arquivos e sem direitos autorais, em 5 estilos: Espaço profundo, Lo-fi chill, Synthwave neon, Chiptune 8-bit e Piano calmo (ou variando entre eles).
+- **Suas músicas:** adicione pastas ou arquivos (MP3, OGG, FLAC, WAV, M4A, OPUS), em ordem aleatória ou não, ou misture com as trilhas generativas.
+- **Tema por jogo:** em Editar jogo › Música do jogo, escolha uma faixa que toca quando aquele jogo está em foco.
+- A música pausa sozinha enquanto um jogo está aberto e quando o launcher é minimizado. **RT** troca de faixa e **LT** pausa (no teclado, **N** e **K**).
+
+## Temas
+
+- **Series:** painel lateral com logo, tempo de jogo e botões, e carrossel de capas altas.
+- **Aurora:** miniaturas no topo, arte em tela cheia e botão Jogar grande.
+- **Spotlight:** barra lateral por loja, logo grande, gêneros, descrição e fileira de banners.
+- **Costa Neon:** pôr do sol rosa e laranja, palmeiras, barras de cinema e capas em polaroide (inspirado na estética de GTA VI; tema de fã, sem marcas da Rockstar).
+- **Prateleiras:** várias fileiras (continue jogando, favoritos, por loja, por console). LB/RB pula entre fileiras.
+- **Roda:** roda vertical de logos estilo fliperama, com a capa e a ficha do jogo.
+- **Coverflow:** capas em 3D com reflexo.
+- **Lumen (claro):** tema claro com blocos quadrados e atalhos redondos.
+- **Arcade CRT:** fliperama neon com linhas de TV de tubo e letreiro iluminado.
+- **Grade:** a biblioteca inteira em grade de capas.
+- **Cinema:** lista vertical e palco com arte e descrição.
+
+Também dá para trocar a cor de destaque, o escurecimento e o desfoque do fundo e o tamanho dos cards. Para criar um tema próprio, use **Abrir pasta de temas personalizados** e copie o `exemplo-neon.css`. A primeira linha define o nome e o layout base.
+
+## Controles
+
+| Controle | Teclado | Ação |
+|---|---|---|
+| A | Enter | Detalhes / confirmar |
+| B | Esc | Voltar |
+| X | Espaço ou P | Jogar |
+| Y | Y | Opções do jogo |
+| LB / RB | Q / E | Trocar aba |
+| Menu (≡) | M ou F1 | Menu (inclui desligar/suspender o PC) |
+| View (⧉) | / ou F3 | Buscar |
+| Analógico direito | — | Rolar textos |
+| — | F11 | Alternar tela cheia |
+
+| RT / LT | N / K | Próxima faixa / pausar música |
+
+Com o controle, os campos de texto abrem um teclado virtual.
+
+**Configurações › Controle** mostra ao vivo o que o Orbita está recebendo do controle e permite inverter A/B (layout Nintendo), desligar a vibração e ajustar a zona morta do analógico. Controles genéricos (DirectInput) também funcionam, inclusive o D-pad.
+
+## Tempo de jogo
+
+O tempo é medido pelos processos que rodam dentro da pasta do jogo (para jogos de loja) ou pelo processo do emulador. O tempo da Steam é importado na primeira sincronização.
+
+## Onde ficam os dados
+
+Na pasta `Orbita Data`, ao lado do executável (veja Modo portátil).
+
+## Limitações conhecidas
+
+- Amazon Games, itch.io e Rockstar ainda não têm importação automática. Use as pastas monitoradas ou adicione o executável.
+- Alguns jogos do Game Pass instalados dentro de `WindowsApps` (pasta protegida) podem não aparecer. Os instalados em `C:\XboxGames` aparecem normalmente.
+- Da integração com o Hydra, só a biblioteca é importada; as fontes de download do Hydra não são integradas.
+- Recomps hospedados fora do GitHub (GitLab, Forgejo) precisam ser instalados pelo próprio RecompLauncher.
+- O executável não é assinado digitalmente, então o Windows SmartScreen pode avisar na primeira execução. Clique em "Mais informações › Executar assim mesmo".
+
+## Identidade visual
+
+O logo, os ícones e as cores ficam em `assets/brand/` (gerados por `tools/make_brand.py`). Paleta: espaço `#0B0D1A`, violeta `#8B5CF6`, rosa `#EC4899`, ciano `#22D3EE`. Fontes: Poppins (títulos) e Inter (interface), ambas SIL OFL e incluídas em `src/renderer/fonts`.
+
+## Licença
+
+Código sob licença MIT (veja `LICENSE`). Componentes de terceiros em `THIRD_PARTY_NOTICES.md`. Orbita não é afiliado à Valve, Epic, Rockstar, Microsoft ou qualquer loja integrada; os nomes pertencem aos seus donos.
