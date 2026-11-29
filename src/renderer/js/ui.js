@@ -85,7 +85,7 @@ export function glyph(btn) {
 
 /* ------------------------------- Modais ------------------------------- */
 const stack = [];
-export function modal({ cls = '', onClose, closeOnBack = true } = {}) {
+export function modal({ cls = '', onClose, closeOnBack = true, onBack = null } = {}) {
   const prevFocus = current();
   const layer = h('div', { class: 'layer ' + cls });
   document.dispatchEvent(new CustomEvent('modal-open'));
@@ -95,6 +95,7 @@ export function modal({ cls = '', onClose, closeOnBack = true } = {}) {
     el: layer,
     closed: false,
     closeOnBack,
+    onBack,
     close() {
       if (m.closed) return;
       m.closed = true;
@@ -119,6 +120,7 @@ export function topModal() { return stack[stack.length - 1] || null; }
 onAction((a) => {
   if (a === 'back') {
     const m = topModal();
+    if (m && m.onBack) { sounds.back(); m.onBack(); return true; }
     if (m && m.closeOnBack) { sounds.back(); m.close(); return true; }
   }
   if (a === 'accept' && input.lastDevice === 'gamepad') {
@@ -295,6 +297,25 @@ export function fmtDate(ts) {
   return d.toLocaleDateString('pt-BR');
 }
 
+/** Siglas curtas dos sistemas, para botões e chips. */
+export const SYSTEM_ABBR = {
+  'NES': 'NES', 'SNES': 'SNES', 'Nintendo 64': 'N64', 'GameCube': 'GC', 'Wii': 'WII', 'Wii U': 'WIIU', 'Nintendo Switch': 'NSW',
+  'Game Boy': 'GB', 'Game Boy Color': 'GBC', 'Game Boy Advance': 'GBA', 'Nintendo DS': 'NDS', 'Nintendo 3DS': '3DS',
+  'PlayStation': 'PS1', 'PlayStation 2': 'PS2', 'PlayStation 3': 'PS3', 'PlayStation 4': 'PS4', 'PSP': 'PSP', 'PS Vita': 'VITA',
+  'Mega Drive / Genesis': 'MD', 'Master System': 'SMS', 'Game Gear': 'GG', 'Sega CD': 'SCD', 'Sega 32X': '32X', 'Sega Saturn': 'SAT',
+  'Dreamcast': 'DC', 'Xbox': 'XBOX', 'Xbox 360': '360', 'Arcade': 'ARC', 'Neo Geo': 'NEO', 'PC Engine / TurboGrafx-16': 'PCE',
+  'Atari 2600': '2600', 'MS-DOS': 'DOS', 'Outro': 'EMU'
+};
+/** Sigla de um grupo de filtro (loja ou sistema). */
+export function groupAbbr(k) {
+  if (k.startsWith('sys:')) { const n = k.slice(4); return SYSTEM_ABBR[n] || n.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase(); }
+  return ({ steam: 'ST', epic: 'EG', gog: 'GOG', xbox: 'XB', ubisoft: 'UB', ea: 'EA', battlenet: 'BN', recomp: 'RC', recomps: 'RC', recomplauncher: 'RL', hydra: 'HY', emulator: 'EMU', folder: 'PC', manual: 'PC' })[k] || k.slice(0, 2).toUpperCase();
+}
+/** Nome de um grupo de filtro (loja ou "sys:<sistema>"). */
+export function groupLabel(k) {
+  if (!k) return '';
+  return k.startsWith('sys:') ? k.slice(4) : (SOURCE_LABEL[k] || k);
+}
 export const SOURCE_LABEL = {
   steam: 'Steam', epic: 'Epic Games', gog: 'GOG', xbox: 'Xbox', ubisoft: 'Ubisoft Connect', ea: 'EA app',
   battlenet: 'Battle.net', recomp: 'N64Recomp Launcher', recomplauncher: 'RecompLauncher', recomps: 'Recomps', hydra: 'Hydra', emulator: 'Emulador', folder: 'Pasta', manual: 'Personalizado'

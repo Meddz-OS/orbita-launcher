@@ -179,6 +179,18 @@ Na pasta `Orbita Data`, ao lado do executável (veja Modo portátil).
 - Recomps hospedados fora do GitHub (GitLab, Forgejo) precisam ser instalados pelo próprio RecompLauncher.
 - O executável não é assinado digitalmente, então o Windows SmartScreen pode avisar na primeira execução. Clique em "Mais informações › Executar assim mesmo".
 
+## Configuração rápida
+
+Na primeira vez que o Orbita abre, um passo a passo configura o essencial: detecta as lojas instaladas, ajuda a colocar a chave da SteamGridDB (com botão para testar), encontra emuladores na pasta `Emuladores` e as pastas de ROMs por sistema, configura o atalho do controle e o tema. Para refazer depois: **Configurações › Configuração rápida**.
+
+## Fechar o jogo pelo controle
+
+Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder. Funciona com o jogo em primeiro plano porque lê o controle direto do Windows (XInput; controles PlayStation também em DirectInput). Em **Configurações › Controle** dá para trocar a combinação (LB + RB + Select + Start, L3 + R3…), o tempo e se vale só para emuladores e recomps (padrão) ou para todos os jogos.
+
+## Filtros por sistema
+
+Os jogos de emulador ficam separados por sistema (SNES, PS2, GameCube…) no filtro, na barra lateral do Spotlight e nas fileiras do tema Prateleiras, em vez de aparecerem todos juntos como "Emulador".
+
 ## Identidade visual
 
 O logo, os ícones e as cores ficam em `assets/brand/` (gerados por `tools/make_brand.py`). Paleta: espaço `#0B0D1A`, violeta `#8B5CF6`, rosa `#EC4899`, ciano `#22D3EE`. Fontes: Poppins (títulos) e Inter (interface), ambas SIL OFL e incluídas em `src/renderer/fonts`.

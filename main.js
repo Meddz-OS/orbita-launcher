@@ -5,6 +5,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 
 const portable = require('./src/main/portable');
+let hotkeyApply = null;
 // Precisa vir antes de qualquer outro módulo usar app.getPath('userData')
 portable.setup(app, { legacyDir: [path.join(app.getPath('appData'), 'Arcadia' + ' Launcher'), app.getPath('userData')] });
 const store = require('./src/main/store');
@@ -88,13 +89,34 @@ app.whenReady().then(async () => {
   if (shotsArg) require('./tools/shots')(win, shotsArg.slice(8));
   registerIpc();
 
+  // Atalho universal do controle para fechar o jogo
+  const { PadHotkey } = require('./src/main/padhotkey');
+  const hotkey = new PadHotkey();
+  const applyHotkey = () => hotkey.configure(store.getSettings().general.closeHotkey);
+  applyHotkey();
+  hotkeyApply = () => { applyHotkey(); if (launcher.running().length) hotkey.start(); };
+  hotkey.on('trigger', async () => {
+    const cfg = store.getSettings().general.closeHotkey || {};
+    const EMU_SRC = ['emulator', 'recomps', 'recomp', 'recomplauncher'];
+    const ids = launcher.running().filter((id) => {
+      const g = store.getGame(id);
+      return g && (cfg.scope === 'all' || EMU_SRC.includes(g.source) || (g.launch && g.launch.type === 'emulator'));
+    }).sort((a, b) => launcher.sessionStart(b) - launcher.sessionStart(a));
+    if (!ids.length) return;
+    const g = store.getGame(ids[0]);
+    send('app:notice', `Fechando ${g ? g.name : 'o jogo'} pelo atalho do controle…`);
+    await launcher.stop(ids[0], { graceful: true });
+  });
+
   launcher.events.on('started', (g) => {
     send('game:started', g);
+    hotkey.start();
     const s = store.getSettings();
     if (s.general.minimizeOnLaunch && win) win.minimize();
   });
   launcher.events.on('stopped', (info) => {
     send('game:stopped', info);
+    if (!launcher.running().length) hotkey.stop();
     send('library:changed', null);
     const s = store.getSettings();
     if (s.general.restoreOnExit && win) { win.restore(); win.focus(); if (s.general.startFullscreen) win.setFullScreen(true); }
@@ -173,6 +195,7 @@ function registerIpc() {
   ipcMain.handle('settings:get', () => store.getSettings());
   ipcMain.handle('settings:set', (_e, patch) => {
     const s = store.setSettings(patch);
+    if (patch.general && patch.general.closeHotkey && hotkeyApply) hotkeyApply();
     if (patch.general && 'startWithWindows' in patch.general) {
       try { app.setLoginItemSettings({ openAtLogin: !!s.general.startWithWindows, args: [] }); } catch (_) { /* ignore */ }
     }
@@ -182,6 +205,13 @@ function registerIpc() {
   ipcMain.handle('emulators:presets', () => emulators.PRESETS);
   ipcMain.handle('emulators:platforms', () => emulators.PLATFORMS);
   ipcMain.handle('emulators:detect', (_e, exe) => emulators.detectPreset(exe));
+  const setup = require('./src/main/setup');
+  ipcMain.handle('setup:detect', () => setup.detectStores());
+  ipcMain.handle('setup:dirs', () => setup.defaultDirs());
+  ipcMain.handle('setup:scanEmulators', (_e, dirs) => setup.scanEmulators(dirs || []));
+  ipcMain.handle('setup:romFolders', (_e, dirs) => setup.romFolders(dirs || []));
+  ipcMain.handle('setup:testSgdb', (_e, key) => setup.testSgdb(key));
+  ipcMain.handle('setup:hotkeyAvailable', () => process.platform === 'win32');
   ipcMain.handle('emulators:scanRoms', async () => {
     const r = await libraries.syncOnly(store, ['emulators'], (p) => send('sync:progress', p));
     send('library:changed', null);

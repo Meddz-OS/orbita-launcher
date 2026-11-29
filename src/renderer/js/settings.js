@@ -9,6 +9,7 @@ let app = null;
 export function bindSettingsApp(a) { app = a; }
 
 const SECTIONS = [
+  { id: 'setup', label: 'Configuração rápida', icon: 'sparkle' },
   { id: 'appearance', label: 'Aparência e temas', icon: 'palette' },
   { id: 'libraries', label: 'Lojas e bibliotecas', icon: 'store' },
   { id: 'emulators', label: 'Emuladores', icon: 'gamepad' },
@@ -35,7 +36,7 @@ export async function openSettings(startAt = 'appearance') {
     onclick: () => { cur = s.id; renderNav(); renderPane(); }
   }, icon(s.icon), s.label)), h('button', { class: 'set-nav-item close', onclick: () => m.close() }, icon('back'), 'Voltar'));
   const renderPane = async () => {
-    const builder = { appearance, libraries, emulators, recomp, music: musicSection, controller, metadata, general, about }[cur];
+    const builder = { setup: setupSection, appearance, libraries, emulators, recomp, music: musicSection, controller, metadata, general, about }[cur];
     pane.replaceChildren(...[].concat(await builder(rerender)));
     pane.scrollTop = 0;
   };
@@ -45,6 +46,17 @@ export async function openSettings(startAt = 'appearance') {
   m.el.append(h('div', { class: 'settings' }, nav, pane));
   requestAnimationFrame(() => focus(nav.querySelector(`[data-sec="${cur}"]`)));
   return m;
+}
+
+/* -------------------------- Configuração rápida -------------------------- */
+async function setupSection() {
+  return [
+    section('Configuração rápida',
+      h('p', null, 'Um passo a passo curto para configurar o essencial: lojas, chave da SteamGridDB, emuladores e ROMs, atalho do controle e tema.'),
+      h('p', { class: 'muted' }, 'Ele mostra o que já está configurado e só muda o que você mexer. Dá para pular qualquer etapa.'),
+      h('div', { class: 'row-buttons' },
+        h('button', { class: 'btn primary', 'data-autofocus': true, onclick: () => app.openSetup() }, icon('sparkle'), 'Abrir configuração rápida')))
+  ];
 }
 
 /* ------------------------------ Aparência ------------------------------ */
@@ -301,8 +313,27 @@ async function controller() {
       toggle('Inverter A e B (layout Nintendo / japonês)', g.swapAB, (v) => set({ swapAB: v }), 'Confirmar com o botão da direita e voltar com o de baixo.'),
       toggle('Vibração ao navegar', g.rumble !== false, (v) => set({ rumble: v })),
       slider('Zona morta do analógico', 0.3, 0.8, 0.05, g.deadzone || 0.5, (v) => set({ deadzone: v }), (v) => Math.round(v * 100) + '%'),
-      h('p', { class: 'muted' }, 'Se o analógico “anda sozinho”, aumente a zona morta. Se precisar empurrar demais, diminua.'))
+      h('p', { class: 'muted' }, 'Se o analógico “anda sozinho”, aumente a zona morta. Se precisar empurrar demais, diminua.')),
+    hotkeySection()
   ];
+}
+
+/** Atalho universal para fechar o jogo pelo controle (usado aqui e na configuração rápida). */
+export function hotkeySection() {
+  const hk = Object.assign({ enabled: true, combo: 'select+start', hold: 1, scope: 'emu' }, state.settings.general.closeHotkey || {});
+  const set = (patch) => save({ general: { closeHotkey: Object.assign({}, hk, patch) } }).then(() => Object.assign(hk, patch));
+  return section('Atalho para fechar o jogo',
+    h('p', { class: 'muted' }, 'Segure a combinação no controle, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder.'),
+    toggle('Ativar atalho', hk.enabled, (v) => set({ enabled: v })),
+    choice('Combinação', [
+      { value: 'select+start', label: 'Select + Start (View + Menu / Share + Options)' },
+      { value: 'lb+rb+select+start', label: 'LB + RB + Select + Start' },
+      { value: 'l3+r3', label: 'L3 + R3 (apertar os dois analógicos)' },
+      { value: 'select+down', label: 'Select + Direcional para baixo' }
+    ], hk.combo, (v) => set({ combo: v })),
+    choice('Segurar por', [{ value: 0.5, label: 'Meio segundo' }, { value: 1, label: '1 segundo' }, { value: 2, label: '2 segundos' }, { value: 3, label: '3 segundos' }], hk.hold, (v) => set({ hold: v })),
+    choice('Vale para', [{ value: 'emu', label: 'Jogos de emulador e recomps' }, { value: 'all', label: 'Todos os jogos abertos pelo Orbita' }], hk.scope, (v) => set({ scope: v }),
+      'Em jogos de loja, fechar à força pode perder o progresso que não foi salvo. Por isso o padrão vale só para emuladores.'));
 }
 
 /* ------------------------------- Metadados ------------------------------- */

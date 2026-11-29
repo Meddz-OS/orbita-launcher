@@ -1,5 +1,5 @@
 'use strict';
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 const path = require('path');
 const EventEmitter = require('events');
 const w = require('./util/win');
@@ -147,20 +147,51 @@ async function openUrl(url) {
   if (shell) await shell.openExternal(url);
 }
 
-async function stop(id) {
+function taskkill(pids, force) {
+  return new Promise((resolve) => {
+    const args = [];
+    pids.forEach((p) => args.push('/PID', String(p)));
+    args.push('/T');
+    if (force) args.push('/F');
+    try { execFile('taskkill.exe', args, { windowsHide: true }, () => resolve()); } catch (_) { resolve(); }
+  });
+}
+async function sessionPids(s) {
+  const pids = [];
+  if (s.child && s.child.pid) pids.push(s.child.pid);
+  if (s.trackDir) { try { pids.push(...await processesInDir(s.trackDir)); } catch (_) { /* ignore */ } }
+  return [...new Set(pids)];
+}
+
+/**
+ * Fecha o jogo. Com graceful, pede para a janela fechar (o emulador pode salvar a memória
+ * do cartucho e as configurações) e só força depois de alguns segundos.
+ */
+async function stop(id, opts = {}) {
   const s = sessions.get(id);
   if (!s) return false;
   try {
-    if (s.child && s.child.pid) process.kill(s.child.pid);
-    if (s.trackDir) {
-      const pids = await processesInDir(s.trackDir);
-      if (pids.length) await w.ps(`Stop-Process -Id ${pids.join(',')} -Force`);
+    let pids = await sessionPids(s);
+    if (opts.graceful && w.IS_WIN && pids.length) {
+      await taskkill(pids, false);
+      for (let i = 0; i < 8 && !s.done; i++) {
+        await new Promise((r) => setTimeout(r, 500));
+        pids = await sessionPids(s);
+        if (!pids.length || (s.child === null && !s.trackDir)) break;
+      }
+      if (s.done) return true;
+      pids = await sessionPids(s);
+    }
+    if (pids.length) {
+      if (w.IS_WIN) await taskkill(pids, true);
+      else pids.forEach((p) => { try { process.kill(p); } catch (_) { /* ignore */ } });
     }
   } catch (_) { /* ignore */ }
   return true;
 }
 
 function running() { return [...sessions.keys()]; }
+function sessionStart(id) { const s = sessions.get(id); return s ? s.start : 0; }
 
 async function power(mode) {
   if (!w.IS_WIN) return false;
@@ -170,4 +201,4 @@ async function power(mode) {
   return true;
 }
 
-module.exports = { launch, stop, running, power, events };
+module.exports = { launch, stop, running, sessionStart, power, events };

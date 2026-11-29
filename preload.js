@@ -28,6 +28,10 @@ contextBridge.exposeInMainWorld('api', {
     presets: invoke('emulators:presets'), platforms: invoke('emulators:platforms'),
     detect: invoke('emulators:detect'), scanRoms: invoke('emulators:scanRoms')
   },
+  setup: {
+    detect: invoke('setup:detect'), dirs: invoke('setup:dirs'), scanEmulators: invoke('setup:scanEmulators'),
+    romFolders: invoke('setup:romFolders'), testSgdb: invoke('setup:testSgdb'), hotkeyAvailable: invoke('setup:hotkeyAvailable')
+  },
   metadata: {
     fetch: invoke('metadata:fetch'), fetchMissing: invoke('metadata:fetchMissing'), refetchAll: invoke('metadata:refetchAll'),
     options: invoke('metadata:options'), searchSgdb: invoke('metadata:searchSgdb'), setSgdbGame: invoke('metadata:setSgdbGame'),

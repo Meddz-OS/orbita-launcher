@@ -1,6 +1,6 @@
 // Layouts de tema. Cada tema monta a tela inicial e reage ao jogo em foco.
-import { h, icon, glyph, fmtPlaytime, fmtDate, SOURCE_LABEL } from './ui.js';
-import { state, TABS, mediaUrl, visibleGames } from './state.js';
+import { h, icon, glyph, fmtPlaytime, fmtDate, SOURCE_LABEL, groupAbbr, groupLabel } from './ui.js';
+import { state, TABS, mediaUrl, visibleGames, sources, groupOf } from './state.js';
 
 /* ------------------------------ Peças comuns ------------------------------ */
 function put(root, ...kids) { root.append(...kids.flat().filter(Boolean)); }
@@ -80,7 +80,7 @@ function tabsBar(ctx, opts = {}) {
 function filterChip(ctx) {
   const f = state.filter;
   const parts = [];
-  if (f.source) parts.push(SOURCE_LABEL[f.source] || f.source);
+  if (f.source) parts.push(groupLabel(f.source));
   if (f.platform) parts.push(f.platform);
   if (f.installedOnly) parts.push('Instalados');
   if (f.search) parts.push(`“${f.search}”`);
@@ -198,14 +198,14 @@ const aurora = {
 const spotlight = {
   id: 'spotlight', name: 'Spotlight', desc: 'Vitrine com logo, descrição, gêneros e fileira de banners.',
   render(root, ctx, list) {
-    const srcs = [...new Set(state.games.map((g) => g.source))];
+    const srcs = sources();
     const sideBtn = (ic, label, onclick, active) => h('button', { class: 'side-btn' + (active ? ' active' : ''), title: label, onclick }, icon(ic), h('span', { class: 'side-label' }, label));
     const side = h('aside', { class: 'sp-side', 'data-zone': true, 'data-nav-group': 'y', 'data-zone-right': '.sp-row' },
       sideBtn('home', 'Início', () => { ctx.setFilter({ source: null }); ctx.setTab('recent'); }, !state.filter.source && state.tab === 'recent'),
       sideBtn('grid', 'Todos', () => { ctx.setFilter({ source: null }); ctx.setTab('all'); }, !state.filter.source && state.tab === 'all'),
       sideBtn('clock', 'Novos', () => ctx.setTab('new'), state.tab === 'new'),
-      srcs.map((s) => h('button', { class: 'side-btn src-btn' + (state.filter.source === s ? ' active' : ''), title: SOURCE_LABEL[s] || s, onclick: () => ctx.setFilter({ source: state.filter.source === s ? null : s }) },
-        h('span', { class: 'src-abbr' }, abbr(s)), h('span', { class: 'side-label' }, SOURCE_LABEL[s] || s))),
+      srcs.map((s) => h('button', { class: 'side-btn src-btn' + (s.startsWith('sys:') ? ' sys' : '') + (state.filter.source === s ? ' active' : ''), title: groupLabel(s), onclick: () => ctx.setFilter({ source: state.filter.source === s ? null : s }) },
+        h('span', { class: 'src-abbr' }, abbr(s)), h('span', { class: 'side-label' }, groupLabel(s)))),
       sideBtn('fire', 'Mais jogados', () => ctx.setTab('most'), state.tab === 'most'),
       sideBtn('bookmark', 'Favoritos', () => ctx.setTab('favorites'), state.tab === 'favorites'),
       sideBtn('plus', 'Adicionar', () => ctx.addGame()),
@@ -220,7 +220,7 @@ const spotlight = {
         h('span', { class: 'battery' }),
         h('div', { class: 'sp-top-right' }, h('button', { class: 'icon-btn', onclick: () => ctx.openSearch() }, icon('search')), h('span', { class: 'sp-source' }))),
       side, hero,
-      h('h2', { class: 'sp-section' }, (state.filter.source ? (SOURCE_LABEL[state.filter.source] + ' · ') : '') + (sec ? sec.label : '')),
+      h('h2', { class: 'sp-section' }, (state.filter.source ? (groupLabel(state.filter.source) + ' · ') : '') + (sec ? sec.label : '')),
       list.length ? h('div', { class: 'sp-row', 'data-zone': true, 'data-zone-up': '.sp-hero', 'data-zone-left': '.sp-side', 'data-zone-down': 'none', 'data-nav-group': 'x', 'data-scroll': 'center-x', 'data-anchor': '0' },
         list.map((g) => card(g, ctx, 'wide', [h('div', { class: 'card-label' }, h('span', null, g.name), !g.installed ? icon('download') : null),
           isNew(g) ? h('span', { class: 'new-tag' }, 'Novo') : null]))) : emptyState(ctx),
@@ -252,7 +252,7 @@ function isNew(g) {
   return Date.now() - g.added < 7 * 86400000 && g.added - first > 86400000;
 }
 
-function abbr(s) { return ({ steam: 'ST', epic: 'EG', gog: 'GOG', xbox: 'XB', ubisoft: 'UB', ea: 'EA', battlenet: 'BN', recomp: 'RC', recomplauncher: 'RL', hydra: 'HY', emulator: 'EMU', folder: 'PC', manual: 'PC' })[s] || s.slice(0, 2).toUpperCase(); }
+const abbr = groupAbbr;
 
 async function batteryInfo(el) {
   if (!el) return;
@@ -325,11 +325,12 @@ function shelvesData() {
   const most = all.filter((g) => g.playtime > 0).sort((a, b) => b.playtime - a.playtime).slice(0, 20);
   if (most.length > 2) rows.push({ id: 'most', title: 'Mais jogados', games: most });
   rows.push({ id: 'new', title: 'Adicionados recentemente', games: [...all].sort((a, b) => b.added - a.added).slice(0, 20) });
+  // Uma fileira por loja e uma por sistema de emulador (não mistura todos os emuladores)
   const bySrc = {};
-  all.forEach((g) => { (bySrc[g.source] = bySrc[g.source] || []).push(g); });
-  Object.entries(bySrc).filter(([, l]) => l.length >= 3).forEach(([s, l]) => rows.push({ id: 'src-' + s, title: SOURCE_LABEL[s] || s, games: l.sort(byName) }));
+  all.forEach((g) => { const k = groupOf(g); (bySrc[k] = bySrc[k] || []).push(g); });
+  sources().filter((k) => bySrc[k] && bySrc[k].length >= (k.startsWith('sys:') ? 1 : 3)).forEach((k) => rows.push({ id: 'src-' + k, title: groupLabel(k), games: bySrc[k].sort(byName) }));
   const byPlat = {};
-  all.filter((g) => g.platform && g.platform !== 'PC').forEach((g) => { (byPlat[g.platform] = byPlat[g.platform] || []).push(g); });
+  all.filter((g) => g.source !== 'emulator' && g.platform && g.platform !== 'PC').forEach((g) => { (byPlat[g.platform] = byPlat[g.platform] || []).push(g); });
   Object.entries(byPlat).filter(([, l]) => l.length >= 2).forEach(([p, l]) => rows.push({ id: 'plat-' + p, title: p, games: l.sort(byName) }));
   rows.push({ id: 'all', title: 'Todos de A a Z', games: [...all].sort(byName) });
   return rows.filter((r) => r.games.length);

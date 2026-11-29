@@ -311,3 +311,6 @@ body[data-theme="coast"] #hints { z-index: 5; bottom: 1.6vh; color: #fff; }
 .tt-coast i:nth-child(1) { left: 8%; top: 22%; width: 40%; height: 18%; background: #ffe07a; } .tt-coast i:nth-child(2) { left: 8%; top: 70%; width: 12%; height: 24%; background: #fbf6ee; transform: rotate(-4deg); } .tt-coast i:nth-child(3) { left: 24%; top: 70%; width: 12%; height: 24%; background: #fbf6ee; transform: rotate(3deg); } .tt-coast i:nth-child(4) { right: 4%; top: 10%; width: 8%; height: 90%; background: #12051f; opacity: .9; } .tt-coast i:nth-child(5) { left: 0; top: 0; width: 100%; height: 8%; background: #000; opacity: 1; border-radius: 0; }
 body[data-theme="coast"] #now-playing { top: calc(7vh + 1rem); left: auto; right: 4rem; transform: translate(0, -400%); }
 body[data-theme="coast"] #now-playing.show { transform: none; }
+
+.lay-spotlight .sp-side { overflow-y: auto; scrollbar-width: none; }
+.lay-spotlight .sp-side::-webkit-scrollbar { display: none; }

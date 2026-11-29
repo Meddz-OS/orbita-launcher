@@ -35,3 +35,7 @@ A loja de recomps lê o catálogo público do RecompLauncher (https://recomplaun
 ## Fontes
 
 Inter, Poppins e Montserrat, SIL Open Font License 1.1. Texto da licença em `src/renderer/fonts/OFL.txt`.
+
+## koffi
+
+Biblioteca FFI usada para ler o controle pelo XInput do Windows (atalho para fechar o jogo). Licença MIT, (c) Niels Martignène. https://koffi.dev

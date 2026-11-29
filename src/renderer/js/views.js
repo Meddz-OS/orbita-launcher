@@ -1,5 +1,5 @@
 // Telas sobrepostas: detalhes, opções, seletor de artes, edição, adicionar jogo, busca, filtros, menu
-import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, fmtPlaytime, fmtDate, SOURCE_LABEL, osk } from './ui.js';
+import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, fmtPlaytime, fmtDate, SOURCE_LABEL, groupLabel, groupAbbr, osk } from './ui.js';
 import { focus, focusFirst, onAction, current, input } from './nav.js';
 import { state, mediaUrl, gameById, platforms, sources } from './state.js';
 import { art, logo } from './themes.js';
@@ -386,20 +386,44 @@ export function openSearch() {
 
 /* ================================= FILTROS ================================= */
 export function openFilter() {
-  const f = state.filter;
   const m = modal({ cls: 'dialog-layer' });
-  const src = [{ value: null, label: 'Todas' }, ...sources().map((s) => ({ value: s, label: SOURCE_LABEL[s] || s }))];
-  const pl = [{ value: null, label: 'Todas' }, ...platforms().map((p) => ({ value: p, label: p }))];
-  m.el.append(h('div', { class: 'dialog' },
-    h('h2', null, 'Filtrar biblioteca'),
-    choice('Loja / origem', src, f.source, (v) => app.setFilter({ source: v })),
-    choice('Plataforma', pl, f.platform, (v) => app.setFilter({ platform: v })),
-    toggle('Somente instalados', f.installedOnly, (v) => app.setFilter({ installedOnly: v })),
-    toggle('Mostrar jogos ocultos', state.settings.general.showHidden, async (v) => { state.settings = await window.api.settings.set({ general: { showHidden: v } }); app.render(); }),
-    h('div', { class: 'dialog-buttons' },
-      h('button', { class: 'btn primary', onclick: () => m.close() }, 'Pronto'),
-      h('button', { class: 'btn', onclick: () => { app.clearFilter(); m.close(); } }, 'Limpar filtros'))));
-  requestAnimationFrame(() => focusFirst(m.el));
+  const isSys = (k) => !!k && k.startsWith('sys:');
+  const keyOf = (g) => (g.source === 'emulator' ? 'sys:' + (g.platform || 'Outro') : g.source);
+  const build = () => {
+    const f = state.filter;
+    const keys = sources();
+    const count = (k) => state.games.filter((g) => keyOf(g) === k && (!g.hidden || state.settings.general.showHidden)).length;
+    const pick = (k) => { app.setFilter({ source: f.source === k ? null : k, platform: null }); rebuild('[data-k="' + (k || '') + '"]'); };
+    const chip = (k, label, n, abbr) => h('button', { class: 'f-chip' + (k && k.startsWith('sys:') ? ' sys' : '') + ((f.source || null) === k ? ' active' : ''), 'data-k': k || '', onclick: () => pick(k) },
+      h('span', { class: 'f-abbr' }, abbr), h('span', { class: 'f-name' }, label), h('small', null, String(n)));
+    const stores = keys.filter((k) => !isSys(k));
+    const systems = keys.filter(isSys);
+    const emuTotal = state.games.filter((g) => g.source === 'emulator').length;
+    // Plataformas que não são de emulador (ex.: N64 dos recomps) continuam filtráveis
+    const otherPl = platforms().filter((p) => p !== 'PC' && !state.games.some((g) => g.source === 'emulator' && g.platform === p));
+    return h('div', { class: 'dialog filter-dialog' },
+      h('h2', null, 'Filtrar biblioteca'),
+      h('div', { class: 'f-title' }, 'Lojas e origens'),
+      h('div', { class: 'f-chips' },
+        chip(null, 'Tudo', state.games.length, '∗'),
+        stores.map((k) => chip(k, groupLabel(k), count(k), groupAbbr(k)))),
+      systems.length ? [
+        h('div', { class: 'f-title' }, 'Sistemas (emuladores)'),
+        h('div', { class: 'f-chips' },
+          systems.length > 1 ? chip('emulator', 'Todos os emuladores', emuTotal, 'EMU') : null,
+          systems.map((k) => chip(k, groupLabel(k), count(k), groupAbbr(k))))] : null,
+      otherPl.length ? choice('Outras plataformas', [{ value: null, label: 'Todas' }, ...otherPl.map((p) => ({ value: p, label: p }))], f.platform, (v) => app.setFilter({ platform: v })) : null,
+      toggle('Somente instalados', f.installedOnly, (v) => app.setFilter({ installedOnly: v })),
+      toggle('Mostrar jogos ocultos', state.settings.general.showHidden, async (v) => { state.settings = await window.api.settings.set({ general: { showHidden: v } }); app.render(); rebuild(); }),
+      h('div', { class: 'dialog-buttons' },
+        h('button', { class: 'btn primary', onclick: () => m.close() }, 'Pronto'),
+        h('button', { class: 'btn', onclick: () => { app.clearFilter(); m.close(); } }, 'Limpar filtros')));
+  };
+  const rebuild = (sel) => {
+    m.el.replaceChildren(build());
+    requestAnimationFrame(() => { const t = sel && m.el.querySelector(sel); t ? focus(t) : focusFirst(m.el); });
+  };
+  rebuild('.f-chip.active');
 }
 
 /* ================================ MENU ================================ */

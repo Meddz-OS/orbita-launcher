@@ -8,6 +8,7 @@ import { themeById, bindThemeHelpers } from './themes.js';
 import { openRecompStore, bindRecompApp } from './recomp.js';
 import { bindApp, openDetails, gameOptions, openSearch, openFilter, openMainMenu, addGameMenu, hints } from './views.js';
 import { bindSettingsApp, openSettings } from './settings.js';
+import { bindSetupApp, openSetup } from './setup.js';
 
 const main = document.getElementById('home');
 const bgA = document.querySelector('.bg-img.a');
@@ -32,6 +33,11 @@ const app = {
     document.body.classList.add('ready');
     const boot = document.getElementById('boot');
     if (boot) setTimeout(() => { boot.classList.add('out'); setTimeout(() => boot.remove(), 700); }, 900);
+    // Primeira abertura: configuração rápida. Quem já tem biblioteca (atualizou de outra versão) não é incomodado.
+    if (!state.settings.general.setupDone && !state.info.demo) {
+      if (state.games.length) window.api.settings.set({ general: { setupDone: true } }).then((s) => { state.settings = s; });
+      else setTimeout(() => openSetup({ firstRun: true }), 1300);
+    }
   },
 
   applyAppearance() {
@@ -131,6 +137,7 @@ const app = {
   },
 
   openSettings(section) { return openSettings(section); },
+  openSetup(opts) { return openSetup(opts); },
   openRecomp: (id) => openRecompStore(id),
   music,
   openDetails, openSearch, openFilter, openMenu: openMainMenu, addGame: addGameMenu
@@ -160,6 +167,7 @@ const ctx = {
 
 bindApp(app);
 bindSettingsApp(app);
+bindSetupApp(app);
 bindThemeHelpers(focus, sounds);
 bindRecompApp(app);
 setDefaultFocus(() => (state.focusedId && main.querySelector(`[data-id="${CSS.escape(state.focusedId)}"]`)) || main.querySelector('.card, .c-item, .w-item'));

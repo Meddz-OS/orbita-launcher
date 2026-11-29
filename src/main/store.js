@@ -18,7 +18,10 @@ const DEFAULT_SETTINGS = {
     avatar: '',
     swapAB: false,
     rumble: true,
-    deadzone: 0.5
+    deadzone: 0.5,
+    setupDone: false,
+    // Atalho do controle para fechar o jogo (funciona com o jogo em primeiro plano)
+    closeHotkey: { enabled: true, combo: 'select+start', hold: 1, scope: 'emu' }
   },
   music: {
     enabled: true,
