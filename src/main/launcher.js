@@ -190,6 +190,32 @@ async function stop(id, opts = {}) {
   return true;
 }
 
+/** Fecha emuladores conhecidos que estejam abertos (mesmo fora do Orbita). Devolve os nomes fechados. */
+async function closeEmulators(configured, presets) {
+  if (!w.IS_WIN) return [];
+  let list = [];
+  try {
+    const out = await w.ps('Get-Process | Where-Object { $_.Path -and $_.MainWindowHandle -ne 0 } | ForEach-Object { "$($_.Id)|$($_.Path)" }', { timeout: 15000 });
+    list = out.split(/\r?\n/).map((l) => { const k = l.indexOf('|'); return k > 0 ? { pid: parseInt(l.slice(0, k), 10), path: l.slice(k + 1).trim() } : null; }).filter((x) => x && x.pid);
+  } catch (_) { return []; }
+  const exes = configured.map((e) => (e.exe || '').toLowerCase()).filter(Boolean);
+  const hits = list.filter((p) => {
+    const base = path.basename(p.path);
+    if (/^orbita\.exe$/i.test(base)) return false;
+    return exes.includes(p.path.toLowerCase()) || presets.some((x) => x.exe && x.exe.test(base));
+  });
+  if (!hits.length) return [];
+  const pids = hits.map((h) => h.pid);
+  await taskkill(pids, false);
+  await new Promise((r) => setTimeout(r, 4000));
+  // Quem ainda estiver aberto (ex.: janela de "tem certeza?") é forçado
+  try {
+    const still = (await w.ps(`Get-Process -Id ${pids.join(',')} -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id`)).split(/\s+/).map((x) => parseInt(x, 10)).filter(Boolean);
+    if (still.length) await taskkill(still, true);
+  } catch (_) { /* ignora */ }
+  return [...new Set(hits.map((h) => path.basename(h.path)))];
+}
+
 function running() { return [...sessions.keys()]; }
 function sessionStart(id) { const s = sessions.get(id); return s ? s.start : 0; }
 
@@ -201,4 +227,4 @@ async function power(mode) {
   return true;
 }
 
-module.exports = { launch, stop, running, sessionStart, power, events };
+module.exports = { launch, stop, running, sessionStart, closeEmulators, power, events };

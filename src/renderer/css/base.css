@@ -468,3 +468,13 @@ body[data-theme="lumen"] .bg-video { display: none; }
 .su-foot-space { flex: 1; }
 .su-count { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: .6rem; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+
+/* Teste do atalho do controle */
+.hk-title { margin: 1.2rem 0 .4rem; font-size: 1rem; }
+.hk-test { padding: 1rem 1.1rem; border-radius: .8rem; background: rgba(255,255,255,.05); }
+.hk-pads { display: grid; gap: .4rem; margin: .4rem 0 .8rem; }
+.hk-pad { display: flex; gap: 1rem; align-items: baseline; padding: .5rem .7rem; border-radius: .5rem; background: rgba(0,0,0,.25); font-variant-numeric: tabular-nums; }
+.hk-pad b { min-width: 13rem; }
+.hk-pad.match { background: rgba(139,92,246,.25); }
+.hk-bar { height: .5rem; border-radius: 1rem; background: rgba(255,255,255,.1); overflow: hidden; margin-bottom: .5rem; }
+.hk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8b5cf6, #ec4899); transition: width .1s linear; }

@@ -1,7 +1,7 @@
 {
   "name": "orbita",
   "productName": "Orbita",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Launcher em tela cheia, estilo console, para toda a sua biblioteca de jogos: Steam, Epic, GOG, Xbox, Ubisoft, EA, Battle.net, Hydra, RecompLauncher, recomps e emuladores.",
   "main": "main.js",
   "author": "MEDDZ",

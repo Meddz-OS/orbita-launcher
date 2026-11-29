@@ -333,7 +333,38 @@ export function hotkeySection() {
     ], hk.combo, (v) => set({ combo: v })),
     choice('Segurar por', [{ value: 0.5, label: 'Meio segundo' }, { value: 1, label: '1 segundo' }, { value: 2, label: '2 segundos' }, { value: 3, label: '3 segundos' }], hk.hold, (v) => set({ hold: v })),
     choice('Vale para', [{ value: 'emu', label: 'Jogos de emulador e recomps' }, { value: 'all', label: 'Todos os jogos abertos pelo Orbita' }], hk.scope, (v) => set({ scope: v }),
-      'Em jogos de loja, fechar à força pode perder o progresso que não foi salvo. Por isso o padrão vale só para emuladores.'));
+      'Em jogos de loja, fechar à força pode perder o progresso que não foi salvo. Por isso o padrão vale só para emuladores. Emuladores abertos fora do Orbita também são fechados.'),
+    hotkeyTest());
+}
+
+/** Mostra, ao vivo, o que o Windows está lendo do controle (o mesmo leitor que o atalho usa). */
+function hotkeyTest() {
+  const box = h('div', { class: 'hk-test' });
+  const NICE = { BACK: 'Select/View', START: 'Start/Menu', LB: 'LB', RB: 'RB', L3: 'L3', R3: 'R3', A: 'A', B: 'B', X: 'X', Y: 'Y', UP: '↑', DOWN: '↓', LEFT: '←', RIGHT: '→' };
+  let since = 0;
+  const tick = async () => {
+    if (!box.isConnected) return;
+    let st;
+    try { st = await window.api.setup.hotkeyStatus(); } catch (e) { st = { loaded: false, error: e.message, pads: [] }; }
+    const any = st.pads.some((p) => p.match);
+    since = any ? (since || Date.now()) : 0;
+    const pct = any ? Math.min(100, ((Date.now() - since) / ((Number(st.hold) || 1) * 1000)) * 100) : 0;
+    box.replaceChildren(
+      h('p', { class: st.loaded ? 'rc-ok' : 'rc-warn' }, st.loaded
+        ? `✓ Leitor do Windows ativo (${st.dll || 'DirectInput'})${st.running ? '' : ' · atalho desligado'}`
+        : (st.platform && st.platform !== 'win32' ? 'O atalho só funciona no Windows.' : `✕ Leitor do controle não carregou: ${st.error || 'erro desconhecido'}`)),
+      st.loaded ? (st.pads.length
+        ? h('div', { class: 'hk-pads' }, st.pads.map((p) => h('div', { class: 'hk-pad' + (p.match ? ' match' : '') },
+          h('b', null, `${p.kind} ${p.idx}`),
+          h('span', null, p.buttons.length ? p.buttons.map((b) => NICE[b] || b).join('  +  ') : 'nenhum botão apertado'))))
+        : h('p', { class: 'muted' }, 'O Windows não está vendo nenhum controle XInput. Se usa controle PlayStation, ligue o DSX, o DS4Windows ou o Steam Input, ou conecte o controle por cabo.')) : null,
+      st.loaded ? h('div', { class: 'hk-bar' }, h('i', { style: { width: pct + '%' } })) : null,
+      st.loaded ? h('p', { class: 'muted' }, any ? (pct >= 100 ? 'Combinação reconhecida! Com um jogo aberto, ele seria fechado agora.' : 'Combinação reconhecida, continue segurando…') : 'Segure a combinação escolhida para testar. A barra enche quando o atalho seria disparado.') : null,
+      h('div', { class: 'row-buttons' }, h('button', { class: 'btn small', onclick: () => window.api.setup.openHotkeyLog() }, icon('folder'), 'Abrir registro do atalho')));
+    setTimeout(tick, 120);
+  };
+  setTimeout(tick, 50);
+  return h('div', null, h('h4', { class: 'hk-title' }, 'Teste do atalho'), box);
 }
 
 /* ------------------------------- Metadados ------------------------------- */

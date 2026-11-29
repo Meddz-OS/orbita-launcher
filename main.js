@@ -6,6 +6,8 @@ const { pathToFileURL } = require('url');
 
 const portable = require('./src/main/portable');
 let hotkeyApply = null;
+let hotkeyStatus = null;
+let hotkeyLog = null;
 // Precisa vir antes de qualquer outro módulo usar app.getPath('userData')
 portable.setup(app, { legacyDir: [path.join(app.getPath('appData'), 'Arcadia' + ' Launcher'), app.getPath('userData')] });
 const store = require('./src/main/store');
@@ -92,9 +94,20 @@ app.whenReady().then(async () => {
   // Atalho universal do controle para fechar o jogo
   const { PadHotkey } = require('./src/main/padhotkey');
   const hotkey = new PadHotkey();
-  const applyHotkey = () => hotkey.configure(store.getSettings().general.closeHotkey);
-  applyHotkey();
-  hotkeyApply = () => { applyHotkey(); if (launcher.running().length) hotkey.start(); };
+  const hkLogFile = path.join(app.getPath('userData'), 'logs', 'atalho-controle.log');
+  hotkey.log = (msg) => {
+    try {
+      fs.mkdirSync(path.dirname(hkLogFile), { recursive: true });
+      const line = `[${new Date().toLocaleString('pt-BR')}] ${msg}\n`;
+      const st = fs.existsSync(hkLogFile) ? fs.statSync(hkLogFile).size : 0;
+      if (st > 200000) fs.writeFileSync(hkLogFile, line); else fs.appendFileSync(hkLogFile, line);
+    } catch (_) { /* ignora */ }
+  };
+  hotkeyLog = hotkey.log;
+  // Fica sempre lendo (é leve): assim fecha também emuladores abertos fora do Orbita
+  hotkeyApply = () => { hotkey.configure(store.getSettings().general.closeHotkey); if (hotkey.cfg.enabled) hotkey.start(); };
+  hotkeyApply();
+  hotkeyStatus = () => hotkey.snapshot();
   hotkey.on('trigger', async () => {
     const cfg = store.getSettings().general.closeHotkey || {};
     const EMU_SRC = ['emulator', 'recomps', 'recomp', 'recomplauncher'];
@@ -102,21 +115,30 @@ app.whenReady().then(async () => {
       const g = store.getGame(id);
       return g && (cfg.scope === 'all' || EMU_SRC.includes(g.source) || (g.launch && g.launch.type === 'emulator'));
     }).sort((a, b) => launcher.sessionStart(b) - launcher.sessionStart(a));
-    if (!ids.length) return;
-    const g = store.getGame(ids[0]);
-    send('app:notice', `Fechando ${g ? g.name : 'o jogo'} pelo atalho do controle…`);
-    await launcher.stop(ids[0], { graceful: true });
+    if (ids.length) {
+      const g = store.getGame(ids[0]);
+      hotkey.log(`Fechando "${g ? g.name : ids[0]}" (aberto pelo Orbita)`);
+      send('app:notice', `Fechando ${g ? g.name : 'o jogo'} pelo atalho do controle…`);
+      const r = await launcher.stop(ids[0], { graceful: true });
+      hotkey.log(r ? 'Pedido de fechamento enviado' : 'Sessão não encontrada');
+      return;
+    }
+    // Nada aberto pelo Orbita: procura um emulador conhecido aberto (ex.: aberto direto pelo atalho do Windows)
+    if (win && win.isFocused()) { hotkey.log('Ignorado: o Orbita está em primeiro plano e nenhum jogo está aberto'); return; }
+    const closed = await launcher.closeEmulators(store.getSettings().emulators || [], emulators.RAW_PRESETS);
+    hotkey.log(closed.length ? `Emulador fechado: ${closed.join(', ')}` : 'Nenhum jogo ou emulador aberto para fechar');
+    if (closed.length && win) { win.restore(); win.focus(); }
   });
 
   launcher.events.on('started', (g) => {
     send('game:started', g);
     hotkey.start();
+    hotkey.log(`Jogo aberto: ${g.name || g.id}`);
     const s = store.getSettings();
     if (s.general.minimizeOnLaunch && win) win.minimize();
   });
   launcher.events.on('stopped', (info) => {
     send('game:stopped', info);
-    if (!launcher.running().length) hotkey.stop();
     send('library:changed', null);
     const s = store.getSettings();
     if (s.general.restoreOnExit && win) { win.restore(); win.focus(); if (s.general.startFullscreen) win.setFullScreen(true); }
@@ -212,6 +234,8 @@ function registerIpc() {
   ipcMain.handle('setup:romFolders', (_e, dirs) => setup.romFolders(dirs || []));
   ipcMain.handle('setup:testSgdb', (_e, key) => setup.testSgdb(key));
   ipcMain.handle('setup:hotkeyAvailable', () => process.platform === 'win32');
+  ipcMain.handle('hotkey:status', () => (hotkeyStatus ? hotkeyStatus() : { loaded: false, error: 'não iniciado', pads: [] }));
+  ipcMain.handle('hotkey:openLog', () => shell.openPath(path.join(app.getPath('userData'), 'logs')));
   ipcMain.handle('emulators:scanRoms', async () => {
     const r = await libraries.syncOnly(store, ['emulators'], (p) => send('sync:progress', p));
     send('library:changed', null);

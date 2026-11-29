@@ -32,6 +32,9 @@ class PadHotkey extends EventEmitter {
     this.native = null;
     this.connected = [true, true, true, true];
     this.lastProbe = 0;
+    this.loadError = '';
+    this.dll = '';
+    this.log = () => {};
   }
 
   /** Carrega as DLLs do Windows na primeira vez. Fora do Windows (ou sem DLL), o atalho fica desligado. */
@@ -42,7 +45,7 @@ class PadHotkey extends EventEmitter {
     try {
       const koffi = require('koffi');
       let xi = null;
-      for (const dll of ['xinput1_4.dll', 'xinput1_3.dll', 'xinput9_1_0.dll']) { try { xi = koffi.load(dll); break; } catch (_) { /* tenta a próxima */ } }
+      for (const dll of ['xinput1_4.dll', 'xinput1_3.dll', 'xinput9_1_0.dll']) { try { xi = koffi.load(dll); this.dll = dll; break; } catch (_) { /* tenta a próxima */ } }
       const GAMEPAD = koffi.struct('ORB_XINPUT_GAMEPAD', { wButtons: 'uint16', bLeftTrigger: 'uint8', bRightTrigger: 'uint8', sThumbLX: 'int16', sThumbLY: 'int16', sThumbRX: 'int16', sThumbRY: 'int16' });
       const STATE = koffi.struct('ORB_XINPUT_STATE', { dwPacketNumber: 'uint32', Gamepad: GAMEPAD });
       const VIB = koffi.struct('ORB_XINPUT_VIBRATION', { wLeftMotorSpeed: 'uint16', wRightMotorSpeed: 'uint16' });
@@ -59,11 +62,14 @@ class PadHotkey extends EventEmitter {
         n.joyCaps = mm.func('uint32 __stdcall joyGetDevCapsW(uintptr id, _Out_ ORB_JOYCAPSW *caps, uint32 size)');
         n.joyCapsSize = koffi.sizeof('ORB_JOYCAPSW');
       } catch (_) { /* sem winmm: só XInput */ }
-      if (!n.getState && !n.joyPos) return false;
+      if (!n.getState && !n.joyPos) { this.loadError = 'Nenhuma DLL de controle do Windows encontrada (xinput/winmm).'; this.log(this.loadError); return false; }
       n.sony = this.findSonyPads(n);
       this.native = n;
+      this.log(`Leitor do controle carregado (${this.dll || 'sem XInput'}${n.joyPos ? ' + winmm' : ''}; controles Sony em DirectInput: ${n.sony.length})`);
     } catch (e) {
       this.native = false;
+      this.loadError = String((e && e.message) || e);
+      this.log('Falha ao carregar o leitor do controle: ' + this.loadError);
     }
     return this.native;
   }
@@ -143,6 +149,7 @@ class PadHotkey extends EventEmitter {
       this.armed = false; // precisa soltar antes de disparar de novo
       this.heldSince = 0;
       this.rumble(pad);
+      this.log(`Atalho disparado (${pad ? (pad.type === 'xi' ? 'XInput ' + (pad.idx + 1) : 'DirectInput ' + (pad.idx + 1)) : 'teste'})`);
       this.emit('trigger', pad || null);
       return true;
     }
@@ -159,6 +166,39 @@ class PadHotkey extends EventEmitter {
   }
 
   available() { return !!this.load(); }
+
+  /** Estado bruto dos controles como o Windows vê (para a tela de teste). */
+  snapshot() {
+    const n = this.load();
+    const combo = COMBOS[this.cfg.combo] || COMBOS['select+start'];
+    const out = { platform: process.platform, loaded: !!n, error: this.loadError, dll: this.dll, running: !!this.timer, combo: this.cfg.combo, hold: this.cfg.hold, pads: [] };
+    if (!n) return out;
+    const NAMES = Object.entries(XI);
+    if (n.getState) {
+      for (let i = 0; i < 4; i++) {
+        const st = {};
+        try {
+          if (n.getState(i, st) !== 0) continue;
+          const b = st.Gamepad.wButtons;
+          out.pads.push({ kind: 'XInput', idx: i + 1, buttons: NAMES.filter(([, m]) => b & m).map(([k]) => k), match: (b & combo.xi) === combo.xi });
+        } catch (_) { /* ignora */ }
+      }
+    }
+    if (n.joyPos) {
+      n.sony = this.findSonyPads(n);
+      for (const id of n.sony) {
+        const info = { dwSize: 52, dwFlags: 0xff };
+        try {
+          if (n.joyPos(id, info) !== 0) continue;
+          const b = info.dwButtons;
+          const names = [];
+          for (let k = 0; k < 16; k++) if (b & (1 << k)) names.push('B' + (k + 1));
+          out.pads.push({ kind: 'PlayStation (DirectInput)', idx: id + 1, buttons: names, match: combo.ds != null && (b & combo.ds) === combo.ds });
+        } catch (_) { /* ignora */ }
+      }
+    }
+    return out;
+  }
 }
 
 module.exports = { PadHotkey, COMBOS };

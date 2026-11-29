@@ -30,7 +30,8 @@ contextBridge.exposeInMainWorld('api', {
   },
   setup: {
     detect: invoke('setup:detect'), dirs: invoke('setup:dirs'), scanEmulators: invoke('setup:scanEmulators'),
-    romFolders: invoke('setup:romFolders'), testSgdb: invoke('setup:testSgdb'), hotkeyAvailable: invoke('setup:hotkeyAvailable')
+    romFolders: invoke('setup:romFolders'), testSgdb: invoke('setup:testSgdb'), hotkeyAvailable: invoke('setup:hotkeyAvailable'),
+    hotkeyStatus: invoke('hotkey:status'), openHotkeyLog: invoke('hotkey:openLog')
   },
   metadata: {
     fetch: invoke('metadata:fetch'), fetchMissing: invoke('metadata:fetchMissing'), refetchAll: invoke('metadata:refetchAll'),
