@@ -179,6 +179,10 @@ Na pasta `Orbita Data`, ao lado do executável (veja Modo portátil).
 - Recomps hospedados fora do GitHub (GitLab, Forgejo) precisam ser instalados pelo próprio RecompLauncher.
 - O executável não é assinado digitalmente, então o Windows SmartScreen pode avisar na primeira execução. Clique em "Mais informações › Executar assim mesmo".
 
+## Jogos de vários discos
+
+Jogos de PS1, Sega CD, Saturn, Dreamcast, GameCube, Wii e PC Engine CD com vários discos (ex.: `Final Fantasy VII (Disc 1).cue`, `(Disc 2)`…) e sem arquivo `.m3u` viram um jogo só: o Orbita cria a lista de discos e abre o jogo por ela. A troca de disco é feita pelo emulador: no DuckStation e no RetroArch pelo menu rápido ("Trocar disco"), e o Dolphin troca sozinho quando o jogo pede. Por padrão a lista fica na pasta `Orbita Data\listas-de-discos` e suas ROMs não são alteradas; em **Configurações › Emuladores** dá para criar a lista ao lado dos discos, para valer também abrindo o emulador direto.
+
 ## Configuração rápida
 
 Na primeira vez que o Orbita abre, um passo a passo configura o essencial: detecta as lojas instaladas, ajuda a colocar a chave da SteamGridDB (com botão para testar), encontra emuladores na pasta `Emuladores` e as pastas de ROMs por sistema, configura o atalho do controle e o tema. Para refazer depois: **Configurações › Configuração rápida**.

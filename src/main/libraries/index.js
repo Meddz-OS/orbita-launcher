@@ -39,12 +39,16 @@ async function importFolders(folders) {
   return { items, found: true };
 }
 
+function m3uDir() {
+  try { return require('path').join(require('electron').app.getPath('userData'), 'listas-de-discos'); } catch (_) { return require('path').join(require('os').tmpdir(), 'orbita-listas-de-discos'); }
+}
+
 async function importEmulated(s) {
   const items = [];
   for (const folder of s.romFolders || []) {
     const emu = (s.emulators || []).find((e) => e.id === folder.emulatorId);
     if (!w.exists(folder.path)) continue;
-    items.push(...emulators.scanRomFolder(folder, emu));
+    items.push(...emulators.scanRomFolder(folder, emu, { m3uDir: m3uDir(), beside: !!(s.multiDisc && s.multiDisc.beside) }));
   }
   return { items, found: true };
 }

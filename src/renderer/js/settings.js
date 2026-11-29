@@ -208,7 +208,11 @@ async function emulators(rerender) {
           const r = await window.api.emulators.scanRoms();
           toast(`ROMs: ${r.added} novos, ${r.updated} atualizados`, 'ok');
           app.reload();
-        } }, icon('refresh'), 'Escanear ROMs agora')))
+        } }, icon('refresh'), 'Escanear ROMs agora'))),
+    section('Jogos de vários discos',
+      h('p', { class: 'muted' }, 'Quando um jogo tem vários discos (ex.: “Disc 1”, “Disc 2”) e não tem arquivo .m3u, o Orbita cria a lista de discos e abre o jogo por ela. Assim o emulador sabe que existem os outros discos: no DuckStation e no RetroArch você troca pelo menu rápido (“Trocar disco”), e o Dolphin troca sozinho quando o jogo pede. Vale para PS1, Sega CD, Saturn, Dreamcast, GameCube, Wii e PC Engine CD. O PCSX2 não usa listas: lá a troca é pelo menu Sistema › Trocar disco.'),
+      toggle('Criar a lista ao lado dos discos', (s.multiDisc || {}).beside, async (v) => { await save({ multiDisc: { beside: v } }); toast('Vale na próxima vez que as ROMs forem escaneadas.', 'info'); },
+        'Desligado: a lista fica na pasta do Orbita e suas ROMs não são alteradas. Ligado: cria “Nome do jogo.m3u” na pasta das ROMs, e a troca de disco funciona também abrindo o emulador direto.'))
   ];
 }
 

@@ -97,7 +97,22 @@ function cleanRomName(file) {
   return n;
 }
 
-function scanRomFolder(folder, emulator) {
+/** Sistemas cujos emuladores aceitam lista .m3u para jogos de vários discos (PS2 não aceita). */
+const M3U_PLATS = ['psx', 'segacd', 'saturn', 'dreamcast', 'gc', 'wii', 'pce'];
+const discNumber = (f) => { const m = path.basename(f).match(/(?:^|[\s_(\[-])(?:disc|disk|cd)[\s_-]*(\d{1,2})(?=\D|$)/i); return m ? parseInt(m[1], 10) : null; };
+
+function readJsonSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return null; } }
+function writeIfChanged(f, text) {
+  try { if (fs.readFileSync(f, 'utf8') === text) return; } catch (_) { /* novo */ }
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, text, 'utf8');
+}
+
+/**
+ * opts.m3uDir: pasta onde o Orbita guarda as listas de discos que ele mesmo cria.
+ * opts.beside: cria a lista ao lado dos discos (vale também abrindo o emulador direto).
+ */
+function scanRomFolder(folder, emulator, opts = {}) {
   const plat = platformById(folder.platform);
   const exts = (folder.extensions && String(folder.extensions).trim()
     ? String(folder.extensions).split(/[,; ]+/) : plat.exts).map((e) => e.replace(/^\./, '').toLowerCase()).filter(Boolean);
@@ -126,6 +141,48 @@ function scanRomFolder(folder, emulator) {
         .forEach((l) => m3uRefs.add(path.resolve(path.dirname(f), l).toLowerCase()));
     } catch (_) { /* */ }
   }
+  // Jogos de vários discos sem .m3u: o Orbita cria a lista para o emulador poder trocar de disco
+  const multiDisc = [];
+  const besideIndexFile = opts.m3uDir ? path.join(opts.m3uDir, 'ao-lado-dos-discos.json') : null;
+  const besideIndex = (besideIndexFile && readJsonSafe(besideIndexFile)) || {};
+  if (M3U_PLATS.includes(plat.id) && opts.m3uDir) {
+    const groups = new Map();
+    for (const f of files) {
+      if (/\.m3u$/i.test(f) || m3uRefs.has(f.toLowerCase())) continue;
+      const n = discNumber(f);
+      if (!n) continue;
+      if (/\.bin$/i.test(f) && files.some((o) => /\.cue$/i.test(o) && path.dirname(o) === path.dirname(f))) continue;
+      const key = `${path.dirname(f).toLowerCase()}|${cleanRomName(f).toLowerCase()}`;
+      if (!groups.has(key)) groups.set(key, new Map());
+      const g = groups.get(key);
+      if (!g.has(n) || prio(f) < prio(g.get(n))) g.set(n, f);
+    }
+    for (const g of groups.values()) {
+      if (g.size < 2 || !g.has(1)) continue;
+      const discs = [...g.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+      const name = cleanRomName(discs[0]);
+      let m3u;
+      try {
+        if (opts.beside) {
+          m3u = path.join(path.dirname(discs[0]), `${name.replace(/[<>:"/\\|?*]+/g, '')}.m3u`);
+          if (!fs.existsSync(m3u) || besideIndex[m3u.toLowerCase()]) {
+            writeIfChanged(m3u, discs.map((d) => path.basename(d)).join('\r\n') + '\r\n');
+            besideIndex[m3u.toLowerCase()] = discs[0];
+          }
+        } else {
+          const id = crypto.createHash('md5').update(discs[0].toLowerCase()).digest('hex').slice(0, 10);
+          m3u = path.join(opts.m3uDir, `${name.replace(/[<>:"/\\|?*]+/g, '').slice(0, 60)} [${id}].m3u`);
+          writeIfChanged(m3u, discs.join('\r\n') + '\r\n');
+        }
+      } catch (_) { continue; } // sem permissão: abre pelo disco 1, como antes
+      discs.forEach((d) => m3uRefs.add(d.toLowerCase()));
+      files.forEach((o) => { if (discNumber(o) && cleanRomName(o) === name && path.dirname(o) === path.dirname(discs[0])) m3uRefs.add(o.toLowerCase()); });
+      if (opts.beside) m3uRefs.add(m3u.toLowerCase());
+      multiDisc.push({ rom: m3u, first: discs[0], discs });
+    }
+    if (opts.beside && besideIndexFile) { try { writeIfChanged(besideIndexFile, JSON.stringify(besideIndex, null, 1)); } catch (_) { /* ignora */ } }
+  }
+
   for (const f of files) {
     if (m3uRefs.has(f.toLowerCase())) continue;
     if (/\.bin$/i.test(f) && plat.id !== 'ps3' && plat.id !== 'ps4' && files.some((o) => /\.cue$/i.test(o) && path.dirname(o) === path.dirname(f))) continue;
@@ -137,15 +194,27 @@ function scanRomFolder(folder, emulator) {
     if (!cur || prio(f) < prio(cur)) byKey.set(key, f);
   }
 
-  return [...byKey.values()].map((rom) => ({
-    sourceId: crypto.createHash('md5').update(rom.toLowerCase()).digest('hex').slice(0, 16),
+  const discEntries = multiDisc.map((md) => ({
+    // Mesmo id de quando o jogo abria pelo disco 1: mantém tempo de jogo, artes e favoritos
+    sourceId: crypto.createHash('md5').update(md.first.toLowerCase()).digest('hex').slice(0, 16),
+    name: cleanRomName(md.first),
+    installed: true,
+    installDir: path.dirname(md.first),
+    platform: plat.name,
+    launch: { type: 'emulator', emulatorId: emulator ? emulator.id : folder.emulatorId, romPath: md.rom, args: folder.args || '' },
+    extra: { platformId: plat.id, romFile: path.basename(md.first), discs: md.discs.length }
+  }));
+
+  return discEntries.concat([...byKey.values()].map((rom) => ({
+    // Lista criada pelo Orbita ao lado dos discos mantém o id do disco 1
+    sourceId: crypto.createHash('md5').update((besideIndex[rom.toLowerCase()] || rom).toLowerCase()).digest('hex').slice(0, 16),
     name: plat.id === 'ps3' && /eboot\.bin$/i.test(rom) ? cleanRomName(path.dirname(path.dirname(path.dirname(rom)))) : cleanRomName(rom),
     installed: true,
     installDir: path.dirname(rom),
     platform: plat.name,
     launch: { type: 'emulator', emulatorId: emulator ? emulator.id : folder.emulatorId, romPath: rom, args: folder.args || '' },
     extra: { platformId: plat.id, romFile: path.basename(rom) }
-  }));
+  })));
 }
 
 /** Monta exe + args para um jogo emulado */
