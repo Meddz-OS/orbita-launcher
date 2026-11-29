@@ -25,10 +25,10 @@ const lang = { lang: 1033, codepage: 1200 };
 vi.setStringValues(lang, {
   ProductName: pkg.productName,
   FileDescription: `${pkg.productName} — launcher de jogos`,
-  CompanyName: pkg.productName,
+  CompanyName: 'MEDDZ',
   InternalName: pkg.productName,
   OriginalFilename: `${pkg.productName}.exe`,
-  LegalCopyright: 'Licença MIT',
+  LegalCopyright: '© 2026 MEDDZ — Licença MIT',
   ProductVersion: pkg.version,
   FileVersion: pkg.version
 });
