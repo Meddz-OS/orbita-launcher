@@ -209,11 +209,11 @@ body[data-theme="lumen"] #toasts, body[data-theme="lumen"] #statusbar { --text: 
 .lay-lumen .tab.focused { background: var(--accent); color: #fff; }
 .lay-lumen .l-status { display: flex; align-items: center; gap: 1rem; font-size: 1.2rem; }
 .lay-lumen .clock { font-size: 1.6rem; font-weight: 500; }
-.lay-lumen .l-title { position: absolute; left: 6rem; top: calc(25vh - 2.4rem); font-size: 1.7rem; font-weight: 600; color: var(--accent); }
-.lay-lumen .l-row { position: absolute; left: 4rem; right: 0; top: 25vh; height: calc(20.1rem * var(--card-scale) + 3rem); display: flex; align-items: center; gap: .6rem; overflow-x: auto; overflow-y: hidden; padding: 1.4rem 50vw 1.4rem 1.8rem; scrollbar-width: none; }
+.lay-lumen .l-title { position: absolute; left: 6rem; top: calc(30vh - 2.4rem); font-size: 1.7rem; font-weight: 600; color: var(--accent); }
+.lay-lumen .l-row { position: absolute; left: 4rem; right: 0; top: 30vh; height: calc(27rem * var(--card-scale) * 215 / 460 + 3rem); display: flex; align-items: center; gap: .6rem; overflow-x: auto; overflow-y: hidden; padding: 1.4rem 50vw 1.4rem 1.8rem; scrollbar-width: none; }
 .lay-lumen .l-row::-webkit-scrollbar { display: none; }
-.lay-lumen .card-cover { width: calc(13.4rem * var(--card-scale)); height: calc(20.1rem * var(--card-scale)); border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
-.lay-lumen .card-cover.focused { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--accent), 0 8px 20px rgba(0,0,0,.25); transform: none; animation: lumenPulse 1.4s ease-in-out infinite; }
+.lay-lumen .card-wide, .lay-lumen .card-cover { width: calc(27rem * var(--card-scale)); height: calc(27rem * var(--card-scale) * 215 / 460); flex: none; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.lay-lumen .card-wide.focused, .lay-lumen .card-cover.focused { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--accent), 0 8px 20px rgba(0,0,0,.25); transform: none; animation: lumenPulse 1.4s ease-in-out infinite; }
 @keyframes lumenPulse { 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 8px color-mix(in srgb, var(--accent) 45%, white), 0 8px 20px rgba(0,0,0,.25); } }
 .lay-lumen .l-dock { position: absolute; left: 0; right: 0; bottom: 9vh; display: flex; justify-content: center; gap: 2.4rem; }
 .lay-lumen .l-round { display: flex; flex-direction: column; align-items: center; gap: .7rem; }

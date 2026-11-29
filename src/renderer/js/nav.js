@@ -57,8 +57,18 @@ function scrollIntoViewIfNeeded(el, pass = 0) {
   // Cards que crescem/encolhem ao ganhar foco mudam de posição durante a animação:
   // corrige a rolagem de novo quando a animação termina, para o item não ficar cortado.
   if (sc && pass === 0) {
-    clearTimeout(sc._fix);
+    clearTimeout(sc._fix); clearTimeout(sc._fix2);
     sc._fix = setTimeout(() => { if (document.activeElement === el) scrollIntoViewIfNeeded(el, 1); }, 320);
+    // Última conferência quando tudo parou: sem animação, só se ainda estiver fora do lugar
+    sc._fix2 = setTimeout(() => { if (document.activeElement === el) scrollIntoViewIfNeeded(el, 2); }, 750);
+    if (!sc._te) {
+      sc._te = true;
+      sc.addEventListener('transitionend', (e) => {
+        if (!/width|height|transform/.test(e.propertyName)) return;
+        const a = document.activeElement;
+        if (a && sc.contains(a) && a.classList.contains('focused')) { clearTimeout(sc._fix3); sc._fix3 = setTimeout(() => scrollIntoViewIfNeeded(a, 2), 30); }
+      });
+    }
   }
   if (sc && sc.dataset.scroll === 'center-x') {
     const r = el.getBoundingClientRect(); const pr = sc.getBoundingClientRect();
@@ -67,7 +77,9 @@ function scrollIntoViewIfNeeded(el, pass = 0) {
     const left = anchor === 0.5
       ? sc.scrollLeft + (r.left - pr.left) - pr.width / 2 + r.width / 2
       : sc.scrollLeft + (r.left - pr.left) - pr.width * anchor - pad;
-    sc.scrollTo({ left, behavior: document.body.classList.contains('no-anim') ? 'auto' : 'smooth' });
+    const target = Math.max(0, Math.min(left, sc.scrollWidth - sc.clientWidth));
+    if (pass === 2) { if (Math.abs(target - sc.scrollLeft) > 1) sc.scrollTo({ left: target, behavior: 'auto' }); }
+    else sc.scrollTo({ left: target, behavior: document.body.classList.contains('no-anim') ? 'auto' : 'smooth' });
   }
   const vs = el.closest('[data-vscroll]');
   if (vs) {

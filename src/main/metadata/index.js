@@ -52,16 +52,20 @@ async function candidates(store, g, kind, ctx, s, { all = false } = {}) {
   const ownCand = own ? (/^https?:/i.test(own) ? { url: own, thumb: own, source: ownLabel } : { file: own, thumb: 'media://file/' + encodeURIComponent(own), source: ownLabel }) : null;
   const ownFirst = ownCand && ['recomps', 'recomplauncher'].includes(g.source);
   if (ownFirst) out.push(ownCand);
+  // Capa horizontal: a oficial da Steam (header 460x215) vem antes da SteamGridDB
+  const steamFirst = kind === 'wide' && src.steam && ctx.steamAppId;
+  const pushSteam = async () => {
+    const local = steam.localCache((g.extra && g.extra.steamPath) || await steamPathGuess(s), ctx.steamAppId);
+    if (local[kind]) out.push({ file: local[kind], thumb: 'media://file/' + encodeURIComponent(local[kind]), source: 'Steam (cache local)', steam: true });
+    const d = await steamDetails(ctx, s);
+    for (const url of steam.cdnCandidates(ctx.steamAppId, kind, d)) out.push({ url, thumb: url, source: 'Steam', unverified: true, steam: true });
+  };
+  if (steamFirst) await pushSteam();
   if (src.sgdb && ctx.sgdbId && s.metadata.sgdbKey) {
     const list = await sgdb.assets(s.metadata.sgdbKey, ctx.sgdbId, kind, s.metadata);
     out.push(...(all ? list : list.slice(0, 3)));
   }
-  if (src.steam && ctx.steamAppId && kind !== 'icon') {
-    const local = steam.localCache((g.extra && g.extra.steamPath) || await steamPathGuess(s), ctx.steamAppId);
-    if (local[kind]) out.push({ file: local[kind], thumb: 'media://file/' + encodeURIComponent(local[kind]), source: 'Steam (cache local)' });
-    const d = await steamDetails(ctx, s);
-    for (const url of steam.cdnCandidates(ctx.steamAppId, kind, d)) out.push({ url, thumb: url, source: 'Steam', unverified: true });
-  }
+  if (src.steam && ctx.steamAppId && kind !== 'icon' && !steamFirst) await pushSteam();
   if (ownCand && !ownFirst) out.push(ownCand);
   const epicImg = g.extra && g.extra.epic && g.extra.epic.images;
   if (src.epic && epicImg && epicImg[kind]) out.push({ url: epicImg[kind], thumb: epicImg[kind], source: 'Epic Games' });
@@ -126,19 +130,20 @@ async function processGame(store, id, opts = {}) {
   const ctx = await context(store, g, s);
   g = store.getGame(id);
 
-  const kinds = s.metadata.downloadVideos ? [...KINDS_AUTO, 'video'] : KINDS_AUTO;
+  const kinds = opts.kinds || (s.metadata.downloadVideos ? [...KINDS_AUTO, 'video'] : KINDS_AUTO);
   for (const kind of kinds) {
     const has = g.media && g.media[kind];
     if (g.media && g.media[kind + 'User']) continue;
-    if (has && !opts.force) continue;
+    if (has && !opts.force && !(opts.replace || []).includes(kind)) continue;
     if (kind === 'icon' && !opts.force && has) continue;
     const list = await candidates(store, g, kind, ctx, s);
     for (const c of list) {
       if (c.animated && !s.metadata.allowAnimated) continue;
-      try { await applyCandidate(store, id, kind, c); break; } catch (_) { /* tenta o próximo */ }
+      try { await applyCandidate(store, id, kind, c); if (kind === 'wide') store.updateGame(id, { media: { wideSteam: !!c.steam } }); break; } catch (_) { /* tenta o próximo */ }
     }
   }
 
+  if (opts.kinds) { events.emit('game-updated', id); return; }
   // Informações (descrição, gêneros, desenvolvedora…)
   g = store.getGame(id);
   const locked = g.userEdited || {};

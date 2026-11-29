@@ -99,7 +99,7 @@ Recomps são versões nativas de PC de jogos de console. A loja usa o mesmo cat�
 - **Prateleiras:** várias fileiras (continue jogando, favoritos, por loja, por console). LB/RB pula entre fileiras.
 - **Roda:** roda vertical de logos estilo fliperama, com a capa e a ficha do jogo.
 - **Coverflow:** capas em 3D com reflexo.
-- **Lumen (claro):** tema claro com blocos quadrados e atalhos redondos.
+- **Lumen (claro):** tema claro com as capas horizontais da Steam e atalhos redondos.
 - **Arcade CRT:** fliperama neon com linhas de TV de tubo e letreiro iluminado.
 - **Grade:** a biblioteca inteira em grade de capas.
 - **Cinema:** lista vertical e palco com arte e descrição.

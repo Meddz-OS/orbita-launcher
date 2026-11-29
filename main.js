@@ -122,6 +122,12 @@ async function runSync() {
     if (s.metadata.autoDownload) {
       const ids = store.listGames().filter((g) => metadata.needsMetadata(g)).map((g) => g.id);
       if (ids.length) metadata.queue(ids, store);
+      // Uma vez: troca capas horizontais antigas (SteamGridDB) pela oficial da Steam
+      if (!s.metadata.wideSteamV1) {
+        const wide = store.listGames().filter((g) => !ids.includes(g.id) && (g.meta.steamAppId || g.source === 'steam') && !(g.media || {}).wideUser && !(g.media || {}).wideSteam).map((g) => g.id);
+        if (wide.length) metadata.queue(wide, store, { kinds: ['wide'], replace: ['wide'] });
+        store.setSettings({ metadata: { wideSteamV1: true } });
+      }
     }
     send('sync:progress', { stage: 'done', message: `Biblioteca sincronizada: ${result.added} novos, ${result.updated} atualizados.`, result });
     return result;

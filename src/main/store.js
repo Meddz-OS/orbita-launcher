@@ -277,25 +277,38 @@ function listCustomThemes() {
   } catch (_) { return []; }
 }
 
-function writeExampleTheme() {
-  const f = path.join(themesDir(), 'exemplo-neon.css');
-  if (fs.existsSync(f)) return;
-  fs.writeFileSync(f, `/* name: Neon Synthwave; base: aurora */
+const OLD_EXAMPLE = "/* name: Neon Synthwave; base: aurora */\n/* Temas personalizados: copie este arquivo, troque o nome acima e o layout base\n   (series, aurora, spotlight, grid, cinema) e sobrescreva as vari\u00e1veis CSS. */\n:root {\n  --accent: #ff2bd6;\n  --accent-2: #00e5ff;\n  --bg: #0b0216;\n  --panel: rgba(30, 5, 50, .72);\n  --text: #fdf4ff;\n  --muted: #c4a7e7;\n  --radius: 4px;\n  --font: \"Segoe UI\", system-ui, sans-serif;\n}\n.card.focused { box-shadow: 0 0 0 3px var(--accent), 0 0 40px var(--accent); }\n.bg-layer::after { background: linear-gradient(180deg, rgba(11,2,22,.2), rgba(11,2,22,.95)); }\n";
+const EXAMPLE_THEME = `/* name: Neon Synthwave; base: coverflow */
 /* Temas personalizados: copie este arquivo, troque o nome acima e o layout base
-   (series, aurora, spotlight, grid, cinema) e sobrescreva as variáveis CSS. */
+   (series, aurora, spotlight, coast, shelves, wheel, coverflow, lumen, crt, grid, cinema)
+   e sobrescreva as variáveis CSS e os estilos que quiser. */
 :root {
   --accent: #ff2bd6;
-  --accent-2: #00e5ff;
   --bg: #0b0216;
-  --panel: rgba(30, 5, 50, .72);
+  --panel: rgba(30, 5, 50, .78);
   --text: #fdf4ff;
   --muted: #c4a7e7;
   --radius: 4px;
-  --font: "Segoe UI", system-ui, sans-serif;
 }
-.card.focused { box-shadow: 0 0 0 3px var(--accent), 0 0 40px var(--accent); }
-.bg-layer::after { background: linear-gradient(180deg, rgba(11,2,22,.2), rgba(11,2,22,.95)); }
-`);
+/* Céu roxo e chão quadriculado em perspectiva */
+body[data-theme="coverflow"] .bg-shade { background: linear-gradient(180deg, rgba(11,2,22,.55) 0%, rgba(60,0,90,.55) 55%, rgba(11,2,22,.96) 100%); }
+.lay-coverflow::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: 0; height: 42vh; z-index: 0; pointer-events: none;
+  background: linear-gradient(transparent 0 0), repeating-linear-gradient(90deg, rgba(0,229,255,.55) 0 2px, transparent 2px 6rem), repeating-linear-gradient(0deg, rgba(255,43,214,.55) 0 2px, transparent 2px 4rem);
+  transform: perspective(30rem) rotateX(62deg); transform-origin: bottom; -webkit-mask: linear-gradient(transparent, #000 60%); }
+.lay-coverflow::after { content: ""; position: absolute; left: 50%; top: 12vh; width: 30rem; height: 30rem; margin-left: -15rem; border-radius: 50%; z-index: -1; pointer-events: none; opacity: .35;
+  background: linear-gradient(#ffe66d, #ff2bd6); -webkit-mask: repeating-linear-gradient(180deg, #000 0 18px, transparent 18px 26px); }
+.lay-coverflow .cf-stage .card { -webkit-box-reflect: below 6px linear-gradient(transparent 60%, rgba(255,43,214,.35)); }
+.lay-coverflow .cf-stage .card.focused { box-shadow: 0 0 0 3px #00e5ff, 0 0 50px #ff2bd6; }
+.lay-coverflow .tab.active { color: #00e5ff; text-shadow: 0 0 12px #00e5ff; }
+.lay-coverflow .clock { color: #ffe66d; text-shadow: 0 0 10px #ff2bd6; }
+`;
+
+function writeExampleTheme() {
+  const f = path.join(themesDir(), 'exemplo-neon.css');
+  let cur = null;
+  try { cur = fs.readFileSync(f, 'utf8'); } catch (_) { /* não existe */ }
+  // Atualiza o exemplo antigo (que era só o Aurora com outras cores) se ninguém o editou
+  if (cur === null || cur.replace(/\r\n/g, '\n') === OLD_EXAMPLE) fs.writeFileSync(f, EXAMPLE_THEME);
 }
 
 module.exports = {

@@ -484,7 +484,7 @@ const coverflow = {
 /* ================================= LUMEN ================================= */
 // Tema claro, inspirado no menu de consoles híbridos: blocos quadrados e atalhos redondos
 const lumen = {
-  id: 'lumen', name: 'Lumen (claro)', desc: 'Tema claro com blocos quadrados e atalhos redondos.',
+  id: 'lumen', name: 'Lumen (claro)', desc: 'Tema claro com capas horizontais da Steam e atalhos redondos.',
   render(root, ctx, list) {
     const title = h('div', { class: 'l-title' });
     const round = (ic, label, fn, cls = '') => h('button', { class: 'l-round ' + cls, onclick: fn }, h('span', { class: 'l-circle' }, icon(ic)), h('span', { class: 'l-label' }, label));
@@ -495,7 +495,7 @@ const lumen = {
         h('div', { class: 'l-status' }, state.settings.appearance.showClock ? clock() : null, h('span', { class: 'battery' }))),
       title,
       list.length ? h('div', { class: 'l-row', 'data-zone': true, 'data-zone-up': '.l-top', 'data-zone-down': '.l-dock', 'data-nav-group': 'x', 'data-scroll': 'center-x', 'data-anchor': '0' },
-        list.map((g) => card(g, ctx, 'cover'))) : emptyState(ctx),
+        list.map((g) => card(g, ctx, 'wide'))) : emptyState(ctx),
       h('nav', { class: 'l-dock', 'data-zone': true, 'data-zone-up': '.l-row', 'data-nav-group': 'x' },
         round('search', 'Buscar', () => ctx.openSearch()),
         round('starFill', 'Favoritos', () => ctx.setTab('favorites'), 'c-red'),

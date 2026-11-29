@@ -243,7 +243,7 @@ details.cores summary.focused { background: rgba(255,255,255,.1); color: var(--t
 .d-desc { flex: 1; min-height: 0; overflow-y: auto; font-size: 1.2rem; line-height: 1.6; color: rgba(240,244,252,.86); white-space: pre-line; max-width: 58rem; padding: .6rem 1rem .6rem 0; border-radius: .5rem; }
 .d-desc.focused { box-shadow: inset 3px 0 0 var(--accent); padding-left: 1rem; background: rgba(0,0,0,.25); }
 .d-right { display: flex; flex-direction: column; gap: 1.5rem; min-height: 0; }
-.d-cover { aspect-ratio: 2 / 3; border-radius: var(--radius); box-shadow: 0 25px 60px rgba(0,0,0,.6); flex: none; }
+.details .d-cover { aspect-ratio: 2 / 3; height: auto; width: min(100%, calc((100vh - 16rem) * 2 / 3)); align-self: center; border-radius: var(--radius); box-shadow: 0 25px 60px rgba(0,0,0,.6); flex: none; }
 .d-info { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1rem; font-size: 1rem; margin: 0; overflow: auto; }
 .d-info dt { color: var(--muted); } .d-info dd { margin: 0; overflow-wrap: anywhere; }
 
