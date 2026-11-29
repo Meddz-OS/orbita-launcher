@@ -2,7 +2,7 @@
 let electronNet = null;
 try { electronNet = require('electron').net; } catch (_) { /* plain node */ }
 
-const UA = 'Orbita/1.3 (+https://github.com/GusthavoSantos/orbita)';
+const UA = 'Orbita/1.3 (+https://github.com/GusthavoSantos/orbita-launcher)';
 
 async function request(url, opts = {}) {
   const ctrl = new AbortController();
