@@ -6,6 +6,7 @@ const { pathToFileURL } = require('url');
 
 const portable = require('./src/main/portable');
 let hotkeyApply = null;
+let prepareEmulators = null;
 let hotkeyStatus = null;
 let hotkeyLog = null;
 // Precisa vir antes de qualquer outro módulo usar app.getPath('userData')
@@ -104,10 +105,21 @@ app.whenReady().then(async () => {
     } catch (_) { /* ignora */ }
   };
   hotkeyLog = hotkey.log;
+  launcher.events.on('log', (m) => hotkey.log(m));
   // Fica sempre lendo (é leve): assim fecha também emuladores abertos fora do Orbita
   hotkeyApply = () => { hotkey.configure(store.getSettings().general.closeHotkey); if (hotkey.cfg.enabled) hotkey.start(); };
   hotkeyApply();
   hotkeyStatus = () => hotkey.snapshot();
+  // Desliga a confirmação de saída nos emuladores configurados (vale também para os abertos fora do Orbita)
+  prepareEmulators = () => {
+    const s = store.getSettings();
+    if (!s.general.closeHotkey || s.general.closeHotkey.noConfirm === false) return;
+    const ep = require('./src/main/exitprep');
+    for (const e of s.emulators || []) {
+      try { ep.prepare(e.presetId, e.exe).forEach((f) => hotkey.log(`Confirmação de saída desligada em ${f} (original em ${f}.orbita-bak)`)); } catch (_) { /* ignora */ }
+    }
+  };
+  setTimeout(() => prepareEmulators(), 4000);
   hotkey.on('trigger', async () => {
     const cfg = store.getSettings().general.closeHotkey || {};
     const EMU_SRC = ['emulator', 'recomps', 'recomp', 'recomplauncher'];
@@ -218,6 +230,7 @@ function registerIpc() {
   ipcMain.handle('settings:set', (_e, patch) => {
     const s = store.setSettings(patch);
     if (patch.general && patch.general.closeHotkey && hotkeyApply) hotkeyApply();
+    if (prepareEmulators && (patch.emulators || (patch.general && patch.general.closeHotkey))) prepareEmulators();
     if (patch.general && 'startWithWindows' in patch.general) {
       try { app.setLoginItemSettings({ openAtLogin: !!s.general.startWithWindows, args: [] }); } catch (_) { /* ignore */ }
     }

@@ -185,7 +185,7 @@ Na primeira vez que o Orbita abre, um passo a passo configura o essencial: detec
 
 ## Fechar o jogo pelo controle
 
-Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder. Funciona com o jogo em primeiro plano porque lê o controle direto do Windows (XInput; controles PlayStation também em DirectInput). Em **Configurações › Controle** dá para trocar a combinação (LB + RB + Select + Start, L3 + R3…), o tempo e se vale só para emuladores e recomps (padrão) ou para todos os jogos.
+Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder. Funciona com o jogo em primeiro plano porque lê o controle direto do Windows (XInput; controles PlayStation também em DirectInput). Para o atalho fechar na hora, o Orbita desliga a pergunta "tem certeza que quer sair?" dos emuladores: no Dolphin só durante o jogo, e no PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi e Azahar/Citra mudando só essa opção no arquivo de configuração deles (o original fica salvo como `.orbita-bak`). Dá para desligar isso nas configurações. Em **Configurações › Controle** dá para trocar a combinação (LB + RB + Select + Start, L3 + R3…), o tempo e se vale só para emuladores e recomps (padrão) ou para todos os jogos.
 
 ## Filtros por sistema
 

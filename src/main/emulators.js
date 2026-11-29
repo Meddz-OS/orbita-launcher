@@ -149,7 +149,7 @@ function scanRomFolder(folder, emulator) {
 }
 
 /** Monta exe + args para um jogo emulado */
-function buildCommand(emulator, game) {
+function buildCommand(emulator, game, opts = {}) {
   const rom = game.launch.romPath;
   const emuDir = path.dirname(emulator.exe);
   const platId = (game.extra && game.extra.platformId) || '';
@@ -164,7 +164,7 @@ function buildCommand(emulator, game) {
     .replace(/\{core\}/g, core);
   let finalArgs = args;
   // Dolphin: desliga só nesta sessão a pergunta "parar a emulação?", para o atalho do controle fechar na hora
-  if ((emulator.presetId === 'dolphin' || /dolphin/i.test(path.basename(emulator.exe))) && !/ConfirmStop/i.test(finalArgs)) {
+  if (opts.noConfirm !== false && (emulator.presetId === 'dolphin' || /dolphin/i.test(path.basename(emulator.exe))) && !/ConfirmStop/i.test(finalArgs)) {
     finalArgs = '-C Dolphin.Interface.ConfirmStop=False ' + finalArgs;
   }
   return { exe: emulator.exe, args: finalArgs, cwd: emuDir };

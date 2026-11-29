@@ -320,7 +320,7 @@ async function controller() {
 
 /** Atalho universal para fechar o jogo pelo controle (usado aqui e na configuração rápida). */
 export function hotkeySection() {
-  const hk = Object.assign({ enabled: true, combo: 'select+start', hold: 1, scope: 'emu' }, state.settings.general.closeHotkey || {});
+  const hk = Object.assign({ enabled: true, combo: 'select+start', hold: 1, scope: 'emu', noConfirm: true }, state.settings.general.closeHotkey || {});
   const set = (patch) => save({ general: { closeHotkey: Object.assign({}, hk, patch) } }).then(() => Object.assign(hk, patch));
   return section('Atalho para fechar o jogo',
     h('p', { class: 'muted' }, 'Segure a combinação no controle, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder.'),
@@ -334,6 +334,8 @@ export function hotkeySection() {
     choice('Segurar por', [{ value: 0.5, label: 'Meio segundo' }, { value: 1, label: '1 segundo' }, { value: 2, label: '2 segundos' }, { value: 3, label: '3 segundos' }], hk.hold, (v) => set({ hold: v })),
     choice('Vale para', [{ value: 'emu', label: 'Jogos de emulador e recomps' }, { value: 'all', label: 'Todos os jogos abertos pelo Orbita' }], hk.scope, (v) => set({ scope: v }),
       'Em jogos de loja, fechar à força pode perder o progresso que não foi salvo. Por isso o padrão vale só para emuladores. Emuladores abertos fora do Orbita também são fechados.'),
+    toggle('Fechar sem a pergunta “tem certeza?” dos emuladores', hk.noConfirm !== false, (v) => set({ noConfirm: v }),
+      'Desliga a confirmação de saída no Dolphin (só durante o jogo), PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi e Azahar/Citra, para o atalho fechar na hora. Só essa opção é alterada, e o arquivo original fica salvo como .orbita-bak.'),
     hotkeyTest());
 }
 

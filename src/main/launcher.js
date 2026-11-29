@@ -61,7 +61,14 @@ async function launch(store, id) {
       if (!emu || !emu.exe) throw new Error('Emulador não configurado para este jogo. Edite o jogo ou vá em Configurações › Emuladores.');
       if (!w.exists(emu.exe)) throw new Error(`Executável do emulador não encontrado: ${emu.exe}`);
       if (!w.exists(L.romPath)) throw new Error(`ROM não encontrada: ${L.romPath}`);
-      const cmd = emulators.buildCommand(emu, game);
+      const noConfirm = ((s.general || {}).closeHotkey || {}).noConfirm !== false;
+      if (noConfirm) {
+        try {
+          const changed = require('./exitprep').prepare(emu.presetId, emu.exe);
+          changed.forEach((f) => events.emit('log', `Confirmação de saída desligada em ${f} (cópia do original em ${f}.orbita-bak)`));
+        } catch (_) { /* ignora */ }
+      }
+      const cmd = emulators.buildCommand(emu, game, { noConfirm });
       child = spawnDetached(cmd.exe, cmd.args, cmd.cwd);
       trackDir = '';
     } else {

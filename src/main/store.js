@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS = {
     deadzone: 0.5,
     setupDone: false,
     // Atalho do controle para fechar o jogo (funciona com o jogo em primeiro plano)
-    closeHotkey: { enabled: true, combo: 'select+start', hold: 1, scope: 'emu' }
+    closeHotkey: { enabled: true, combo: 'select+start', hold: 1, scope: 'emu', noConfirm: true }
   },
   music: {
     enabled: true,
