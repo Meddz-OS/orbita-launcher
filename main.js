@@ -6,6 +6,7 @@ const { pathToFileURL } = require('url');
 
 const portable = require('./src/main/portable');
 let hotkeyApply = null;
+let updater = null;
 let prepareEmulators = null;
 let hotkeyStatus = null;
 let hotkeyLog = null;
@@ -59,8 +60,18 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
+// Uma instância só: abrir o Orbita de novo traz a janela que já está aberta para a frente
+const gotLock = DEMO || process.argv.some((a) => a.startsWith('--shots=')) ? true : app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+
 app.whenReady().then(async () => {
+  if (!gotLock) return;
   store.init(app.getPath('userData'), { demo: DEMO });
+  // Atualização automática: se uma versão nova já foi baixada, instala antes de abrir a janela
+  const { Updater } = require('./src/main/updater');
+  updater = new Updater({ app, store, repo: require('./package.json').updateRepo || 'Meddz-OS/orbita-launcher', log: (m) => { try { const f = path.join(app.getPath('userData'), 'updates', 'update.log'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) { /* ignora */ } } });
+  if (!DEMO && updater.mode() === 'auto' && updater.apply(true, { auto: true })) { app.quit(); return; }
   recompstore.init(path.dirname(store.mediaDir()));
   if (portable.state.migratedFrom) setTimeout(() => send('app:notice', `Sua biblioteca foi copiada de ${portable.state.migratedFrom} para a pasta do launcher.`), 3000);
   if (!portable.state.portable && portable.state.reason === 'sem permissão de escrita') setTimeout(() => send('app:notice', 'A pasta do launcher não permite gravação (ex.: Arquivos de Programas). Os dados estão indo para o AppData. Mova o Orbita para outra pasta para usar o modo portátil.'), 3000);
@@ -240,6 +251,15 @@ function registerIpc() {
   ipcMain.handle('emulators:presets', () => emulators.PRESETS);
   ipcMain.handle('emulators:platforms', () => emulators.PLATFORMS);
   ipcMain.handle('emulators:detect', (_e, exe) => emulators.detectPreset(exe));
+  // Atualizações
+  updater.on('status', (st) => send('update:status', Object.assign({ mode: updater.mode() }, st)));
+  if (!DEMO) updater.start();
+  ipcMain.handle('update:status', () => updater.status());
+  ipcMain.handle('update:check', () => updater.check(true));
+  ipcMain.handle('update:install', async () => { if (await updater.updateNow()) { setTimeout(() => app.quit(), 300); return true; } return false; });
+  ipcMain.handle('update:skip', (_e, version) => { store.setSettings({ general: { updates: { skip: version } } }); return true; });
+  ipcMain.handle('update:openLog', () => shell.openPath(path.join(app.getPath('userData'), 'updates')));
+
   const setup = require('./src/main/setup');
   ipcMain.handle('setup:detect', () => setup.detectStores());
   ipcMain.handle('setup:dirs', () => setup.defaultDirs());

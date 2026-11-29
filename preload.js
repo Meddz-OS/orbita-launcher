@@ -28,6 +28,9 @@ contextBridge.exposeInMainWorld('api', {
     presets: invoke('emulators:presets'), platforms: invoke('emulators:platforms'),
     detect: invoke('emulators:detect'), scanRoms: invoke('emulators:scanRoms')
   },
+  update: {
+    status: invoke('update:status'), check: invoke('update:check'), install: invoke('update:install'), skip: invoke('update:skip'), openLog: invoke('update:openLog')
+  },
   setup: {
     detect: invoke('setup:detect'), dirs: invoke('setup:dirs'), scanEmulators: invoke('setup:scanEmulators'),
     romFolders: invoke('setup:romFolders'), testSgdb: invoke('setup:testSgdb'), hotkeyAvailable: invoke('setup:hotkeyAvailable'),
@@ -49,6 +52,6 @@ contextBridge.exposeInMainWorld('api', {
   on: {
     libraryChanged: on('library:changed'), gameUpdated: on('game:updated'), syncProgress: on('sync:progress'),
     metadataProgress: on('metadata:progress'), gameStarted: on('game:started'), gameStopped: on('game:stopped'),
-    fullscreen: on('window:fullscreen'), recompProgress: on('recomp:progress'), notice: on('app:notice')
+    fullscreen: on('window:fullscreen'), recompProgress: on('recomp:progress'), notice: on('app:notice'), updateStatus: on('update:status')
   }
 });

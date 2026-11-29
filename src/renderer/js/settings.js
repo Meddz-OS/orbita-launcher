@@ -421,6 +421,7 @@ async function general() {
     section('Perfil',
       textField('Seu nome', g.userName, (v) => set({ userName: v })),
       textField('Avatar (imagem)', g.avatar, async (v) => set({ avatar: v ? await window.api.app.copyAvatar(v) : '' }), { browse: 'file', filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }], help: 'A imagem é copiada para a pasta do launcher.' })),
+    await updatesSection(),
     section('Comportamento',
       toggle('Iniciar em tela cheia', g.startFullscreen, (v) => set({ startFullscreen: v })),
       toggle('Iniciar com o Windows', g.startWithWindows, (v) => set({ startWithWindows: v })),
@@ -430,6 +431,45 @@ async function general() {
       toggle('Sons da interface', g.uiSounds, async (v) => { await set({ uiSounds: v }); app.applyAppearance(); }),
       toggle('Relógio 24 horas', g.clock24, (v) => set({ clock24: v })))
   ];
+}
+
+/** Atualizações pelo GitHub */
+async function updatesSection() {
+  const box = h('div');
+  const mode = (state.settings.general.updates || {}).mode || 'ask';
+  const render = (st) => {
+    if (!box.isConnected && box.childElementCount) return;
+    const pct = Math.round((st.progress || 0) * 100);
+    const line = {
+      idle: 'Ainda não verifiquei.', checking: 'Procurando atualização…', uptodate: `✓ Você está na versão mais recente (${st.current}).`,
+      available: `Versão ${st.latest} disponível.` + (st.canSelfUpdate ? '' : ` Atualização automática indisponível: ${st.reason || ''}`),
+      waiting: `A versão ${st.latest} acabou de sair e o arquivo ainda está sendo gerado no GitHub. Confiro de novo em alguns minutos.`,
+      downloading: `Baixando a versão ${st.latest}… ${pct}%`, extracting: `Preparando a versão ${st.latest}…`,
+      ready: `✓ Versão ${st.latest} baixada e conferida, pronta para instalar.`,
+      error: `✕ ${st.error}`
+    }[st.status] || '';
+    const notes = st.notes && ['available', 'ready', 'downloading'].includes(st.status) ? st.notes.replace(/\r/g, '').split('\n').filter((l) => l.trim()).slice(0, 12).join('\n') : '';
+    box.replaceChildren(
+      h('p', { class: st.status === 'error' ? 'rc-warn' : (st.status === 'ready' || st.status === 'uptodate' ? 'rc-ok' : '') }, line),
+      st.status === 'downloading' ? h('div', { class: 'hk-bar' }, h('i', { style: { width: pct + '%' } })) : null,
+      notes ? h('pre', { class: 'up-notes' }, notes) : null,
+      h('div', { class: 'row-buttons' },
+        ['ready', 'available'].includes(st.status) && st.canSelfUpdate ? h('button', { class: 'btn primary', onclick: () => window.api.update.install() }, icon('download'), 'Atualizar agora') : null,
+        h('button', { class: 'btn', onclick: async () => { render(Object.assign({}, st, { status: 'checking' })); render(await window.api.update.check()); } }, icon('refresh'), 'Procurar atualização'),
+        st.url ? h('button', { class: 'btn', onclick: () => window.api.app.openExternal(st.url) }, icon('link'), 'Ver novidades') : null,
+        h('button', { class: 'btn small', onclick: () => window.api.update.openLog() }, icon('folder'), 'Registro')));
+  };
+  const st = await window.api.update.status();
+  render(st);
+  const off = window.api.on.updateStatus((s) => { if (box.isConnected) render(s); });
+  return section('Atualizações',
+    h('p', { class: 'muted' }, `Versão instalada: ${state.info.version}. As novidades vêm das Releases do Orbita no GitHub e o arquivo é conferido (SHA-256) antes de instalar. Seus jogos, configurações e pastas de dados não são tocados.`),
+    choice('Quando sair uma versão nova', [
+      { value: 'ask', label: 'Perguntar se quero atualizar (recomendado)' },
+      { value: 'auto', label: 'Atualizar sozinho (baixa e instala ao abrir)' },
+      { value: 'off', label: 'Nunca procurar' }
+    ], mode === 'notify' ? 'ask' : mode, (v) => save({ general: { updates: { mode: v } } })),
+    box);
 }
 
 async function about() {

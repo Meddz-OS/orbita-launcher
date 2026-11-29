@@ -9,6 +9,7 @@ import { openRecompStore, bindRecompApp } from './recomp.js';
 import { bindApp, openDetails, gameOptions, openSearch, openFilter, openMainMenu, addGameMenu, hints } from './views.js';
 import { bindSettingsApp, openSettings } from './settings.js';
 import { bindSetupApp, openSetup } from './setup.js';
+import { onUpdateStatus, retryUpdatePrompt } from './update.js';
 
 const main = document.getElementById('home');
 const bgA = document.querySelector('.bg-img.a');
@@ -282,12 +283,14 @@ function bindEvents() {
 
   document.addEventListener('modal-open', () => stopVideo());
   window.api.on.notice((msg) => toast(msg, 'info', 9000));
+  window.api.on.updateStatus((st) => onUpdateStatus(st));
+  window.api.update.status().then((st) => onUpdateStatus(st)).catch(() => {});
   window.api.on.libraryChanged(() => app.reload());
   window.api.on.gameUpdated((g) => { if (g) app.replaceGame(g); });
   window.api.on.gameStarted(({ id }) => { state.running.add(id); music.pause('game'); const g = gameById(id); if (g) refreshGame(g); });
   window.api.on.gameStopped(async ({ id, seconds }) => {
     state.running.delete(id);
-    if (!state.running.size) music.resume('game');
+    if (!state.running.size) { music.resume('game'); retryUpdatePrompt(); }
     hideLaunchSplash();
     const g = await window.api.library.get(id);
     if (g) { app.replaceGame(g); if (seconds > 60) toast(`Sessão de ${g.name}: ${Math.round(seconds / 60)} min`, 'ok'); }

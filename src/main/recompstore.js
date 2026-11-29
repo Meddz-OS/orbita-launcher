@@ -533,4 +533,4 @@ async function listing(force) {
   };
 }
 
-module.exports = { init, catalog, listing, install, uninstall, romInfo, configureRom, setExe, installs, libraryItems, events, rlDataDir, pickAsset, toZ64, resolvePlaceholders, writeConfigValue, metaFor, simplify };
+module.exports = { init, catalog, listing, install, uninstall, download, extract, romInfo, configureRom, setExe, installs, libraryItems, events, rlDataDir, pickAsset, toZ64, resolvePlaceholders, writeConfigValue, metaFor, simplify };

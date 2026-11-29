@@ -1,7 +1,7 @@
 {
   "name": "orbita",
   "productName": "Orbita",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "description": "Launcher em tela cheia, estilo console, para toda a sua biblioteca de jogos: Steam, Epic, GOG, Xbox, Ubisoft, EA, Battle.net, Hydra, RecompLauncher, recomps e emuladores.",
   "main": "main.js",
   "author": "MEDDZ",
@@ -21,5 +21,6 @@
     "classic-level": "^3.0.0",
     "koffi": "^3.3.8"
   },
-  "homepage": "https://github.com/Meddz-OS/orbita-launcher"
+  "homepage": "https://github.com/Meddz-OS/orbita-launcher",
+  "updateRepo": "Meddz-OS/orbita-launcher"
 }

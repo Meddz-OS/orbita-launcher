@@ -428,7 +428,9 @@ export function openFilter() {
 
 /* ================================ MENU ================================ */
 export function openMainMenu() {
+  const up = state.update;
   actionMenu(null, [
+    up && ['ready', 'available'].includes(up.status) && up.canSelfUpdate ? { icon: 'download', label: `Atualizar para a versão ${up.latest}`, action: () => import('./update.js').then((u) => u.openUpdateDialog(up)) } : null,
     { icon: 'refresh', label: 'Sincronizar bibliotecas', action: () => app.sync() },
     { icon: 'image', label: 'Baixar artes e informações faltantes', action: async () => { const n = await window.api.metadata.fetchMissing(); toast(n ? `Baixando metadados de ${n} jogos…` : 'Nada faltando — tudo baixado!', 'ok'); } },
     { icon: 'plus', label: 'Adicionar jogo', action: () => addGameMenu() },

@@ -191,6 +191,10 @@ Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e vol
 
 Os jogos de emulador ficam separados por sistema (SNES, PS2, GameCube…) no filtro, na barra lateral do Spotlight e nas fileiras do tema Prateleiras, em vez de aparecerem todos juntos como "Emulador".
 
+## Atualizações
+
+O Orbita procura versões novas nas Releases deste repositório ao abrir e a cada 6 horas. Quando encontra, mostra as novidades e pergunta se você quer atualizar (dá para escolher **Atualizar agora**, **Depois** ou **Pular esta versão**). O arquivo é conferido pelo SHA-256 publicado pelo GitHub antes de instalar; o Orbita fecha por alguns segundos e abre de novo já atualizado. Seus dados não são tocados. Em **Configurações › Geral › Atualizações** dá para trocar para "Atualizar sozinho" ou "Nunca procurar". A atualização automática só funciona quando o Orbita está numa pasta com permissão de gravação (o mesmo requisito do modo portátil).
+
 ## Identidade visual
 
 O logo, os ícones e as cores ficam em `assets/brand/` (gerados por `tools/make_brand.py`). Paleta: espaço `#0B0D1A`, violeta `#8B5CF6`, rosa `#EC4899`, ciano `#22D3EE`. Fontes: Poppins (títulos) e Inter (interface), ambas SIL OFL e incluídas em `src/renderer/fonts`.
