@@ -6,6 +6,43 @@
 
 Launcher em tela cheia, estilo console, para juntar toda a sua biblioteca de jogos do PC num lugar só: lojas, emuladores, ports do Recomp e jogos avulsos. Funciona com controle (Xbox, PlayStation e outros compatíveis com XInput/Gamepad), teclado e mouse.
 
+<p align="center"><img src="docs/screenshots/tema-series.jpg" alt="Orbita com o tema Series" width="100%"></p>
+
+## Capturas de tela
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/tema-aurora.jpg" alt="Tema Aurora"><br><sub><b>Aurora</b>: miniaturas no topo e arte em tela cheia</sub></td>
+<td width="50%"><img src="docs/screenshots/tema-spotlight.jpg" alt="Tema Spotlight"><br><sub><b>Spotlight</b>: vitrine com logo, descrição e capas horizontais</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/tema-costa-neon.jpg" alt="Tema Costa Neon"><br><sub><b>Costa Neon</b>: pôr do sol, palmeiras e polaroides</sub></td>
+<td><img src="docs/screenshots/tema-coverflow.jpg" alt="Tema Coverflow"><br><sub><b>Coverflow</b>: capas em 3D com reflexo</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/tema-prateleiras.jpg" alt="Tema Prateleiras"><br><sub><b>Prateleiras</b>: fileiras por loja, favoritos e recentes</sub></td>
+<td><img src="docs/screenshots/tema-roda.jpg" alt="Tema Roda"><br><sub><b>Roda</b>: roda vertical de logos com a capa do jogo</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/tema-lumen.jpg" alt="Tema Lumen"><br><sub><b>Lumen</b>: tema claro com capas horizontais da Steam</sub></td>
+<td><img src="docs/screenshots/tema-arcade-crt.jpg" alt="Tema Arcade CRT"><br><sub><b>Arcade CRT</b>: fliperama com linhas de TV de tubo</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/tema-grade.jpg" alt="Tema Grade"><br><sub><b>Grade</b>: a biblioteca inteira em capas</sub></td>
+<td><img src="docs/screenshots/tema-cinema.jpg" alt="Tema Cinema"><br><sub><b>Cinema</b>: lista vertical e palco com arte e descrição</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/tema-neon-synthwave.jpg" alt="Tema Neon Synthwave"><br><sub><b>Neon Synthwave</b>: exemplo de tema personalizado em CSS</sub></td>
+<td><img src="docs/screenshots/detalhes-do-jogo.jpg" alt="Detalhes do jogo"><br><sub><b>Detalhes do jogo</b>: descrição, tempo jogado e artes</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/menu-principal.jpg" alt="Menu principal"><br><sub><b>Menu principal</b>: sincronizar, recomps, música e energia</sub></td>
+<td><img src="docs/screenshots/configuracoes-temas.jpg" alt="Configurações"><br><sub><b>Configurações</b>: escolha de tema e aparência</sub></td>
+</tr>
+</table>
+
+<sub>Capturas com a biblioteca real de um usuário. Capas, logos e artes pertencem aos seus respectivos donos e são baixadas pelo launcher no PC de cada usuário.</sub>
+
 ## Como rodar
 
 **Versão pronta (Windows 10/11, 64 bits):** extraia o `.zip` e abra `Orbita.exe`. Não precisa instalar.
