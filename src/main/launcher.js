@@ -156,6 +156,28 @@ function taskkill(pids, force) {
     try { execFile('taskkill.exe', args, { windowsHide: true }, () => resolve()); } catch (_) { resolve(); }
   });
 }
+/** Quais destes PIDs ainda existem (tasklist é bem mais rápido que o PowerShell). */
+function pidsAlive(pids) {
+  if (!pids.length) return Promise.resolve([]);
+  if (!w.IS_WIN) return Promise.resolve(pids.filter((p) => { try { process.kill(p, 0); return true; } catch (_) { return false; } }));
+  return new Promise((resolve) => {
+    execFile('tasklist.exe', ['/FO', 'CSV', '/NH'], { windowsHide: true, maxBuffer: 8 * 1024 * 1024 }, (err, out) => {
+      if (err) return resolve(pids);
+      const live = new Set();
+      String(out).split(/\r?\n/).forEach((l) => { const m = l.match(/^"[^"]*","(\d+)"/); if (m) live.add(parseInt(m[1], 10)); });
+      resolve(pids.filter((p) => live.has(p)));
+    });
+  });
+}
+/** Processos abertos: [{pid, name}] via tasklist. */
+function listProcesses() {
+  return new Promise((resolve) => {
+    execFile('tasklist.exe', ['/FO', 'CSV', '/NH'], { windowsHide: true, maxBuffer: 8 * 1024 * 1024 }, (err, out) => {
+      if (err) return resolve([]);
+      resolve(String(out).split(/\r?\n/).map((l) => { const m = l.match(/^"([^"]*)","(\d+)"/); return m ? { name: m[1], pid: parseInt(m[2], 10) } : null; }).filter(Boolean));
+    });
+  });
+}
 async function sessionPids(s) {
   const pids = [];
   if (s.child && s.child.pid) pids.push(s.child.pid);
@@ -174,10 +196,11 @@ async function stop(id, opts = {}) {
     let pids = await sessionPids(s);
     if (opts.graceful && w.IS_WIN && pids.length) {
       await taskkill(pids, false);
-      for (let i = 0; i < 8 && !s.done; i++) {
-        await new Promise((r) => setTimeout(r, 500));
-        pids = await sessionPids(s);
-        if (!pids.length || (s.child === null && !s.trackDir)) break;
+      // Espera até ~2,5 s o emulador fechar sozinho (salvando), conferindo a cada 150 ms
+      for (let i = 0; i < 17 && !s.done; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        const alive = await pidsAlive(pids);
+        if (!alive.length) { pids = []; break; }
       }
       if (s.done) return true;
       pids = await sessionPids(s);
@@ -193,27 +216,16 @@ async function stop(id, opts = {}) {
 /** Fecha emuladores conhecidos que estejam abertos (mesmo fora do Orbita). Devolve os nomes fechados. */
 async function closeEmulators(configured, presets) {
   if (!w.IS_WIN) return [];
-  let list = [];
-  try {
-    const out = await w.ps('Get-Process | Where-Object { $_.Path -and $_.MainWindowHandle -ne 0 } | ForEach-Object { "$($_.Id)|$($_.Path)" }', { timeout: 15000 });
-    list = out.split(/\r?\n/).map((l) => { const k = l.indexOf('|'); return k > 0 ? { pid: parseInt(l.slice(0, k), 10), path: l.slice(k + 1).trim() } : null; }).filter((x) => x && x.pid);
-  } catch (_) { return []; }
-  const exes = configured.map((e) => (e.exe || '').toLowerCase()).filter(Boolean);
-  const hits = list.filter((p) => {
-    const base = path.basename(p.path);
-    if (/^orbita\.exe$/i.test(base)) return false;
-    return exes.includes(p.path.toLowerCase()) || presets.some((x) => x.exe && x.exe.test(base));
-  });
+  const list = await listProcesses();
+  const names = configured.map((e) => path.basename(e.exe || '').toLowerCase()).filter(Boolean);
+  const hits = list.filter((p) => !/^orbita\.exe$/i.test(p.name) && (names.includes(p.name.toLowerCase()) || presets.some((x) => x.exe && x.exe.test(p.name))));
   if (!hits.length) return [];
   const pids = hits.map((h) => h.pid);
   await taskkill(pids, false);
-  await new Promise((r) => setTimeout(r, 4000));
-  // Quem ainda estiver aberto (ex.: janela de "tem certeza?") é forçado
-  try {
-    const still = (await w.ps(`Get-Process -Id ${pids.join(',')} -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id`)).split(/\s+/).map((x) => parseInt(x, 10)).filter(Boolean);
-    if (still.length) await taskkill(still, true);
-  } catch (_) { /* ignora */ }
-  return [...new Set(hits.map((h) => path.basename(h.path)))];
+  let alive = pids;
+  for (let i = 0; i < 17 && alive.length; i++) { await new Promise((r) => setTimeout(r, 150)); alive = await pidsAlive(alive); }
+  if (alive.length) await taskkill(alive, true); // ainda aberto (ex.: janela de "tem certeza?"): força
+  return [...new Set(hits.map((h) => h.name))];
 }
 
 function running() { return [...sessions.keys()]; }

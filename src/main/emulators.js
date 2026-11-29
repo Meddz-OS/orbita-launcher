@@ -162,7 +162,12 @@ function buildCommand(emulator, game) {
     .replace(/\{romDir\}/g, path.dirname(rom))
     .replace(/\{emuDir\}/g, emuDir)
     .replace(/\{core\}/g, core);
-  return { exe: emulator.exe, args, cwd: emuDir };
+  let finalArgs = args;
+  // Dolphin: desliga só nesta sessão a pergunta "parar a emulação?", para o atalho do controle fechar na hora
+  if ((emulator.presetId === 'dolphin' || /dolphin/i.test(path.basename(emulator.exe))) && !/ConfirmStop/i.test(finalArgs)) {
+    finalArgs = '-C Dolphin.Interface.ConfirmStop=False ' + finalArgs;
+  }
+  return { exe: emulator.exe, args: finalArgs, cwd: emuDir };
 }
 
 module.exports = { PLATFORMS, PRESETS: serializablePresets(), RAW_PRESETS: PRESETS, detectPreset, platformById, scanRomFolder, buildCommand, cleanRomName };
