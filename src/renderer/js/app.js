@@ -10,6 +10,8 @@ import { bindApp, openDetails, gameOptions, openSearch, openFilter, openMainMenu
 import { bindSettingsApp, openSettings } from './settings.js';
 import { bindSetupApp, openSetup } from './setup.js';
 import { onUpdateStatus, retryUpdatePrompt } from './update.js';
+import { setLanguage, resolveLang, misses } from './i18n.js';
+window.__i18nMisses = misses;
 
 const main = document.getElementById('home');
 const bgA = document.querySelector('.bg-img.a');
@@ -27,6 +29,7 @@ const app = {
     state.running = new Set(await window.api.game.running());
     state.tab = state.settings.appearance.homeTab || 'recent';
     state.customThemes = await window.api.themes.custom();
+    await setLanguage(resolveLang(state.settings.general.language, state.info.locale));
     app.applyAppearance();
     app.render();
     bindEvents();
@@ -139,6 +142,12 @@ const app = {
 
   openSettings(section) { return openSettings(section); },
   openSetup(opts) { return openSetup(opts); },
+  /** Troca o idioma na hora e redesenha a tela. */
+  async setLanguage(id) {
+    state.settings = await window.api.settings.set({ general: { language: id } });
+    await setLanguage(resolveLang(id, state.info.locale));
+    app.render();
+  },
   openRecomp: (id) => openRecompStore(id),
   music,
   openDetails, openSearch, openFilter, openMenu: openMainMenu, addGame: addGameMenu

@@ -1,0 +1,66 @@
+A cópia vai pela variável {0}. ⟶ The copy is passed through the {0} variable.
+A versão {0} acabou de sair e o arquivo ainda está sendo gerado no GitHub. Confiro de novo em alguns minutos. ⟶ Version {0} just came out and its file is still being built on GitHub. I'll check again in a few minutes.
+A versão {0} está disponível. Você está usando a {1}. ⟶ Version {0} is available. You're using {1}.
+A versão {0} foi pulada. Aviso quando sair a próxima. ⟶ Version {0} was skipped. I'll let you know when the next one is out.
+Abrindo a loja para instalar {0} ⟶ Opening the store to install {0}
+Arquivos do jogo colocados em {0} ⟶ Game files placed in {0}
+Atualizando {0} jogos… ⟶ Updating {0} games…
+Atualizar para a versão {0} ⟶ Update to version {0}
+Atualizar para v{0} ⟶ Update to v{0}
+Atualização automática indisponível: {0} ⟶ Automatic update unavailable: {0}
+Baixando a versão {0}… {1}% ⟶ Downloading version {0}… {1}%
+Baixando artes {0}/{1}{2} ⟶ Downloading artwork {0}/{1}{2}
+Baixando metadados de {0} jogos… ⟶ Downloading metadata for {0} games…
+Baixando {0} de {1} ⟶ Downloading {0} of {1}
+Baixando… {0}% ⟶ Downloading… {0}%
+Cache de imagens: {0} MB ⟶ Image cache: {0} MB
+Configuração escrita em {0} ⟶ Settings written to {0}
+Cópia colocada em {0} ⟶ Copy placed in {0}
+Encontrei {0} loja instalada neste PC. As encontradas já vêm ligadas. ⟶ I found {0} installed store on this PC. Stores found are already turned on.
+Encontrei {0} lojas instaladas neste PC. As encontradas já vêm ligadas. ⟶ I found {0} installed stores on this PC. Stores found are already turned on.
+Esta cópia não consegue se atualizar sozinha ({0}). Baixe a versão nova pelo GitHub. ⟶ This copy can't update itself ({0}). Download the new version from GitHub.
+Este projeto espera {0} (você escolheu {1}). ⟶ This project expects {0} (you picked {1}).
+Fechando {0} pelo atalho do controle… ⟶ Closing {0} with the controller shortcut…
+JOGOS {#0} ⟶ GAMES {#0}
+Já configurados: {0}. ⟶ Already set up: {0}.
+Lojas: {0} ⟶ Stores: {0}
+Não encontrei {0} na pasta. Confira se escolheu a cópia certa. ⟶ I couldn't find {0} in the folder. Check that you chose the right copy.
+Pasta: {0}. Configurações, biblioteca, imagens e vídeos ficam em “Orbita Data”; músicas em “Musicas”; temas em “Temas”; recomps em “Recomps”. Deixe também seus emuladores em “Emuladores” e as ROMs em “ROMs” para que eles viajem junto. Copie a pasta inteira para levar tudo junto, inclusive para um pendrive. ⟶ Folder: {0}. Settings, library, images and videos live in “Orbita Data”; music in “Musicas”; themes in “Temas”; recomps in “Recomps”. Keep your emulators in “Emuladores” and ROMs in “ROMs” too so they travel along. Copy the whole folder to take everything with you, even on a USB drive.
+Preparando a versão {0}… ⟶ Preparing version {0}…
+ROMs: {0} novos, {1} atualizados ⟶ ROMs: {0} new, {1} updated
+Sessão de {0}: {1} min ⟶ {0} session: {1} min
+Sua biblioteca foi copiada de {0} para a pasta do launcher. ⟶ Your library was copied from {0} into the launcher folder.
+Tema: {0} ⟶ Theme: {0}
+Versão instalada: {0}. As novidades vêm das Releases do Orbita no GitHub e o arquivo é conferido (SHA-256) antes de instalar. Seus jogos, configurações e pastas de dados não são tocados. ⟶ Installed version: {0}. Updates come from Orbita's Releases on GitHub and the file is verified (SHA-256) before installing. Your games, settings and data folders are not touched.
+Versão {0} disponível. ⟶ Version {0} available.
+Versão {0}. Dados em: {1} ⟶ Version {0}. Data in: {1}
+{0} (personalizado) ⟶ {0} (custom)
+{0} adicionado ⟶ {0} added
+{0} instalado! ⟶ {0} installed!
+{0} jogos adicionados — baixando artes… ⟶ {0} games added — downloading artwork…
+{#0} jogos encontrados ⟶ {#0} games found
+{0} já está em execução ⟶ {0} is already running
+{0} músicas copiadas para a pasta Musicas ⟶ {0} songs copied to the Musicas folder
+{0} recomps · catálogo atualizado ⟶ {0} recomps · catalog up to date
+{0} recomps · catálogo do RecompLauncher (offline) ⟶ {0} recomps · RecompLauncher catalog (offline)
+{0} recomps · catálogo em cache ⟶ {0} recomps · cached catalog
+⚠ Não portátil ({0}). Os dados estão em {1}. ⟶ ⚠ Not portable ({0}). Data is in {1}.
+✓ Leitor do Windows ativo ({0}) · atalho desligado ⟶ ✓ Windows reader active ({0}) · shortcut off
+✓ Leitor do Windows ativo ({0}) ⟶ ✓ Windows reader active ({0})
+✓ Versão {0} baixada e conferida, pronta para instalar. ⟶ ✓ Version {0} downloaded and verified, ready to install.
+✓ Você está na versão mais recente ({0}). ⟶ ✓ You're on the latest version ({0}).
+✕ Leitor do controle não carregou: {0} ⟶ ✕ Controller reader failed to load: {0}
+{0} emulador e {1} ⟶ {0} emulator and {1}
+{0} emuladores e {1} ⟶ {0} emulators and {1}
+{0} pasta de ROMs ⟶ {0} ROM folder
+{0} pastas de ROMs ⟶ {0} ROM folders
+Tempo jogado {0} ⟶ Time played {0}
+Última vez: {0} ⟶ Last played: {0}
+Há {#0} dias ⟶ {#0} days ago
+{#0} minutos ⟶ {#0} minutes
+{#0} horas ⟶ {#0} hours
+{#0} sessões ⟶ {#0} sessions
+{#0} jogos ⟶ {#0} games
+{#0} jogo ⟶ {#0} game
+{0} · trilha generativa ⟶ {0} · generative track
+{#0} de {#1} ⟶ {#0} of {#1}

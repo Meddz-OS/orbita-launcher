@@ -1,8 +1,9 @@
 // Telas sobrepostas: detalhes, opções, seletor de artes, edição, adicionar jogo, busca, filtros, menu
-import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, fmtPlaytime, fmtDate, SOURCE_LABEL, groupLabel, groupAbbr, osk } from './ui.js';
+import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, fmtPlaytime, fmtDate, SOURCE_LABEL, groupLabel, groupAbbr, osk, tr } from './ui.js';
 import { focus, focusFirst, onAction, current, input } from './nav.js';
 import { state, mediaUrl, gameById, platforms, sources } from './state.js';
 import { art, logo } from './themes.js';
+import { locale } from './i18n.js';
 
 let app = null;
 export function bindApp(a) { app = a; }
@@ -38,7 +39,7 @@ export function openDetails(g) {
           h('dl', { class: 'd-info' },
             info('Desenvolvedora', g.meta.developer), info('Publicadora', g.meta.publisher),
             info('Gêneros', (g.meta.genres || []).join(', ')), info('Plataforma', g.platform),
-            info('Loja / origem', SOURCE_LABEL[g.source] || g.source), info('Adicionado', new Date(g.added).toLocaleDateString('pt-BR')),
+            info('Loja / origem', SOURCE_LABEL[g.source] || g.source), info('Adicionado', new Date(g.added).toLocaleDateString(locale())),
             g.installDir ? info('Pasta', g.installDir) : null))));
     const vurl = state.settings.appearance.videoBackgrounds && mediaUrl(g, 'video');
     if (vurl) {
@@ -119,7 +120,7 @@ export function openArtPicker(g, kind = 'cover') {
     try { list = await window.api.metadata.options(g.id, cur); } catch (e) { list = []; }
     if (my !== token) return;
     const gg = gameById(g.id) || g;
-    label.textContent = list[0] && list[0].sgdbId ? `SteamGridDB #${list[0].sgdbId}` : (state.settings.metadata.sgdbKey ? 'Jogo não encontrado no SteamGridDB' : 'Sem chave do SteamGridDB (Configurações › Metadados)');
+    label.textContent = tr(list[0] && list[0].sgdbId ? `SteamGridDB #${list[0].sgdbId}` : (state.settings.metadata.sgdbKey ? 'Jogo não encontrado no SteamGridDB' : 'Sem chave do SteamGridDB (Configurações › Metadados)'));
     const curUrl = mediaUrl(gg, cur);
     const items = [];
     if (curUrl) items.push(h('div', { class: 'art-opt current' }, cur === 'video' ? h('video', { src: curUrl, muted: true, autoplay: true, loop: true, playsinline: true }) : h('img', { src: curUrl }), h('span', { class: 'art-opt-src' }, 'Atual')));

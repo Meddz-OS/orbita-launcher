@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS = {
     swapAB: false,
     rumble: true,
     deadzone: 0.5,
+    language: 'auto', // auto = idioma do Windows · pt-BR · en
     setupDone: false,
     // ask = pergunta antes de atualizar · auto = baixa e instala sozinho · off = não procura
     updates: { mode: 'ask', skip: '' },

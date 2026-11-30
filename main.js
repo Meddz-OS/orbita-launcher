@@ -204,7 +204,7 @@ async function runSync() {
 
 function registerIpc() {
   ipcMain.handle('app:info', () => ({
-    version: app.getVersion(), platform: process.platform, demo: DEMO,
+    version: app.getVersion(), platform: process.platform, demo: DEMO, locale: app.getLocale(),
     mediaBase: 'media://local/', userData: app.getPath('userData'), portable: portable.info()
   }));
   ipcMain.handle('app:quit', () => app.quit());

@@ -56,6 +56,13 @@ function setup(app, opts = {}) {
     for (const [d, t] of Object.entries(notes)) { const f = path.join(root, d, 'LEIA-ME.txt'); if (!fs.existsSync(f)) fs.writeFileSync(f, t); }
     const readme = path.join(root, 'Musicas', 'LEIA-ME.txt');
     if (!fs.existsSync(readme)) fs.writeFileSync(readme, 'Coloque aqui suas músicas (MP3, OGG, FLAC, WAV, M4A, OPUS).\r\nO Orbita lê esta pasta sozinho, inclusive subpastas.\r\nEm Configurações > Música, escolha "Minhas músicas" ou "Misturar".\r\n');
+    // Os mesmos avisos em inglês (as pastas mantêm o nome em português em qualquer idioma)
+    const notesEn = {
+      Emuladores: 'Put your emulators here (one folder each) so they travel with Orbita.\r\nThen add each one in Settings > Emulators.\r\n',
+      ROMs: 'Put your ROMs here, ideally one folder per console (snes, n64, ps2, gamecube...).\r\nThen add the folders in Settings > Emulators > ROM folders.\r\n',
+      Musicas: 'Put your music here (MP3, OGG, FLAC, WAV, M4A, OPUS).\r\nOrbita reads this folder on its own, including subfolders.\r\nIn Settings > Music, choose "My music" or "Mix both".\r\n'
+    };
+    for (const [d, t] of Object.entries(notesEn)) { const f = path.join(root, d, 'README.txt'); if (!fs.existsSync(f)) fs.writeFileSync(f, t); }
     for (const legacy of [].concat(opts.legacyDir || [])) { if (!state.migratedFrom) migrate(legacy); }
   }
   return state;

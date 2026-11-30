@@ -1,5 +1,6 @@
 // Tela de configurações
-import { h, icon, modal, toast, confirmDialog, textField, toggle, choice, slider, section, actionMenu } from './ui.js';
+import { h, icon, modal, toast, confirmDialog, textField, toggle, choice, slider, section, actionMenu, topModal } from './ui.js';
+import { LANGUAGES } from './i18n.js';
 import { focus, padState } from './nav.js';
 import { STYLE_LIST } from './music.js';
 import { state } from './state.js';
@@ -355,7 +356,7 @@ function hotkeyTest() {
     const any = st.pads.some((p) => p.match);
     since = any ? (since || Date.now()) : 0;
     const pct = any ? Math.min(100, ((Date.now() - since) / ((Number(st.hold) || 1) * 1000)) * 100) : 0;
-    box.replaceChildren(
+    box.replaceChildren(...[
       h('p', { class: st.loaded ? 'rc-ok' : 'rc-warn' }, st.loaded
         ? `✓ Leitor do Windows ativo (${st.dll || 'DirectInput'})${st.running ? '' : ' · atalho desligado'}`
         : (st.platform && st.platform !== 'win32' ? 'O atalho só funciona no Windows.' : `✕ Leitor do controle não carregou: ${st.error || 'erro desconhecido'}`)),
@@ -366,7 +367,7 @@ function hotkeyTest() {
         : h('p', { class: 'muted' }, 'O Windows não está vendo nenhum controle XInput. Se usa controle PlayStation, ligue o DSX, o DS4Windows ou o Steam Input, ou conecte o controle por cabo.')) : null,
       st.loaded ? h('div', { class: 'hk-bar' }, h('i', { style: { width: pct + '%' } })) : null,
       st.loaded ? h('p', { class: 'muted' }, any ? (pct >= 100 ? 'Combinação reconhecida! Com um jogo aberto, ele seria fechado agora.' : 'Combinação reconhecida, continue segurando…') : 'Segure a combinação escolhida para testar. A barra enche quando o atalho seria disparado.') : null,
-      h('div', { class: 'row-buttons' }, h('button', { class: 'btn small', onclick: () => window.api.setup.openHotkeyLog() }, icon('folder'), 'Abrir registro do atalho')));
+      h('div', { class: 'row-buttons' }, h('button', { class: 'btn small', onclick: () => window.api.setup.openHotkeyLog() }, icon('folder'), 'Abrir registro do atalho'))].filter(Boolean));
     setTimeout(tick, 120);
   };
   setTimeout(tick, 50);
@@ -418,6 +419,13 @@ async function general() {
   const set = (patch) => save({ general: patch });
   const pi = state.info.portable || {};
   return [
+    section('Idioma',
+      choice('Idioma da interface', [{ value: 'auto', label: 'Automático (idioma do Windows)' }, ...LANGUAGES.map((l) => ({ value: l.id, label: l.label }))], g.language || 'auto', async (v) => {
+        await app.setLanguage(v);
+        // Reabre as configurações já no idioma novo
+        const top = topModal(); if (top) top.close();
+        setTimeout(() => openSettings('general'), 200);
+      }, 'As descrições dos jogos seguem o idioma escolhido em Artes e metadados.')),
     section('Modo portátil',
       h('p', { class: pi.portable ? 'rc-ok' : 'rc-warn' }, pi.portable ? '✓ Portátil: tudo fica na pasta do launcher.' : `⚠ Não portátil (${pi.reason}). Os dados estão em ${pi.data}.`),
       h('p', { class: 'muted' }, pi.portable ? `Pasta: ${pi.root}. Configurações, biblioteca, imagens e vídeos ficam em “Orbita Data”; músicas em “Musicas”; temas em “Temas”; recomps em “Recomps”. Deixe também seus emuladores em “Emuladores” e as ROMs em “ROMs” para que eles viajem junto. Copie a pasta inteira para levar tudo junto, inclusive para um pendrive.` : 'Para usar o modo portátil, coloque o Orbita numa pasta onde seu usuário pode gravar (ex.: D:\\Jogos\\Orbita) e apague o arquivo nao-portatil.txt, se existir.'),
@@ -453,7 +461,7 @@ async function updatesSection() {
       error: `✕ ${st.error}`
     }[st.status] || '';
     const notes = st.notes && ['available', 'ready', 'downloading'].includes(st.status) ? st.notes.replace(/\r/g, '').split('\n').filter((l) => l.trim()).slice(0, 12).join('\n') : '';
-    box.replaceChildren(
+    box.replaceChildren(...[
       h('p', { class: st.status === 'error' ? 'rc-warn' : (st.status === 'ready' || st.status === 'uptodate' ? 'rc-ok' : '') }, line),
       st.status === 'downloading' ? h('div', { class: 'hk-bar' }, h('i', { style: { width: pct + '%' } })) : null,
       notes ? h('pre', { class: 'up-notes' }, notes) : null,
@@ -461,7 +469,7 @@ async function updatesSection() {
         ['ready', 'available'].includes(st.status) && st.canSelfUpdate ? h('button', { class: 'btn primary', onclick: () => window.api.update.install() }, icon('download'), 'Atualizar agora') : null,
         h('button', { class: 'btn', onclick: async () => { render(Object.assign({}, st, { status: 'checking' })); render(await window.api.update.check()); } }, icon('refresh'), 'Procurar atualização'),
         st.url ? h('button', { class: 'btn', onclick: () => window.api.app.openExternal(st.url) }, icon('link'), 'Ver novidades') : null,
-        h('button', { class: 'btn small', onclick: () => window.api.update.openLog() }, icon('folder'), 'Registro')));
+        h('button', { class: 'btn small', onclick: () => window.api.update.openLog() }, icon('folder'), 'Registro'))].filter(Boolean));
   };
   const st = await window.api.update.status();
   render(st);

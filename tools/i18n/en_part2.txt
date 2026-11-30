@@ -1,0 +1,224 @@
+Este jogo pede a cópia na primeira vez que abre (no menu do próprio jogo). Você também pode deixar o arquivo configurado aqui para lembrar onde está. ⟶ This game asks for your copy the first time it opens (in its own menu). You can also set the file here to remember where it is.
+Este projeto não precisa de arquivos do jogo. ⟶ This project doesn't need game files.
+Estilo das trilhas generativas ⟶ Generative music style
+Estilo preferido de capa ⟶ Preferred cover style
+Ex.: steam://rungameid/123, uplay://launch/…, shell:AppsFolder\… ⟶ E.g. steam://rungameid/123, uplay://launch/…, shell:AppsFolder\…
+Executável ⟶ Executable
+Executável / atalho ⟶ Executable / shortcut
+Executável definido ⟶ Executable set
+Executável direto ⟶ Executable directly
+Executável do jogo direto ⟶ Game executable directly
+Executável do jogo direto (mais rápido) ⟶ Game executable directly (faster)
+Extensões (opcional) ⟶ Extensions (optional)
+Falha ao abrir o jogo ⟶ Failed to launch the game
+Falha ao baixar a imagem ⟶ Failed to download the image
+Faça login no SteamGridDB, gere a chave em Preferências › API e cole aqui. ⟶ Sign in to SteamGridDB, generate the key in Preferences › API and paste it here.
+Favoritar ⟶ Favorite
+Favorito ⟶ Favorite
+Favoritos ⟶ Favorites
+Fechar ⟶ Close
+Fechar jogo ⟶ Close game
+Fechar sem a pergunta “tem certeza?” dos emuladores ⟶ Close without the emulators' “are you sure?” prompt
+Fileiras ⟶ Rows
+Filtrar ⟶ Filter
+Filtrar biblioteca ⟶ Filter library
+Fliperama neon com linhas de TV de tubo e letreiro iluminado. ⟶ Neon arcade with CRT scanlines and a glowing marquee.
+Fonte do jogo ⟶ Game source
+Formatos aceitos: ⟶ Accepted formats:
+Fundo ⟶ Background
+Gêneros ⟶ Genres
+Gêneros (separados por vírgula) ⟶ Genres (comma-separated)
+Geral ⟶ General
+Grade ⟶ Grid
+IGDB (capas, artes e descrições) ⟶ IGDB (covers, artwork and descriptions)
+Idioma da interface ⟶ Interface language
+Idioma das descrições ⟶ Description language
+Idioma das descrições (Steam) ⟶ Description language (Steam)
+Imagens ⟶ Images
+Importar a biblioteca do Hydra ⟶ Import the Hydra library
+Importar agora ⟶ Import now
+Importar jogos da Epic ⟶ Import Epic games
+Importar jogos da Steam ⟶ Import Steam games
+Importar jogos do GOG ⟶ Import GOG games
+Importar jogos do N64Recomp Launcher ⟶ Import N64Recomp Launcher games
+Importar jogos do RecompLauncher ⟶ Import RecompLauncher games
+Importar também jogos não instalados ⟶ Also import uninstalled games
+Incluir jogos sem executável ⟶ Include games without an executable
+Incluir subpastas ⟶ Include subfolders
+Informações atualizadas ⟶ Info updated
+Inglês ⟶ English
+Iniciando… ⟶ Starting…
+Iniciar com o Windows ⟶ Start with Windows
+Iniciar em tela cheia ⟶ Start in fullscreen
+Instalado ⟶ Installed
+Instalados ⟶ Installed
+Instalar ⟶ Install
+Instalar recomps (loja) ⟶ Install recomps (store)
+Instale e atualize recomps (ports nativos de jogos de console) direto daqui, com o mesmo catálogo do RecompLauncher. O Orbita baixa do GitHub de cada projeto, confere o checksum, extrai e configura a sua cópia do jogo quando o projeto permite. ⟶ Install and update recomps (native ports of console games) right from here, using the same catalog as RecompLauncher. Orbita downloads from each project's GitHub, verifies the checksum, extracts it and sets up your game copy when the project allows.
+Inverter A e B (layout Nintendo / japonês) ⟶ Swap A and B (Nintendo / Japanese layout)
+Início ⟶ Home
+Jogador ⟶ Player
+Jogados recentemente ⟶ Recently played
+Jogar ⟶ Play
+Jogar agora ⟶ Play now
+Jogar o jogo em foco ⟶ Play the focused game
+Jogo de emulador (ROM) ⟶ Emulator game (ROM)
+Jogo do PC (executável ou atalho) ⟶ PC game (executable or shortcut)
+Jogo não encontrado no SteamGridDB ⟶ Game not found on SteamGridDB
+Jogo preparado com a sua cópia. ⟶ Game prepared with your copy.
+Jogo salvo ⟶ Game saved
+Jogos com executável configurado no Hydra e os recomps instalados por ele. ⟶ Games with an executable set in Hydra and the recomps installed by it.
+Jogos de emulador e recomps ⟶ Emulator games and recomps
+L3 + R3 (apertar os dois analógicos) ⟶ L3 + R3 (press both sticks)
+Laranja ⟶ Orange
+Limite de consultas ao GitHub atingido; tento de novo mais tarde. ⟶ GitHub rate limit reached; I'll try again later.
+Limpar filtros ⟶ Clear filters
+Lista vertical à esquerda e palco com arte, logo e descrição. ⟶ Vertical list on the left and a stage with artwork, logo and description.
+Logo branco ⟶ White logo
+Loja / origem ⟶ Store / source
+Loja de recomps ⟶ Recomp store
+Lojas ⟶ Stores
+Lojas e bibliotecas ⟶ Stores & libraries
+Lojas e origens ⟶ Stores & sources
+Lojas instaladas são detectadas automaticamente. ⟶ Installed stores are detected automatically.
+Lumen (claro) ⟶ Lumen (light)
+Lê os jogos instalados em todas as bibliotecas e o tempo de jogo local. ⟶ Reads installed games from every library folder and the local playtime.
+M ou F1 ⟶ M or F1
+MP3, OGG, FLAC, WAV, M4A e OPUS. Tudo o que estiver na pasta “Musicas” ao lado do launcher toca sozinho; você também pode soltar arquivos lá direto. ⟶ MP3, OGG, FLAC, WAV, M4A and OPUS. Everything in the “Musicas” folder next to the launcher plays automatically; you can also drop files there directly.
+Mais ⟶ More
+Mais jogados ⟶ Most played
+Mantém as artes escolhidas manualmente ⟶ Keeps artwork you picked manually
+Meio segundo ⟶ Half a second
+Menu principal ⟶ Main menu
+Minhas músicas ⟶ My music
+Miniaturas no topo, arte em tela cheia e botão Jogar (estilo PS5). ⟶ Thumbnails on top, full-screen art and a Play button (PS5 style).
+Minimizar launcher ⟶ Minimize launcher
+Minimizar o launcher ao abrir um jogo ⟶ Minimize the launcher when a game starts
+Misturar as duas ⟶ Mix both
+Monitorar uma pasta de jogos ⟶ Watch a games folder
+Mostrar jogos ocultos ⟶ Show hidden games
+Mostrar na biblioteca ⟶ Show in library
+Mostrar o nome da faixa ⟶ Show the track name
+Mostrar relógio ⟶ Show clock
+Mostrar também os jogos da Steam que não estão instalados ⟶ Also show Steam games that aren't installed
+Máxima (até 1080p) ⟶ Maximum (up to 1080p)
+Música ⟶ Music
+Música copiada para a pasta Musicas ⟶ Music copied to the Musicas folder
+Música do jogo (toca quando ele está em foco) ⟶ Game music (plays while it's focused)
+Música pausada ⟶ Music paused
+Música retomada ⟶ Music resumed
+Música: pausar / retomar ⟶ Music: pause / resume
+Música: próxima faixa ⟶ Music: next track
+Nada encontrado. ⟶ Nothing found.
+Nada encontrado. Para mais fontes, configure o IGDB em Configurações › Metadados. ⟶ Nothing found. For more sources, set up IGDB in Settings › Metadata.
+Nada faltando — tudo baixado! ⟶ Nothing missing — all downloaded!
+Nada faltando! ⟶ Nothing missing!
+Nada nesta categoria. ⟶ Nothing in this category.
+Nada por aqui ⟶ Nothing here
+Navegar ⟶ Navigate
+Nenhum controle detectado. Aperte um botão do controle para ele aparecer. ⟶ No controller detected. Press a button on the controller to make it show up.
+Nenhum emulador configurado ⟶ No emulator set up
+Nenhum emulador conhecido encontrado ainda. ⟶ No known emulator found yet.
+Nenhum executável encontrado nessa pasta ⟶ No executable found in that folder
+Nenhum jogo nesta aba ou filtro. ⟶ No games in this tab or filter.
+Nenhum jogo ou emulador aberto para fechar ⟶ No game or emulator open to close
+Nenhum resultado. ⟶ No results.
+Nenhum trailer encontrado. Use “Arquivo local” para escolher um vídeo (MP4 ou WEBM) do seu PC, ou “URL” com o link direto de um vídeo. ⟶ No trailer found. Use “Local file” to pick a video (MP4 or WEBM) from your PC, or “URL” with a direct video link.
+Nenhuma DLL de controle do Windows encontrada (xinput/winmm). ⟶ No Windows controller DLL found (xinput/winmm).
+Nenhuma loja ligada ⟶ No stores enabled
+Nenhuma opção encontrada. Tente “Buscar outro jogo”, um arquivo local ou uma URL. ⟶ No options found. Try “Search another game”, a local file or a URL.
+Nenhuma pasta de ROMs encontrada. ⟶ No ROM folders found.
+Nenhuma versão publicada ainda. ⟶ No version published yet.
+No RecompLauncher ⟶ In RecompLauncher
+Nome ⟶ Name
+Nome do jogo ⟶ Game name
+Nota ⟶ Score
+Nova versão do Orbita ⟶ New Orbita version
+Novo ⟶ New
+Novo jogo ⟶ New game
+Novos ⟶ New
+Nunca jogado ⟶ Never played
+Nunca procurar ⟶ Never check
+Não consegui carregar o catálogo. Verifique a internet e tente atualizar. ⟶ Couldn't load the catalog. Check your internet connection and try refreshing.
+Não encontrada ⟶ Not found
+Não encontrei lojas instaladas, mas você pode ligar as que usa. ⟶ I didn't find any installed stores, but you can turn on the ones you use.
+Não foi possível baixar essa URL ⟶ Couldn't download that URL
+Não foi possível falar com a SteamGridDB. Verifique a internet. ⟶ Couldn't reach SteamGridDB. Check your internet connection.
+Não foi possível instalar agora. Tente de novo ou baixe pelo GitHub. ⟶ Couldn't install right now. Try again or download it from GitHub.
+Não instalado ⟶ Not installed
+Não tenho instruções automáticas para este projeto. Na maioria dos recomps, o próprio jogo pede o arquivo na primeira execução. ⟶ I don't have automatic instructions for this project. In most recomps, the game itself asks for the file on first launch.
+O Orbita baixa as artes de várias fontes. A SteamGridDB é a melhor delas e é grátis, só precisa de uma chave. ⟶ Orbita downloads artwork from several sources. SteamGridDB is the best one and it's free; it just needs a key.
+O Orbita funciona com controles de Xbox, PlayStation e genéricos. Configure o atalho que fecha o jogo e volta para o launcher. ⟶ Orbita works with Xbox, PlayStation and generic controllers. Set up the shortcut that closes the game and returns to the launcher.
+O Windows não está vendo nenhum controle XInput. Se usa controle PlayStation, ligue o DSX, o DS4Windows ou o Steam Input, ou conecte o controle por cabo. ⟶ Windows doesn't see any XInput controller. If you use a PlayStation controller, turn on DSX, DS4Windows or Steam Input, or connect the controller by cable.
+O arquivo é copiado para a pasta do launcher. ⟶ The file is copied into the launcher folder.
+O atalho só funciona no Windows. ⟶ The shortcut only works on Windows.
+O jogo vai abrir com a sua cópia na linha de comando. ⟶ The game will launch with your copy on the command line.
+O próprio jogo vai pedir o arquivo na primeira vez que abrir. Guardei o caminho para você achar fácil. ⟶ The game itself will ask for the file the first time it opens. I saved the path so you can find it easily.
+O que tocar ⟶ What to play
+Obter chave ⟶ Get key
+Obter chave grátis ⟶ Get a free key
+Ocultar da biblioteca ⟶ Hide from library
+Ocupa de 10 a 40 MB por jogo. ⟶ Takes 10 to 40 MB per game.
+Ocupa espaço: cerca de 10 a 40 MB por jogo. Dá para escolher o vídeo de cada jogo em Opções › Escolher vídeo de fundo. ⟶ Uses space: about 10 to 40 MB per game. You can choose each game's video in Options › Choose background video.
+Ontem ⟶ Yesterday
+Opções ⟶ Options
+Opções do jogo ⟶ Game options
+Ordem aleatória ⟶ Shuffle
+Os jogos de emulador aparecem separados por sistema nos filtros. Capas vêm da SteamGridDB e do libretro-thumbnails. ⟶ Emulator games show up separated by system in the filters. Covers come from SteamGridDB and libretro-thumbnails.
+Os jogos que você instalou no RecompLauncher entram na biblioteca sozinhos, com capa, fundo e logo do catálogo dele e o tempo de jogo. ⟶ Games you installed in RecompLauncher join the library automatically, with cover, background and logo from its catalog plus playtime.
+Outras plataformas ⟶ Other platforms
+Outro ⟶ Other
+Outros ⟶ Others
+PARA JOGAR  · ⟶ TO PLAY  ·
+Painel lateral e carrossel de capas altas (estilo Xbox Series). ⟶ Side panel and a carousel of tall covers (Xbox Series style).
+Para usar o modo portátil, coloque o Orbita numa pasta onde seu usuário pode gravar (ex.: D:\Jogos\Orbita) e apague o arquivo nao-portatil.txt, se existir. ⟶ To use portable mode, put Orbita in a folder your user can write to (e.g. D:\Games\Orbita) and delete the nao-portatil.txt file if it exists.
+Parar ⟶ Stop
+Parar jogo ⟶ Stop game
+Pasta ⟶ Folder
+Pasta adicionada. Sincronizando… ⟶ Folder added. Syncing…
+Pasta da Steam (opcional) ⟶ Steam folder (optional)
+Pasta de ROMs ⟶ ROM folder
+Pasta de dados (só no modo portátil) ⟶ Data folder (portable mode only)
+Pasta de dados do Hydra (opcional) ⟶ Hydra data folder (optional)
+Pasta de instalação ⟶ Install folder
+Pasta de instalação (usada para medir o tempo de jogo) ⟶ Install folder (used to track playtime)
+Pasta de trabalho ⟶ Working folder
+Pasta do N64Recomp Launcher ⟶ N64Recomp Launcher folder
+Pasta “Recomps” ao lado do launcher ⟶ “Recomps” folder next to the launcher
+Pastas de jogos ⟶ Game folders
+Pastas de jogos monitoradas ⟶ Watched game folders
+Pastas de ROMs ⟶ ROM folders
+Pausar / retomar ⟶ Pause / resume
+Pausar quando o launcher estiver minimizado ⟶ Pause when the launcher is minimized
+Pelo Hydra (conta tempo e conquistas) ⟶ Through Hydra (tracks time and achievements)
+Pelo RecompLauncher (saves na nuvem e configurações dele) ⟶ Through RecompLauncher (its cloud saves and settings)
+Pelo launcher (--run, atualiza antes) ⟶ Through the launcher (--run, updates first)
+Perguntar se quero atualizar (recomendado) ⟶ Ask me before updating (recommended)
+Permitir artes animadas ⟶ Allow animated artwork
+Permitir conteúdo adulto (NSFW) ⟶ Allow adult content (NSFW)
+Permitir conteúdo humorístico ⟶ Allow humorous content
+Personalizado ⟶ Custom
+Plataforma ⟶ Platform
+Português (Portugal) ⟶ Portuguese (Portugal)
+Prateleiras ⟶ Shelves
+Precisa de uma chave da Steam Web API e do perfil com “Detalhes de jogos” público. ⟶ Requires a Steam Web API key and a profile with public “Game details”.
+Preparando o jogo com a sua cópia… (pode levar alguns minutos) ⟶ Preparing the game with your copy… (this may take a few minutes)
+Preparando… ⟶ Preparing…
+Presets disponíveis ⟶ Available presets
+Procurando a versão… ⟶ Looking for the version…
+Procurando atualização… ⟶ Checking for updates…
+Procurando seus jogos… ⟶ Looking for your games…
+Procurar ⟶ Browse
+Procurar atualização ⟶ Check for updates
+Procurar em outra pasta ⟶ Search another folder
+Programas ⟶ Programs
+Pronto ⟶ Done
+Pronto! O Orbita vai fechar e abrir de novo já atualizado. ⟶ Done! Orbita will close and open again already updated.
+Próxima faixa ⟶ Next track
+Próximo ⟶ Next
+Publicadora ⟶ Publisher
+Pular configuração ⟶ Skip setup
+Pular esta versão ⟶ Skip this version
+Página do RecompLauncher ⟶ RecompLauncher page
+Página no GitHub ⟶ GitHub page
+Pôr do sol rosa e laranja, palmeiras, polaroides e barras de cinema (inspirado em GTA VI). ⟶ Pink and orange sunset, palm trees, polaroids and cinema bars (inspired by GTA VI).

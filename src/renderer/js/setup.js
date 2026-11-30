@@ -1,9 +1,10 @@
 // Configuração rápida: assistente da primeira abertura (também abre pelas Configurações)
-import { h, icon, modal, toast, textField, toggle, choice, section } from './ui.js';
+import { h, icon, modal, toast, textField, toggle, choice, section, tr } from './ui.js';
 import { focus, focusFirst } from './nav.js';
 import { state } from './state.js';
 import { THEMES, ACCENTS } from './themes.js';
 import { hotkeySection } from './settings.js';
+import { LANGUAGES, getLang } from './i18n.js';
 
 let app = null;
 export function bindSetupApp(a) { app = a; }
@@ -112,6 +113,12 @@ export async function openSetup({ firstRun = false } = {}) {
             h('h1', null, firstRun ? 'Bem-vindo ao Orbita' : 'Configuração rápida'),
             h('p', { class: 'su-lead' }, 'Em poucos passos o Orbita encontra seus jogos nas lojas e nos emuladores e baixa capas, logos e fundos sozinho.'))),
         section(null,
+          choice('Idioma / Language', [{ value: 'auto', label: 'Automático / Automatic' }, ...LANGUAGES.map((l) => ({ value: l.id, label: l.label }))], g.language || 'auto', async (v) => {
+            await app.setLanguage(v);
+            // Descrições da Steam no mesmo idioma
+            await save({ metadata: { language: getLang() === 'en' ? 'english' : 'brazilian' } });
+            await render();
+          }),
           textField('Como devemos te chamar?', g.userName === 'Jogador' ? '' : g.userName, (v) => save({ general: { userName: v.trim() || 'Jogador' } }), { placeholder: 'Seu nome ou apelido' })),
         h('ul', { class: 'su-bullets' },
           h('li', null, icon('store'), 'Lojas instaladas são detectadas automaticamente.'),
@@ -170,9 +177,9 @@ export async function openSetup({ firstRun = false } = {}) {
             { password: true, link: { label: 'Abrir página da chave', url: 'https://www.steamgriddb.com/profile/preferences/api' }, placeholder: 'Cole a chave aqui' }),
           h('div', { class: 'row-buttons' },
             h('button', { class: 'btn', onclick: async () => {
-              status.textContent = 'Testando…'; status.className = 'su-status';
+              status.textContent = tr('Testando…'); status.className = 'su-status';
               const r = await window.api.setup.testSgdb(key);
-              status.textContent = r.ok ? '✓ Chave funcionando' : '✕ ' + r.error;
+              status.textContent = r.ok ? '✓ ' + tr('Chave funcionando') : '✕ ' + tr(r.error);
               status.className = 'su-status ' + (r.ok ? 'ok' : 'err');
             } }, icon('check'), 'Testar chave')),
           status,

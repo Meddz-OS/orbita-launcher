@@ -460,7 +460,8 @@ body[data-theme="lumen"] .bg-video { display: none; }
 .su-pick.on .su-box .ico, .su-pick.done .su-box .ico { opacity: 1; }
 .su-pick.done { opacity: .65; }
 .su-pick.done .su-box { background: rgba(52,211,153,.25); border-color: #34d399; }
-.su-pick.done .su-pick-txt small::after { content: '  · já configurado'; color: #34d399; }
+.su-pick.done .su-pick-txt small::after { content: var(--done-label, '  · já configurado'); color: #34d399; }
+:root:lang(en) .su-pick.done .su-pick-txt small::after { content: '  · already set up'; }
 .su-romrow { display: grid; grid-template-columns: 1fr 22rem; gap: .8rem; align-items: center; }
 .su-romrow .field { margin: 0; }
 .su-themes { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }

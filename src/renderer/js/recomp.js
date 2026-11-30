@@ -1,5 +1,5 @@
 // Loja de recomps: catálogo, instalação, atualização e configuração da cópia do jogo
-import { h, icon, glyph, modal, toast, confirmDialog, actionMenu } from './ui.js';
+import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, tr } from './ui.js';
 import { focus, focusFirst, onAction, current } from './nav.js';
 import { state } from './state.js';
 
@@ -68,9 +68,9 @@ export async function openRecompStore(startId) {
   };
 
   const load = async (force) => {
-    status.textContent = 'Carregando catálogo…';
+    status.textContent = tr('Carregando catálogo…');
     try { data = await window.api.recomp.list(force); } catch (e) { data = { apps: [] }; }
-    status.textContent = `${data.apps.length} recomps · catálogo ${data.from === 'online' ? 'atualizado' : data.from === 'recomplauncher' ? 'do RecompLauncher (offline)' : 'em cache'}`;
+    status.textContent = tr(`${data.apps.length} recomps · catálogo ${data.from === 'online' ? 'atualizado' : data.from === 'recomplauncher' ? 'do RecompLauncher (offline)' : 'em cache'}`);
     renderChips(); renderGrid();
     if (startId) { const a = data.apps.find((x) => x.id === startId); if (a) openProject(a); startId = null; }
     else if (m.el.contains(current()) && current() === search && document.body.dataset.input === 'gamepad') { const f = grid.querySelector('.rc-card'); if (f) focus(f); }
@@ -123,11 +123,11 @@ export async function openRecompStore(startId) {
     projectView = {
       id: a.id,
       progress(p) {
-        msg.textContent = p.message || '';
+        msg.textContent = tr(p.message || '');
         bar.classList.toggle('show', !['done', 'error'].includes(p.phase));
         bar.firstChild.style.width = pct(p) + '%';
-        if (p.phase === 'download' && p.total) msg.textContent = `Baixando ${fmtSize(p.loaded)} de ${fmtSize(p.total)}`;
-        if (p.phase === 'error') msg.textContent = '⚠ ' + p.message;
+        if (p.phase === 'download' && p.total) msg.textContent = tr(`Baixando ${fmtSize(p.loaded)} de ${fmtSize(p.total)}`);
+        if (p.phase === 'error') msg.textContent = '⚠ ' + tr(p.message);
       }
     };
     const refresh = async () => {

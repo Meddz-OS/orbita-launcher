@@ -85,6 +85,13 @@ class Updater extends EventEmitter {
     return this.apply(true);
   }
 
+  /** Idioma da janelinha de instalação (mesmo critério da interface). */
+  lang() {
+    const l = ((this.store.getSettings().general || {}).language) || 'auto';
+    if (l !== 'auto') return l === 'en' ? 'en' : 'pt';
+    return /^pt/i.test(this.app.getLocale ? this.app.getLocale() : '') ? 'pt' : 'en';
+  }
+
   readyFile() { return path.join(this.dir, 'ready.json'); }
   readReady() { try { return JSON.parse(fs.readFileSync(this.readyFile(), 'utf8')); } catch (_) { return null; } }
 
@@ -195,7 +202,7 @@ class Updater extends EventEmitter {
     const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ps1,
       '-ProcId', String(process.pid), '-Src', r.dir, '-Dst', this.appDir, '-Exe', process.execPath,
       '-Relaunch', relaunch ? '1' : '0', '-Version', r.version, '-Log', path.join(this.dir, 'update.log'),
-      '-Ready', this.readyFile(), '-Lock', lock, '-Stage', r.stage || r.dir];
+      '-Ready', this.readyFile(), '-Lock', lock, '-Stage', r.stage || r.dir, '-Lang', this.lang()];
     this.log(`Atualização: instalando ${r.version} (o Orbita vai fechar${relaunch ? ' e abrir de novo' : ''})`);
     spawn('powershell.exe', args, { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     return true;
@@ -203,7 +210,7 @@ class Updater extends EventEmitter {
 }
 
 /** Script do instalador (PowerShell). Mostra uma janelinha "Atualizando…" enquanto copia. */
-const SCRIPT = String.raw`param([int]$ProcId, [string]$Src, [string]$Dst, [string]$Exe, [string]$Relaunch, [string]$Version, [string]$Log, [string]$Ready, [string]$Lock, [string]$Stage)
+const SCRIPT = String.raw`param([int]$ProcId, [string]$Src, [string]$Dst, [string]$Exe, [string]$Relaunch, [string]$Version, [string]$Log, [string]$Ready, [string]$Lock, [string]$Stage, [string]$Lang = 'pt')
 $ErrorActionPreference = 'Continue'
 function Write-Log($m) { "[$(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')] $m" | Out-File -FilePath $Log -Append -Encoding utf8 }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -211,7 +218,8 @@ $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Orbita'; $form.FormBorderStyle = 'None'; $form.StartPosition = 'CenterScreen'
 $form.Size = New-Object System.Drawing.Size(460, 120); $form.BackColor = [System.Drawing.Color]::FromArgb(11, 13, 26); $form.TopMost = $true; $form.ShowInTaskbar = $true
 $label = New-Object System.Windows.Forms.Label
-$label.Text = "Atualizando o Orbita para a versão $Version..." + [Environment]::NewLine + 'Seus jogos e configurações são mantidos.'
+if ($Lang -eq 'en') { $label.Text = "Updating Orbita to version $Version..." + [Environment]::NewLine + 'Your games and settings are kept.' }
+else { $label.Text = "Atualizando o Orbita para a versão $Version..." + [Environment]::NewLine + 'Seus jogos e configurações são mantidos.' }
 $label.ForeColor = [System.Drawing.Color]::FromArgb(244, 245, 251); $label.Font = New-Object System.Drawing.Font('Segoe UI', 11)
 $label.Dock = 'Fill'; $label.TextAlign = 'MiddleCenter'
 $form.Controls.Add($label); $form.Show(); [System.Windows.Forms.Application]::DoEvents()

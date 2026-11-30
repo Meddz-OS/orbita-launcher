@@ -1,7 +1,7 @@
 {
   "name": "orbita",
   "productName": "Orbita",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Launcher em tela cheia, estilo console, para toda a sua biblioteca de jogos: Steam, Epic, GOG, Xbox, Ubisoft, EA, Battle.net, Hydra, RecompLauncher, recomps e emuladores.",
   "main": "main.js",
   "author": "MEDDZ",
@@ -9,7 +9,8 @@
   "scripts": {
     "start": "electron .",
     "demo": "electron . --demo",
-    "pack:win": "electron-packager . Orbita --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --asar.unpack=\"**/*.node\" --ignore=^/dist --ignore=^/shots --ignore=^/preview --ignore=\"^/Orbita Data\" --ignore=\"^/Arcadia Data\" --ignore=^/Musicas --ignore=^/Temas --ignore=^/Recomps --ignore=^/Emuladores --ignore=^/ROMs --ignore=^/tools --ignore=^/assets/brand/.*\\.svg$ --ignore=\\.zip$ --ignore=\"/node_modules/@koromix/koffi-(?!win32-x64)\" && node tools/set-exe-icon.mjs"
+    "pack:win": "electron-packager . Orbita --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --asar.unpack=\"**/*.node\" --ignore=^/dist --ignore=^/shots --ignore=^/preview --ignore=\"^/Orbita Data\" --ignore=\"^/Arcadia Data\" --ignore=^/Musicas --ignore=^/Temas --ignore=^/Recomps --ignore=^/Emuladores --ignore=^/ROMs --ignore=^/tools --ignore=^/assets/brand/.*\\.svg$ --ignore=\\.zip$ --ignore=\"/node_modules/@koromix/koffi-(?!win32-x64)\" && node tools/set-exe-icon.mjs",
+    "i18n": "python3 tools/i18n/extract.py && python3 tools/i18n/build.py"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.0",

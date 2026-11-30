@@ -1,6 +1,8 @@
 // Utilitários de interface: criação de elementos, ícones, modais, formulários, teclado virtual
 import { focus, focusFirst, onAction, input, current, activeLayer } from './nav.js';
 import { sounds } from './sounds.js';
+import { tr, locale, getLang } from './i18n.js';
+export { tr };
 
 export function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -12,12 +14,13 @@ export function h(tag, attrs, ...kids) {
       else if (k === 'html') el.innerHTML = v;
       else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
       else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (k === 'title' || k === 'placeholder' || k === 'alt' || k === 'aria-label' || k === 'data-tip') el.setAttribute(k, tr(String(v)));
       else el.setAttribute(k, v === true ? '' : v);
     }
   }
   for (const c of kids.flat(Infinity)) {
     if (c === null || c === undefined || c === false) continue;
-    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    el.append(c instanceof Node ? c : document.createTextNode(typeof c === 'string' ? tr(c) : String(c)));
   }
   return el;
 }
@@ -210,7 +213,7 @@ export function choice(label, options, value, onChange, help) {
   let idx = Math.max(0, options.findIndex((o) => o.value === value));
   const txt = h('span', { class: 'choice-value' });
   const el = h('button', { class: 'choice', type: 'button' }, icon('chevronLeft', 'ch-l'), txt, icon('chevronRight', 'ch-r'));
-  const render = () => { txt.textContent = options[idx] ? options[idx].label : '—'; };
+  const render = () => { txt.textContent = options[idx] ? tr(String(options[idx].label)) : '—'; };
   const set = (i) => { idx = (i + options.length) % options.length; render(); onChange(options[idx].value); };
   el.addEventListener('choice', (e) => set(idx + e.detail));
   el.addEventListener('click', (e) => {
@@ -281,20 +284,22 @@ export function osk(target, { live } = {}) {
 
 /* ------------------------------ Formatação ------------------------------ */
 export function fmtPlaytime(sec) {
-  if (!sec) return 'Nunca jogado';
+  const en = getLang() === 'en';
+  if (!sec) return en ? 'Never played' : 'Nunca jogado';
   const hrs = sec / 3600;
-  if (hrs < 1) return `${Math.max(1, Math.round(sec / 60))} minutos`;
-  if (hrs < 10) return `${hrs.toFixed(1).replace('.', ',')} horas`;
-  return `${Math.round(hrs)} horas`;
+  if (hrs < 1) { const m = Math.max(1, Math.round(sec / 60)); return en ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : `${m} ${m === 1 ? 'minuto' : 'minutos'}`; }
+  if (hrs < 10) { const v = hrs.toFixed(1); return en ? `${v} hours` : `${v.replace('.', ',')} horas`; }
+  return en ? `${Math.round(hrs)} hours` : `${Math.round(hrs)} horas`;
 }
 export function fmtDate(ts) {
+  const en = getLang() === 'en';
   if (!ts) return '—';
   const d = new Date(ts); const now = new Date();
   const days = Math.floor((now - d) / 86400000);
-  if (days === 0 && d.getDate() === now.getDate()) return 'Hoje';
-  if (days <= 1) return 'Ontem';
-  if (days < 7) return `Há ${days} dias`;
-  return d.toLocaleDateString('pt-BR');
+  if (days === 0 && d.getDate() === now.getDate()) return en ? 'Today' : 'Hoje';
+  if (days <= 1) return en ? 'Yesterday' : 'Ontem';
+  if (days < 7) return en ? `${days} days ago` : `Há ${days} dias`;
+  return d.toLocaleDateString(locale());
 }
 
 /** Siglas curtas dos sistemas, para botões e chips. */

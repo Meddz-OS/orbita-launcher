@@ -1,0 +1,202 @@
+/ ou F3 ⟶ / or F3
+480p (menor) ⟶ 480p (smaller)
+A ROM não é a versão que o projeto conhece. Pode funcionar, mas se der erro use a versão indicada na página do projeto. ⟶ This ROM is not the version the project expects. It may work, but if you get errors use the version listed on the project page.
+A SteamGridDB recusou a chave. Confira se copiou ela inteira. ⟶ SteamGridDB rejected the key. Make sure you copied all of it.
+A imagem é copiada para a pasta do launcher. ⟶ The image is copied into the launcher folder.
+A instalação automática falhou duas vezes. Veja o registro em Orbita Data\updates\update.log ou tente "Instalar agora". ⟶ Automatic installation failed twice. Check the log at Orbita Data\updates\update.log or try "Install now".
+A música de fundo pausa enquanto o vídeo toca com som. ⟶ Background music pauses while the video plays with sound.
+A música pausa sozinha enquanto um jogo está aberto. No controle: RT troca de faixa, LT pausa. No teclado: N e K. ⟶ Music pauses automatically while a game is open. On the controller: RT skips the track, LT pauses. On the keyboard: N and K.
+A pasta do Orbita não permite gravação (ex.: Arquivos de Programas) ⟶ The Orbita folder is not writable (e.g. Program Files)
+A pasta do launcher não permite gravação (ex.: Arquivos de Programas). Os dados estão indo para o AppData. Mova o Orbita para outra pasta para usar o modo portátil. ⟶ The launcher folder is not writable (e.g. Program Files). Data is being saved to AppData. Move Orbita to another folder to use portable mode.
+Aba inicial ⟶ Start tab
+Abas ⟶ Tabs
+Abra a página da chave e entre com sua conta Steam. ⟶ Open the key page and sign in with your Steam account.
+Abrindo a loja… ⟶ Opening the store…
+Abrindo o instalador do projeto… ⟶ Opening the project installer…
+Abrir / digitar ⟶ Open / type
+Abrir configuração rápida ⟶ Open quick setup
+Abrir detalhes / confirmar ⟶ Open details / confirm
+Abrir loja de recomps ⟶ Open recomp store
+Abrir no GitHub ⟶ Open on GitHub
+Abrir pasta Musicas ⟶ Open Musicas folder
+Abrir pasta de dados ⟶ Open data folder
+Abrir pasta de temas personalizados ⟶ Open custom themes folder
+Abrir pasta do jogo ⟶ Open game folder
+Abrir pasta do launcher ⟶ Open launcher folder
+Abrir pelo GOG Galaxy ⟶ Launch through GOG Galaxy
+Abrir página da chave ⟶ Open key page
+Abrir registro do atalho ⟶ Open shortcut log
+Adicionado ⟶ Added
+Adicionados recentemente ⟶ Recently added
+Adicionar ⟶ Add
+Adicionar aos favoritos ⟶ Add to favorites
+Adicionar emulador ⟶ Add emulator
+Adicionar jogo ⟶ Add game
+Adicionar jogos ⟶ Add games
+Adicionar pasta ⟶ Add folder
+Adicionar pasta de ROMs ⟶ Add ROM folder
+Adicionar selecionados ⟶ Add selected
+Adicione sua chave do SteamGridDB em Configurações › Metadados ⟶ Add your SteamGridDB key in Settings › Metadata
+Agora não ⟶ Not now
+Ainda não verifiquei. ⟶ Not checked yet.
+Algo deu errado. ⟶ Something went wrong.
+Alternar tela cheia ⟶ Toggle fullscreen
+Alternativa ⟶ Alternate
+Amarelo ⟶ Yellow
+Analógico direito ⟶ Right stick
+Animações ⟶ Animations
+Ano ⟶ Year
+Ao atualizar, o Orbita baixa a versão nova, confere o arquivo e reinicia. Seus jogos e configurações são mantidos. ⟶ When you update, Orbita downloads the new version, verifies the file and restarts. Your games and settings are kept.
+Ao concluir, o Orbita procura seus jogos e começa a baixar as artes em segundo plano. ⟶ When you finish, Orbita looks for your games and starts downloading artwork in the background.
+Aparência e temas ⟶ Appearance & themes
+Aperte os botões e mova o analógico: o que acender é o que o Orbita está recebendo. ⟶ Press buttons and move the sticks: whatever lights up is what Orbita is receiving.
+Aplicar ⟶ Apply
+Argumentos ⟶ Arguments
+Argumentos (opcional, substitui os do emulador) ⟶ Arguments (optional, replaces the emulator's)
+Argumentos só desta pasta (opcional) ⟶ Arguments for this folder only (optional)
+Arquivo da ROM / jogo ⟶ ROM / game file
+Arquivo local ⟶ Local file
+Arte aplicada ⟶ Artwork applied
+Artes ⟶ Artwork
+Artes e metadados ⟶ Artwork & metadata
+Artes — ⟶ Artwork —
+As descrições dos jogos seguem o idioma escolhido em Artes e metadados. ⟶ Game descriptions follow the language chosen in Artwork & metadata.
+Atalho para fechar o jogo desligado ⟶ Close-game shortcut off
+Atalho para fechar o jogo ligado ⟶ Close-game shortcut on
+Ativar atalho ⟶ Enable shortcut
+Atual ⟶ Current
+Atualizando metadados de ⟶ Updating metadata for
+Atualizar ⟶ Update
+Atualizar agora ⟶ Update now
+Atualizar catálogo ⟶ Refresh catalog
+Atualizar sozinho (baixa e instala ao abrir) ⟶ Update automatically (downloads and installs on launch)
+Atualizar todos ⟶ Refresh all
+Atualizações ⟶ Updates
+Automático (idioma do Windows) ⟶ Automatic (Windows language)
+Avatar (imagem) ⟶ Avatar (image)
+Azul ⟶ Blue
+Baixar artes e informações automaticamente para jogos novos ⟶ Download artwork and info automatically for new games
+Baixar artes e informações faltantes ⟶ Download missing artwork and info
+Baixar artes e informações novamente ⟶ Download artwork and info again
+Baixar descrições, gêneros e desenvolvedora ⟶ Download descriptions, genres and developer
+Baixar o que falta ⟶ Download what's missing
+Baixar trailers como vídeo de fundo (Steam) ⟶ Download trailers as background video (Steam)
+Baixar trailers para usar como fundo (Steam) ⟶ Download trailers to use as background (Steam)
+Bem-vindo ao Orbita ⟶ Welcome to Orbita
+Biblioteca ⟶ Library
+Biblioteca completa em grade de capas (estilo Playnite). ⟶ Your whole library as a grid of covers (Playnite style).
+Branco ⟶ White
+Buscando no SteamGridDB e outras fontes… ⟶ Searching SteamGridDB and other sources…
+Buscar ⟶ Search
+Buscar informações online ⟶ Search info online
+Buscar informações online… ⟶ Search info online…
+Buscar jogos, gêneros, plataformas… ⟶ Search games, genres, platforms…
+Buscar no SteamGridDB ⟶ Search SteamGridDB
+Buscar outro jogo no SteamGridDB ⟶ Search another game on SteamGridDB
+Buscar recomp ou jogo… ⟶ Search recomp or game…
+CRÉDITOS ⟶ CREDITS
+CSS extra (avançado) ⟶ Extra CSS (advanced)
+Cada arquivo encontrado vira um jogo com capa, fundo e logo baixados automaticamente. ⟶ Each file found becomes a game with cover, background and logo downloaded automatically.
+Cada subpasta vira um jogo (ótimo para jogos portáteis, ports nativos e instaladores avulsos). ⟶ Each subfolder becomes a game (great for portable games, native ports and standalone installs).
+Cancelar ⟶ Cancel
+Capa ⟶ Cover
+Capas e artes ⟶ Covers & artwork
+Capas em 3D com reflexo, girando ao redor da escolhida. ⟶ 3D covers with reflections, rotating around the selected one.
+Capas, logos e fundos ⟶ Covers, logos & backgrounds
+Carregando catálogo… ⟶ Loading catalog…
+Carregando… ⟶ Loading…
+Catálogo de recomps ⟶ Recomp catalog
+Catálogo do recomplauncher.com. Os programas vêm direto do GitHub de cada projeto e são conferidos pelo checksum. Nenhum arquivo de jogo é baixado: você usa a sua própria cópia. ⟶ Catalog from recomplauncher.com. Programs come straight from each project's GitHub and are verified by checksum. No game files are downloaded: you use your own copy.
+Chave da API do SteamGridDB ⟶ SteamGridDB API key
+Chave da Steam Web API ⟶ Steam Web API key
+Chave da SteamGridDB ⟶ SteamGridDB key
+Chave da SteamGridDB configurada ⟶ SteamGridDB key set up
+Chave funcionando ⟶ Key working
+Chave inválida. ⟶ Invalid key.
+Ciano Sinal ⟶ Signal Cyan
+Clique em “Generate API Key” e copie a chave. ⟶ Click “Generate API Key” and copy the key.
+Colar URL da imagem ⟶ Paste image URL
+Cole a chave aqui ⟶ Paste the key here
+Cole abaixo e teste. ⟶ Paste it below and test it.
+Com a chave da SteamGridDB as artes ficam muito melhores. ⟶ With a SteamGridDB key, artwork looks much better.
+Combinação ⟶ Combination
+Combinação reconhecida! Com um jogo aberto, ele seria fechado agora. ⟶ Combination recognized! With a game open, it would close now.
+Combinação reconhecida, continue segurando… ⟶ Combination recognized, keep holding…
+Começar ⟶ Get started
+Como abrir ⟶ How to launch
+Como abrir os jogos ⟶ How to launch games
+Como devemos te chamar? ⟶ What should we call you?
+Compostas ao vivo pelo Orbita: nunca repetem igual e não têm direitos autorais. ⟶ Composed live by Orbita: they never repeat exactly and are copyright-free.
+Concluir e procurar jogos ⟶ Finish and find games
+Conferindo e preparando os arquivos… ⟶ Verifying and preparing files…
+Configurado: ⟶ Configured:
+Configurando… ⟶ Setting up…
+Configurar ⟶ Set up
+Configurar agora ⟶ Set up now
+Configurar cópia do jogo ⟶ Set up game copy
+Configurar cópia do jogo / atualizar ⟶ Set up game copy / update
+Configurar emuladores e pastas de ROMs ⟶ Set up emulators and ROM folders
+Configuração rápida ⟶ Quick setup
+Configurações ⟶ Settings
+Confirmar / voltar ⟶ Confirm / back
+Confirmar com o botão da direita e voltar com o de baixo. ⟶ Confirm with the right button and go back with the bottom one.
+Consultando o GitHub… ⟶ Checking GitHub…
+Continue jogando ⟶ Continue playing
+Controle ⟶ Controller
+Copiando músicas… ⟶ Copying music…
+Copiar música para o launcher ⟶ Copy music into the launcher
+Copiar pasta de músicas ⟶ Copy music folder
+Cor personalizada (hex) ⟶ Custom color (hex)
+Cores do RetroArch por sistema ⟶ RetroArch cores per system
+Criar a lista ao lado dos discos ⟶ Create the list next to the discs
+Criar app na Twitch ⟶ Create app on Twitch
+Criar token ⟶ Create token
+Cópia do jogo ⟶ Game copy
+Cópia do jogo — ⟶ Game copy —
+Defina a música de um jogo em Editar jogo › Música do jogo. ⟶ Set a game's music in Edit game › Game music.
+Depois ⟶ Later
+Descrição ⟶ Description
+Desenvolvedora ⟶ Developer
+Desfocada ⟶ Blurred
+Desfoque do fundo ⟶ Background blur
+Desinstalado ⟶ Uninstalled
+Desinstalar ⟶ Uninstall
+Desliga a confirmação de saída no Dolphin (só durante o jogo), PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi e Azahar/Citra, para o atalho fechar na hora. Só essa opção é alterada, e o arquivo original fica salvo como .orbita-bak. ⟶ Turns off the exit confirmation in Dolphin (only while playing), PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi and Azahar/Citra, so the shortcut closes right away. Only that option is changed, and the original file is saved as .orbita-bak.
+Desligado = abre o executável direto (mais rápido). ⟶ Off = launches the executable directly (faster).
+Desligado: a lista fica na pasta do Orbita e suas ROMs não são alteradas. Ligado: cria “Nome do jogo.m3u” na pasta das ROMs, e a troca de disco funciona também abrindo o emulador direto. ⟶ Off: the list stays in the Orbita folder and your ROMs are untouched. On: creates “Game name.m3u” in the ROM folder, so disc swapping also works when opening the emulator directly.
+Desligar PC ⟶ Shut down PC
+Desmarque o que não é jogo. Você pode editar os nomes depois. ⟶ Uncheck anything that isn't a game. You can edit names later.
+Detalhes ⟶ Details
+Detecta o executável de cada subpasta ⟶ Detects the executable in each subfolder
+Detectada automaticamente ⟶ Detected automatically
+Detectado automaticamente ⟶ Detected automatically
+Detectado do último login ⟶ Detected from last sign-in
+Dica: deixe os emuladores na pasta “Emuladores” e as ROMs em “ROMs” (uma subpasta por sistema, ex.: ROMs\SNES). Assim tudo viaja junto com o Orbita. ⟶ Tip: keep emulators in the “Emuladores” folder and ROMs in “ROMs” (one subfolder per system, e.g. ROMs\SNES). That way everything travels with Orbita.
+Dá para refazer este passo a passo depois em Configurações › Configuração rápida. ⟶ You can run this walkthrough again later in Settings › Quick setup.
+Dá para trocar a qualquer hora em Configurações › Aparência e temas. ⟶ You can change this anytime in Settings › Appearance & themes.
+Eden / Citron / Sudachi (forks do yuzu) ⟶ Eden / Citron / Sudachi (yuzu forks)
+Editar ⟶ Edit
+Editar jogo ⟶ Edit game
+Ela já foi baixada. Ao atualizar, o Orbita fecha por alguns segundos e abre de novo. ⟶ It's already downloaded. When you update, Orbita closes for a few seconds and opens again.
+Ele mostra o que já está configurado e só muda o que você mexer. Dá para pular qualquer etapa. ⟶ It shows what's already set up and only changes what you touch. You can skip any step.
+Em execução ⟶ Running
+Em jogos de loja, fechar à força pode perder o progresso que não foi salvo. Por isso o padrão vale só para emuladores. Emuladores abertos fora do Orbita também são fechados. ⟶ In store games, force-closing can lose unsaved progress, so by default it only applies to emulators. Emulators opened outside Orbita are closed too.
+Em poucos passos o Orbita encontra seus jogos nas lojas e nos emuladores e baixa capas, logos e fundos sozinho. ⟶ In a few steps Orbita finds your games in stores and emulators and downloads covers, logos and backgrounds on its own.
+Emulador ⟶ Emulator
+Emuladores ⟶ Emulators
+Emuladores e ROMs ⟶ Emulators & ROMs
+Encontrada neste PC ⟶ Found on this PC
+Erro ao sincronizar: ⟶ Sync error:
+Escaneando ROMs… ⟶ Scanning ROMs…
+Escanear ROMs agora ⟶ Scan ROMs now
+Escanear uma pasta de jogos (uma vez) ⟶ Scan a games folder (once)
+Escolha a ROM e o emulador ⟶ Choose the ROM and the emulator
+Escolha o executável do emulador; o preset com os argumentos certos é detectado automaticamente. ⟶ Choose the emulator executable; the preset with the right arguments is detected automatically.
+Escolha o visual ⟶ Pick a look
+Escolha onde ficam seus emuladores e suas ROMs. Uma subpasta por sistema funciona melhor (ex.: ROMs\SNES). ⟶ Choose where your emulators and ROMs are. One subfolder per system works best (e.g. ROMs\SNES).
+Escolher arquivo ⟶ Choose file
+Escolher capa, fundo, logo e ícone ⟶ Choose cover, background, logo and icon
+Escolher o executável ⟶ Choose the executable
+Escolher pasta ⟶ Choose folder
+Escolher vídeo de fundo ⟶ Choose background video
+Espanhol ⟶ Spanish

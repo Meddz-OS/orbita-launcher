@@ -1,5 +1,6 @@
 // Layouts de tema. Cada tema monta a tela inicial e reage ao jogo em foco.
-import { h, icon, glyph, fmtPlaytime, fmtDate, SOURCE_LABEL, groupAbbr, groupLabel } from './ui.js';
+import { h, icon, glyph, fmtPlaytime, fmtDate, SOURCE_LABEL, groupAbbr, groupLabel, tr } from './ui.js';
+import { locale } from './i18n.js';
 import { state, TABS, mediaUrl, visibleGames, sources, groupOf } from './state.js';
 
 /* ------------------------------ Peças comuns ------------------------------ */
@@ -54,7 +55,7 @@ function clock() {
   const el = h('span', { class: 'clock' });
   const tick = () => {
     const d = new Date();
-    el.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', hour12: !(state.settings && state.settings.general.clock24) });
+    el.textContent = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: !(state.settings && state.settings.general.clock24) });
   };
   tick();
   const t = setInterval(() => { if (!el.isConnected) clearInterval(t); else tick(); }, 10000);
@@ -231,7 +232,7 @@ const spotlight = {
   update(g, ctx) {
     if (!this._hero) return;
     const stars = g.meta.rating ? Math.round(g.meta.rating / 20 * 2) / 2 : 0;
-    this._src.textContent = SOURCE_LABEL[g.source] || g.source;
+    this._src.textContent = tr(SOURCE_LABEL[g.source] || g.source);
     fill(this._hero, 
       logo(g, 'sp-logo'),
       h('div', { class: 'sp-meta' },
@@ -280,7 +281,7 @@ const grid = {
     if (!this._info) return;
     fill(this._info, 
       h('div', { class: 'g-name' }, g.name),
-      h('div', { class: 'g-sub' }, [SOURCE_LABEL[g.source], g.platform !== 'PC' ? g.platform : null, fmtPlaytime(g.playtime), 'Última vez: ' + fmtDate(g.lastPlayed)].filter(Boolean).join('  •  ')));
+      h('div', { class: 'g-sub' }, [tr(SOURCE_LABEL[g.source] || ''), g.platform !== 'PC' ? g.platform : null, fmtPlaytime(g.playtime), tr('Última vez:') + ' ' + fmtDate(g.lastPlayed)].filter(Boolean).join('  •  ')));
   }
 };
 
@@ -293,7 +294,7 @@ const cinema = {
       h('header', { class: 'c-top', 'data-zone': true, 'data-zone-down': '.c-list' }, tabsBar(ctx, { short: true }), statusIcons(ctx)),
       list.length ? h('div', { class: 'c-list', 'data-zone': true, 'data-zone-right': '.c-stage', 'data-zone-up': '.c-top', 'data-nav-group': 'y' }, list.map((g) =>
         h('div', { class: 'c-item focusable', tabindex: '-1', 'data-id': g.id, onclick: () => ctx.open(g), onnavfocus: () => ctx.focusGame(g), oncontextmenu: (e) => { e.preventDefault(); ctx.options(g); } },
-          art(g, 'icon', 'c-ico'), h('div', { class: 'c-txt' }, h('b', null, g.name), h('small', null, [SOURCE_LABEL[g.source], g.platform !== 'PC' ? g.platform : null, g.playtime ? fmtPlaytime(g.playtime) : null].filter(Boolean).join(' · '))),
+          art(g, 'icon', 'c-ico'), h('div', { class: 'c-txt' }, h('b', null, g.name), h('small', null, [tr(SOURCE_LABEL[g.source] || ''), g.platform !== 'PC' ? g.platform : null, g.playtime ? fmtPlaytime(g.playtime) : null].filter(Boolean).join(' · '))),
           g.favorite ? icon('starFill', 'c-fav') : null, !g.installed ? icon('download', 'c-dl') : null))) : emptyState(ctx),
       stage, filterChip(ctx));
     this._stage = stage;
@@ -359,7 +360,7 @@ const shelves = {
     if (!this._hero) return;
     fill(this._hero, 
       logo(g, 'sh-logo'),
-      h('div', { class: 'sh-meta' }, [SOURCE_LABEL[g.source], g.platform !== 'PC' ? g.platform : null, g.meta.releaseYear, fmtPlaytime(g.playtime)].filter(Boolean).join('  •  ')),
+      h('div', { class: 'sh-meta' }, [tr(SOURCE_LABEL[g.source] || ''), g.platform !== 'PC' ? g.platform : null, g.meta.releaseYear, fmtPlaytime(g.playtime)].filter(Boolean).join('  •  ')),
       g.meta.description ? h('p', { class: 'sh-desc' }, g.meta.description) : null,
       h('div', { class: 'sh-hints' }, glyph('x'), ' ', playLabel(g), '   ', glyph('a'), ' Detalhes   ', glyph('y'), ' Opções   ', glyph('lb'), glyph('rb'), ' Fileiras'));
   },
@@ -415,7 +416,7 @@ const wheel = {
       h('div', { class: 'w-info' },
         h('h2', null, g.name),
         h('div', { class: 'w-meta' }, [g.platform, g.meta.releaseYear, (g.meta.genres || []).slice(0, 2).join(', ')].filter(Boolean).join('  •  ')),
-        h('div', { class: 'w-stats' }, h('span', null, fmtPlaytime(g.playtime)), h('span', null, 'Última vez: ' + fmtDate(g.lastPlayed))),
+        h('div', { class: 'w-stats' }, h('span', null, fmtPlaytime(g.playtime)), h('span', null, tr('Última vez:') + ' ' + fmtDate(g.lastPlayed))),
         h('div', { class: 'w-actions', 'data-nav-group': 'x' },
           h('button', { class: 'pill primary', onclick: () => ctx.play(g) }, glyph('x'), playLabel(g)),
           h('button', { class: 'pill', onclick: () => ctx.open(g) }, glyph('a'), 'Detalhes'))));
@@ -465,7 +466,7 @@ const coverflow = {
     this.layout();
     fill(this._bottom, 
       h('h2', { class: 'cf-name' }, g.name),
-      h('div', { class: 'cf-meta' }, [SOURCE_LABEL[g.source], g.platform !== 'PC' ? g.platform : null, fmtPlaytime(g.playtime), fmtDate(g.lastPlayed)].filter(Boolean).join('  •  ')),
+      h('div', { class: 'cf-meta' }, [tr(SOURCE_LABEL[g.source] || ''), g.platform !== 'PC' ? g.platform : null, fmtPlaytime(g.playtime), fmtDate(g.lastPlayed)].filter(Boolean).join('  •  ')),
       h('div', { class: 'cf-actions', 'data-nav-group': 'x' },
         h('button', { class: 'pill primary', onclick: () => ctx.play(g) }, glyph('x'), playLabel(g)),
         h('button', { class: 'pill', onclick: () => ctx.open(g) }, glyph('a'), 'Detalhes'),
@@ -525,7 +526,7 @@ const crt = {
     put(root,
       h('div', { class: 'crt-fx' }),
       h('header', { class: 'crt-top' },
-        h('span', { class: 'crt-tab' }, glyph('lb'), ' ◄ ', (sec ? sec.short : '').toUpperCase(), ' ► ', glyph('rb')),
+        h('span', { class: 'crt-tab' }, glyph('lb'), ' ◄ ', tr(sec ? sec.short : '').toUpperCase(), ' ► ', glyph('rb')),
         h('span', { class: 'crt-credits' }, `JOGOS ${String(list.length).padStart(3, '0')}`),
         state.settings.appearance.showClock ? clock() : null),
       marquee,
@@ -583,7 +584,7 @@ const coast = {
       info,
       list.length ? h('div', { class: 'cn-row', 'data-zone': true, 'data-zone-up': '.cn-info', 'data-zone-down': 'none', 'data-nav-group': 'x', 'data-scroll': 'center-x', 'data-anchor': '0' },
         list.map(card0)) : emptyState(ctx),
-      h('div', { class: 'cn-section' }, (sec ? sec.label : '').toUpperCase()),
+      h('div', { class: 'cn-section' }, tr(sec ? sec.label : '').toUpperCase()),
       filterChip(ctx));
     this._info = info;
   },
@@ -594,7 +595,7 @@ const coast = {
     const line1 = words.length > 2 ? words.slice(0, mid).join(' ') : g.name;
     const line2 = words.length > 2 ? words.slice(mid).join(' ') : '';
     fill(this._info,
-      h('div', { class: 'cn-kicker' }, [SOURCE_LABEL[g.source], g.platform !== 'PC' ? g.platform : null, g.meta.releaseYear].filter(Boolean).join('  ·  ').toUpperCase()),
+      h('div', { class: 'cn-kicker' }, [tr(SOURCE_LABEL[g.source] || ''), g.platform !== 'PC' ? g.platform : null, g.meta.releaseYear].filter(Boolean).join('  ·  ').toUpperCase()),
       mediaUrl(g, 'logo') ? logo(g, 'cn-logo') : h('h1', { class: 'cn-title' }, h('span', null, line1), line2 ? h('span', null, line2) : null),
       h('div', { class: 'cn-meta' }, fmtPlaytime(g.playtime), '  ·  ', 'Última vez: ', fmtDate(g.lastPlayed)),
       h('div', { class: 'cn-actions', 'data-nav-group': 'x' },

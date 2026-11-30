@@ -1,0 +1,192 @@
+Quais lojas você usa? ⟶ Which stores do you use?
+Qualidade dos trailers ⟶ Trailer quality
+Qualquer (mais votadas) ⟶ Any (top voted)
+Quando sair uma versão nova ⟶ When a new version comes out
+Quando um jogo tem vários discos (ex.: “Disc 1”, “Disc 2”) e não tem arquivo .m3u, o Orbita cria a lista de discos e abre o jogo por ela. Assim o emulador sabe que existem os outros discos: no DuckStation e no RetroArch você troca pelo menu rápido (“Trocar disco”), e o Dolphin troca sozinho quando o jogo pede. Vale para PS1, Sega CD, Saturn, Dreamcast, GameCube, Wii e PC Engine CD. O PCSX2 não usa listas: lá a troca é pelo menu Sistema › Trocar disco. ⟶ When a game has several discs (e.g. “Disc 1”, “Disc 2”) and no .m3u file, Orbita creates the disc list and launches the game through it. That way the emulator knows about the other discs: in DuckStation and RetroArch you swap from the quick menu (“Change disc”), and Dolphin swaps on its own when the game asks. Works for PS1, Sega CD, Saturn, Dreamcast, GameCube, Wii and PC Engine CD. PCSX2 doesn't use lists: there you swap through System › Change Disc.
+ROM conferida: é a versão certa. ⟶ ROM verified: it's the right version.
+Re-escaneada a cada sincronização ⟶ Rescanned on every sync
+Recarregar temas ⟶ Reload themes
+Recentes ⟶ Recent
+RecompLauncher.exe (opcional) ⟶ RecompLauncher.exe (optional)
+Recomps do Orbita ⟶ Orbita recomps
+Registro ⟶ Log
+Reiniciar PC ⟶ Restart PC
+Reinstalado ⟶ Reinstalled
+Reinstalar esta versão ⟶ Reinstall this version
+Relógio 24 horas ⟶ 24-hour clock
+Remover ⟶ Remove
+Remover da biblioteca ⟶ Remove from library
+Remover dos favoritos ⟶ Remove from favorites
+Requer chave da Steam Web API e perfil com “Detalhes de jogos” público. ⟶ Requires a Steam Web API key and a profile with public “Game details”.
+Roda ⟶ Wheel
+Roda vertical de logos estilo fliperama, com capa e ficha do jogo. ⟶ Arcade-style vertical wheel of logos, with the game's cover and info.
+Rolar textos ⟶ Scroll text
+Rosa ⟶ Pink
+Rosa Nebulosa ⟶ Nebula Pink
+Roxo ⟶ Purple
+Sair do launcher ⟶ Quit launcher
+Salvar ⟶ Save
+Se o analógico “anda sozinho”, aumente a zona morta. Se precisar empurrar demais, diminua. ⟶ If the stick “drifts”, raise the dead zone. If you have to push too far, lower it.
+Segurar por ⟶ Hold for
+Segure a combinação escolhida para testar. A barra enche quando o atalho seria disparado. ⟶ Hold the chosen combination to test it. The bar fills up when the shortcut would fire.
+Segure a combinação no controle, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder. ⟶ Hold the combination on the controller with a game open to close it and return to Orbita. The emulator is asked to close (so it has time to save) and is only forced if it doesn't respond.
+Select + Direcional para baixo ⟶ Select + D-pad down
+Sem a chave, o Orbita usa as artes da Steam, da Epic, do libretro e da Wikipédia. ⟶ Without a key, Orbita uses artwork from Steam, Epic, libretro and Wikipedia.
+Sem chave da SteamGridDB (as artes virão de outras fontes) ⟶ No SteamGridDB key (artwork will come from other sources)
+Sem chave do SteamGridDB (Configurações › Metadados) ⟶ No SteamGridDB key (Settings › Metadata)
+Sem descrição. Use “Mais › Buscar informações online” para baixar. ⟶ No description. Use “More › Search info online” to download one.
+Sem logo ⟶ No logo
+Sessão não encontrada ⟶ Session not found
+Sessões ⟶ Sessions
+Seu nome ⟶ Your name
+Seu nome ou apelido ⟶ Your name or nickname
+Sim, artes e informações ⟶ Yes, artwork and info
+Sincronizando bibliotecas… ⟶ Syncing libraries…
+Sincronizar agora ⟶ Sync now
+Sincronizar biblioteca ⟶ Sync library
+Sincronizar bibliotecas ⟶ Sync libraries
+Sincronizar lojas ⟶ Sync stores
+Sincronizar lojas ao abrir ⟶ Sync stores on launch
+Sincronize suas lojas ou adicione jogos e emuladores. ⟶ Sync your stores or add games and emulators.
+Sistema ⟶ System
+Sistemas (emuladores) ⟶ Systems (emulators)
+Sobre e atalhos ⟶ About & shortcuts
+Som dos vídeos ⟶ Video sound
+Somente instalados ⟶ Installed only
+Sons da interface ⟶ Interface sounds
+Steam (cache local, CDN e loja — descrições em português) ⟶ Steam (local cache, CDN and store — descriptions in your language)
+SteamID64 (opcional) ⟶ SteamID64 (optional)
+Sua biblioteca está vazia ⟶ Your library is empty
+Suspender PC ⟶ Sleep PC
+Só informações ⟶ Info only
+Só no Windows ⟶ Windows only
+Só se aparecer “limite de consultas”. Um token sem permissões basta. ⟶ Only if you see “rate limit”. A token with no permissions is enough.
+Tamanho dos cards ⟶ Card size
+Tela cheia ⟶ Fullscreen
+Tema CSS da sua pasta de temas ⟶ CSS theme from your themes folder
+Tema claro com capas horizontais da Steam e atalhos redondos. ⟶ Light theme with Steam's horizontal capsules and round shortcuts.
+Tempo jogado ⟶ Time played
+Tentar de novo ⟶ Try again
+Testando… ⟶ Testing…
+Testar chave ⟶ Test key
+Teste do atalho ⟶ Shortcut test
+Tipo de arte ⟶ Artwork type
+Toca o vídeo do jogo em foco (trailer ou um vídeo seu) atrás da tela. ⟶ Plays the focused game's video (a trailer or your own) behind the screen.
+Tocar música no launcher ⟶ Play music in the launcher
+Tocar o tema do jogo em foco ⟶ Play the focused game's theme
+Todas ⟶ All
+Todos ⟶ All
+Todos de A a Z ⟶ All from A to Z
+Todos os emuladores ⟶ All emulators
+Todos os jogos abertos pelo Orbita ⟶ All games launched by Orbita
+Token do GitHub (opcional) ⟶ GitHub token (optional)
+Trilhas generativas do Orbita ⟶ Orbita generative tracks
+Trocar aba ⟶ Switch tab
+Trocar cópia do jogo ⟶ Change game copy
+Tudo ⟶ Everything
+Tudo bem! Pergunto de novo na próxima vez que você abrir o Orbita. ⟶ No problem! I'll ask again next time you open Orbita.
+Tudo funciona com controle: A confirma, B volta. ⟶ Everything works with a controller: A confirms, B goes back.
+Tudo pronto! ⟶ All set!
+Turquesa ⟶ Turquoise
+URL / protocolo ⟶ URL / protocol
+URL / protocolo da loja ⟶ Store URL / protocol
+Um passo a passo curto para configurar o essencial: lojas, chave da SteamGridDB, emuladores e ROMs, atalho do controle e tema. ⟶ A short walkthrough to set up the essentials: stores, SteamGridDB key, emulators and ROMs, controller shortcut and theme.
+Usa o cache de catálogo do Epic Games Launcher (abra o launcher da Epic ao menos uma vez). ⟶ Uses the Epic Games Launcher catalog cache (open the Epic launcher at least once).
+Usar uma pasta sem copiar ⟶ Use a folder without copying
+Use um caminho curto, fora do OneDrive: alguns ports quebram em caminhos longos. ⟶ Use a short path outside OneDrive: some ports break with long paths.
+Vale na próxima vez que as ROMs forem escaneadas. ⟶ Takes effect the next time ROMs are scanned.
+Vale para ⟶ Applies to
+Variar entre todos ⟶ Rotate through all
+Variáveis: {rom} {romName} {romDir} {emuDir} {core} ⟶ Variables: {rom} {romName} {romDir} {emuDir} {core}
+Ver novidades ⟶ What's new
+Ver presets ⟶ View presets
+Ver todos ⟶ See all
+Verde ⟶ Green
+Verde Xbox ⟶ Xbox Green
+Vermelho ⟶ Red
+Versão de desenvolvimento ⟶ Development build
+Vibração ao navegar ⟶ Vibration while navigating
+Violeta Orbita ⟶ Orbita Violet
+Visual ⟶ Look
+Vitrine com logo, descrição, gêneros e fileira de banners. ⟶ Showcase with logo, description, genres and a row of banners.
+Voltar ⟶ Back
+Voltar ao launcher quando o jogo fechar ⟶ Return to the launcher when the game closes
+Várias fileiras: continue jogando, favoritos, por loja e por console. ⟶ Several rows: continue playing, favorites, by store and by console.
+Vídeo ⟶ Video
+Vídeos ⟶ Videos
+Vídeos de fundo ⟶ Background videos
+Wikipédia (descrição quando não houver outra) ⟶ Wikipedia (description when there's no other)
+Xbox / Game Pass (Microsoft Store) ⟶ Xbox / Game Pass (Microsoft Store)
+Zona morta do analógico ⟶ Stick dead zone
+controle genérico (DirectInput) ⟶ generic controller (DirectInput)
+espaço ⟶ space
+libretro-thumbnails (capas de jogos de emulador) ⟶ libretro-thumbnails (emulator game covers)
+maiúsc. ⟶ shift
+mapeamento padrão ⟶ standard mapping
+nenhum botão apertado ⟶ no buttons pressed
+não iniciado ⟶ not started
+sem permissão de escrita ⟶ no write permission
+sessões ⟶ sessions
+{rom} caminho completo · {romName} nome sem extensão · {romDir} pasta da ROM · {emuDir} pasta do emulador · {core} core do RetroArch ⟶ {rom} full path · {romName} name without extension · {romDir} ROM folder · {emuDir} emulator folder · {core} RetroArch core
+Áudio ⟶ Audio
+Ícone ⟶ Icon
+Última vez ⟶ Last played
+Última vez: ⟶ Last played:
+— adicione um emulador — ⟶ — add an emulator —
+⇧ Maiúsc. ⟶ ⇧ Shift
+✓ Chave configurada ⟶ ✓ Key set up
+✓ O Orbita configura este jogo sozinho: é só escolher a sua cópia. ⟶ ✓ Orbita sets this game up on its own: just choose your copy.
+✓ Portátil: tudo fica na pasta do launcher. ⟶ ✓ Portable: everything stays in the launcher folder.
+Idioma ⟶ Language
+Atualizando o Orbita para a versão ⟶ Updating Orbita to version
+Fechar sem salvar ⟶ Close without saving
+Cópia ⟶ Copy
+Mais opções ⟶ More options
+Diretório ⟶ Directory
+Dica ⟶ Tip
+Teclado ⟶ Keyboard
+Sobre ⟶ About
+Comportamento ⟶ Behavior
+Perfil ⟶ Profile
+Modo portátil ⟶ Portable mode
+Cores ⟶ Colors
+Tema ⟶ Theme
+Interface ⟶ Interface
+Teste do controle ⟶ Controller test
+Ajustes ⟶ Adjustments
+Atalho para fechar o jogo ⟶ Close-game shortcut
+Automação ⟶ Automation
+Extras ⟶ Extras
+Botões ⟶ Buttons
+Cor de destaque ⟶ Accent color
+Emuladores encontrados ⟶ Emulators found
+Jogos de vários discos ⟶ Multi-disc games
+Outras lojas ⟶ Other stores
+Steam (opcional) ⟶ Steam (optional)
+Boas-vindas ⟶ Welcome
+Pronto ⟶ Done
+Fontes alternativas (usadas quando falta algo no SteamGridDB) ⟶ Fallback sources (used when something is missing on SteamGridDB)
+SteamGridDB (fonte principal de artes) ⟶ SteamGridDB (main artwork source)
+Recomps ⟶ Recomps
+Epic Games (imagens do catálogo) ⟶ Epic Games (catalog images)
+Escurecer fundo ⟶ Dim background
+Espaço ⟶ Space
+Espaço ou P ⟶ Space or P
+Espera antes do vídeo começar ⟶ Delay before the video starts
+Hoje ⟶ Today
+Setas ⟶ Arrow keys
+Somente instalados ⟶ Installed only
+recomps do Orbita ⟶ Orbita recomps
+Espaço profundo ⟶ Deep space
+Piano calmo ⟶ Calm piano
+Loja de recomps do Orbita ⟶ Orbita recomp store
+Música de fundo ⟶ Background music
+TEMPO ⟶ TIME
+APERTE ⟶ PRESS
+FICHA ⟶ INFO
+1 segundo ⟶ 1 second
+2 segundos ⟶ 2 seconds
+3 segundos ⟶ 3 seconds
+Português (Brasil) ⟶ Portuguese (Brazil)
+JOGADOS RECENTEMENTE ⟶ RECENTLY PLAYED
+desligado ⟶ turned off

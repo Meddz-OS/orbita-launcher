@@ -2,9 +2,11 @@
 
 <p align="center"><b>Sua biblioteca inteira de jogos, em tela cheia e no controle.</b><br>Steam · Epic · GOG · Ubisoft · EA · Xbox · Battle.net · Hydra · Recomp · Emuladores</p>
 
+<p align="center"><b>Português</b> · <a href="README.en.md">English</a></p>
+
 # Orbita
 
-Launcher em tela cheia, estilo console, para juntar toda a sua biblioteca de jogos do PC num lugar só: lojas, emuladores, ports do Recomp e jogos avulsos. Funciona com controle (Xbox, PlayStation e outros compatíveis com XInput/Gamepad), teclado e mouse.
+Launcher em tela cheia, estilo console, para juntar toda a sua biblioteca de jogos do PC num lugar só: lojas, emuladores, ports do Recomp e jogos avulsos. Funciona com controle (Xbox, PlayStation e outros compatíveis com XInput/Gamepad), teclado e mouse. Interface em português e inglês.
 
 <p align="center"><img src="docs/screenshots/tema-series.jpg" alt="Orbita com o tema Series" width="100%"></p>
 
@@ -56,6 +58,10 @@ npm run demo       # abre com uma biblioteca fictícia, para testar os temas
 npm run pack:win   # gera a versão portátil em dist/
 ```
 
+## Idioma
+
+Na primeira abertura, o Orbita usa o idioma do Windows: português se o Windows estiver em português, inglês nos outros casos. Dá para trocar na primeira etapa da configuração rápida ou em **Configurações › Geral › Idioma**, e a troca é na hora. As descrições dos jogos seguem o idioma escolhido em **Configurações › Artes e metadados**.
+
 ## Modo portátil
 
 Tudo fica na pasta do launcher, então você pode copiar a pasta inteira para outro PC ou rodar de um pendrive:
@@ -85,7 +91,7 @@ Cada jogo pode ter um vídeo que toca atrás da tela quando ele está em foco e 
 2. Em **Lojas e bibliotecas**, ligue as lojas que você usa e clique em **Sincronizar agora**. Capas, fundos, logos, ícones e descrições (em português, quando a Steam tem) são baixados sozinhos.
 3. Em **Emuladores**, clique em **Adicionar emulador** e escolha o `.exe`. O preset com os argumentos certos é detectado automaticamente. Depois adicione as **Pastas de ROMs**; o sistema é adivinhado pelo nome da pasta (`snes`, `ps2`, `gamecube`…).
 4. Abra a **loja de recomps** (ícone ✦ no topo, ou Menu › Loja de recomps) para instalar ports nativos com um clique. Os jogos que você já tem no **RecompLauncher** e no **Hydra** entram sozinhos.
-5. Em **Aparência e temas**, escolha um dos 10 visuais. Em **Música**, escolha o estilo da trilha ou adicione suas músicas.
+5. Em **Aparência e temas**, escolha um dos 11 visuais. Em **Música**, escolha o estilo da trilha ou adicione suas músicas.
 
 ## Integrações
 
@@ -155,9 +161,8 @@ Também dá para trocar a cor de destaque, o escurecimento e o desfoque do fundo
 | Menu (≡) | M ou F1 | Menu (inclui desligar/suspender o PC) |
 | View (⧉) | / ou F3 | Buscar |
 | Analógico direito | — | Rolar textos |
-| — | F11 | Alternar tela cheia |
-
 | RT / LT | N / K | Próxima faixa / pausar música |
+| — | F11 | Alternar tela cheia |
 
 Com o controle, os campos de texto abrem um teclado virtual.
 
@@ -198,6 +203,10 @@ Os jogos de emulador ficam separados por sistema (SNES, PS2, GameCube…) no fil
 ## Atualizações
 
 O Orbita procura versões novas nas Releases deste repositório ao abrir e a cada 6 horas. Quando encontra, mostra as novidades e pergunta se você quer atualizar (dá para escolher **Atualizar agora**, **Depois** ou **Pular esta versão**). O arquivo é conferido pelo SHA-256 publicado pelo GitHub antes de instalar; o Orbita fecha por alguns segundos e abre de novo já atualizado. Seus dados não são tocados. Em **Configurações › Geral › Atualizações** dá para trocar para "Atualizar sozinho" ou "Nunca procurar". A atualização automática só funciona quando o Orbita está numa pasta com permissão de gravação (o mesmo requisito do modo portátil).
+
+## Traduções
+
+O código é escrito em português e os outros idiomas são dicionários português → idioma em `src/renderer/locales/`. Para traduzir para um idioma novo ou corrigir uma tradução, veja `tools/i18n/README.md`. O comando `npm run i18n` lista os textos novos que ainda não têm tradução.
 
 ## Identidade visual
 
