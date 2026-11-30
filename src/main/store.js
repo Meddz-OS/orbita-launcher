@@ -25,7 +25,7 @@ const DEFAULT_SETTINGS = {
     // ask = pergunta antes de atualizar · auto = baixa e instala sozinho · off = não procura
     updates: { mode: 'ask', skip: '' },
     // Atalho do controle para fechar o jogo (funciona com o jogo em primeiro plano)
-    closeHotkey: { enabled: true, combo: 'select+start', hold: 1, scope: 'emu', noConfirm: true }
+    closeHotkey: { enabled: true, combo: 'select+start', hold: 1, scope: 'emu', noConfirm: true, menu: true }
   },
   music: {
     enabled: true,

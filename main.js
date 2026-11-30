@@ -131,6 +131,10 @@ app.whenReady().then(async () => {
     }
   };
   setTimeout(() => prepareEmulators(), 4000);
+  // Menu dentro do jogo: toque rápido no atalho
+  const overlay = require('./src/main/overlay').create({ store, launcher, hotkey, getMainWindow: () => win, log: hotkey.log, mediaDir: () => store.mediaDir() });
+  hotkey.on('tap', (pad) => { if ((store.getSettings().general.closeHotkey || {}).menu !== false) overlay.toggle(pad).catch((e) => hotkey.log('Menu do jogo: erro ' + e.message)); });
+
   hotkey.on('trigger', async () => {
     const cfg = store.getSettings().general.closeHotkey || {};
     const EMU_SRC = ['emulator', 'recomps', 'recomp', 'recomplauncher'];

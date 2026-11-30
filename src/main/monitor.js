@@ -25,8 +25,15 @@ function load() {
     const POINT = koffi.struct('ORB_POINT', { x: 'int32', y: 'int32' });
     koffi.struct('ORB_MONITORINFO', { cbSize: 'uint32', rcMonitor: RECT, rcWork: RECT, dwFlags: 'uint32' });
     const EnumProc = koffi.proto('bool __stdcall ORB_EnumWindowsProc(void *hwnd, intptr lParam)');
+    // Teclado: INPUT com KEYBDINPUT (40 bytes no Windows 64 bits)
+    const KEYBDINPUT = koffi.struct('ORB_KEYBDINPUT', { wVk: 'uint16', wScan: 'uint16', dwFlags: 'uint32', time: 'uint32', dwExtraInfo: 'uintptr' });
+    koffi.struct('ORB_INPUT', { type: 'uint32', ki: KEYBDINPUT, pad: koffi.array('uint8', 8) });
     api = {
       koffi,
+      SendInput: u.func('uint32 __stdcall SendInput(uint32 n, ORB_INPUT *inputs, int size)'),
+      SetForegroundWindow: u.func('bool __stdcall SetForegroundWindow(void *hwnd)'),
+      BringWindowToTop: u.func('bool __stdcall BringWindowToTop(void *hwnd)'),
+      IsWindow: u.func('bool __stdcall IsWindow(void *hwnd)'),
       EnumWindows: u.func('bool __stdcall EnumWindows(ORB_EnumWindowsProc *cb, intptr lParam)'),
       IsWindowVisible: u.func('bool __stdcall IsWindowVisible(void *hwnd)'),
       GetWindowThreadProcessId: u.func('uint32 __stdcall GetWindowThreadProcessId(void *hwnd, _Out_ uint32 *pid)'),
@@ -173,4 +180,51 @@ function watch({ pids = [], dir = '', exeNames = [], seconds = 45, log = () => {
   return () => clearInterval(timer);
 }
 
-module.exports = { cursorToPrimary, watch, available: () => !!load() };
+/** Janela principal do jogo (a maior visível entre os processos dele). */
+function mainGameWindow({ pids = [], dir = '', exeNames = [] }) {
+  if (!load()) return null;
+  const want = new Set(pids.filter(Boolean));
+  const dirLow = dir ? path.resolve(dir).toLowerCase() + path.sep : '';
+  const names = exeNames.map((n) => n.toLowerCase());
+  const belongs = (pid) => {
+    if (want.has(pid)) return true;
+    const p = exePath(pid).toLowerCase();
+    return !!p && ((dirLow && p.startsWith(dirLow)) || names.includes(path.basename(p)));
+  };
+  let best = null;
+  try {
+    for (const w of gameWindows(belongs)) {
+      const area = (w.rect.right - w.rect.left) * (w.rect.bottom - w.rect.top);
+      if (!best || area > best.area) best = Object.assign(w, { area });
+    }
+  } catch (_) { return null; }
+  return best;
+}
+
+/** Traz a janela do jogo de volta para a frente. */
+function focusWindow(hwnd) {
+  if (!load() || !hwnd) return false;
+  try {
+    if (!api.IsWindow(hwnd)) return false;
+    if (api.IsIconic(hwnd)) api.ShowWindow(hwnd, 9 /* SW_RESTORE */);
+    api.BringWindowToTop(hwnd);
+    return api.SetForegroundWindow(hwnd);
+  } catch (_) { return false; }
+}
+
+// Teclas (código virtual e scan code, que é o que jogos e emuladores costumam ler)
+const KEYS = { F1: [0x70, 0x3b], F2: [0x71, 0x3c], F3: [0x72, 0x3d], F4: [0x73, 0x3e], F5: [0x74, 0x3f], F7: [0x76, 0x41], SHIFT: [0x10, 0x2a] };
+
+/** Envia um atalho como "Shift+F1" para a janela em primeiro plano. */
+function sendKeys(combo) {
+  if (!load()) return false;
+  const parts = String(combo).toUpperCase().split('+').map((k) => KEYS[k.trim()]).filter(Boolean);
+  if (!parts.length) return false;
+  const ev = (k, up) => ({ type: 1 /* INPUT_KEYBOARD */, ki: { wVk: k[0], wScan: k[1], dwFlags: 0x0008 /* SCANCODE */ | (up ? 0x0002 : 0), time: 0, dwExtraInfo: 0 }, pad: [0, 0, 0, 0, 0, 0, 0, 0] });
+  const seq = [...parts.map((k) => ev(k, false)), ...parts.slice().reverse().map((k) => ev(k, true))];
+  try { return api.SendInput(seq.length, seq, api.koffi.sizeof('ORB_INPUT')) === seq.length; } catch (_) { return false; }
+}
+
+const hwndId = (hwnd) => (hwnd && load() ? Number(api.koffi.address(hwnd)) : 0);
+
+module.exports = { cursorToPrimary, watch, mainGameWindow, focusWindow, sendKeys, hwndId, available: () => !!load() };

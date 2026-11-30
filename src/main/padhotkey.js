@@ -52,6 +52,10 @@ class PadHotkey extends EventEmitter {
       const n = {};
       if (xi) {
         n.getState = xi.func('uint32 __stdcall XInputGetState(uint32 idx, _Out_ ORB_XINPUT_STATE *state)');
+        try {
+          koffi.struct('ORB_XINPUT_BATTERY', { BatteryType: 'uint8', BatteryLevel: 'uint8' });
+          n.battery = xi.func('uint32 __stdcall XInputGetBatteryInformation(uint32 idx, uint8 devType, _Out_ ORB_XINPUT_BATTERY *info)');
+        } catch (_) { /* xinput antigo não tem bateria */ }
         n.setState = xi.func('uint32 __stdcall XInputSetState(uint32 idx, ORB_XINPUT_VIBRATION *vib)');
       }
       try {
@@ -142,7 +146,12 @@ class PadHotkey extends EventEmitter {
 
   /** Lógica de "segurar": separada da leitura para poder ser testada. */
   step(pressed, now, pad) {
-    if (!pressed) { this.heldSince = 0; this.armed = true; return false; }
+    if (pressed) this.lastPad = pad || this.lastPad;
+    if (!pressed) {
+      // Soltou antes do tempo de segurar: foi um toque (abre o menu dentro do jogo)
+      if (this.armed && this.heldSince && now - this.heldSince >= 30) { this.heldSince = 0; this.emit('tap', this.lastPad || null); return false; }
+      this.heldSince = 0; this.armed = true; return false;
+    }
     if (!this.armed) return false;
     if (!this.heldSince) { this.heldSince = now; return false; }
     if (now - this.heldSince >= (Number(this.cfg.hold) || 1) * 1000) {
@@ -166,6 +175,21 @@ class PadHotkey extends EventEmitter {
   }
 
   available() { return !!this.load(); }
+
+  /** Bateria do controle (XInput): { wired } ou { level: 0..3 } ou null. */
+  battery(pad) {
+    const n = this.load();
+    if (!n || !n.battery) return null;
+    const idx = pad && pad.type === 'xi' ? pad.idx : this.connected.findIndex(Boolean);
+    if (idx < 0) return null;
+    try {
+      const info = {};
+      if (n.battery(idx, 0, info) !== 0) return null;
+      if (info.BatteryType === 1) return { wired: true };      // BATTERY_TYPE_WIRED
+      if (info.BatteryType === 0 || info.BatteryType === 0xff) return null; // desconectado / desconhecido
+      return { level: info.BatteryLevel };                      // 0 vazia … 3 cheia
+    } catch (_) { return null; }
+  }
 
   /** Estado bruto dos controles como o Windows vê (para a tela de teste). */
   snapshot() {

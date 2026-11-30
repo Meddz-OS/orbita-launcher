@@ -237,6 +237,7 @@ async function closeEmulators(configured, presets) {
 
 function running() { return [...sessions.keys()]; }
 function sessionStart(id) { const s = sessions.get(id); return s ? s.start : 0; }
+function sessionInfo(id) { const s = sessions.get(id); return s ? { pid: s.child && s.child.pid, trackDir: s.trackDir || '' } : {}; }
 
 async function power(mode) {
   if (!w.IS_WIN) return false;
@@ -246,4 +247,4 @@ async function power(mode) {
   return true;
 }
 
-module.exports = { launch, stop, running, sessionStart, closeEmulators, power, events };
+module.exports = { launch, stop, running, sessionStart, sessionInfo, closeEmulators, power, events };

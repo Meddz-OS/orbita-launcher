@@ -1,0 +1,29 @@
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Regular.otf"); font-weight: 400; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-SemiBold.otf"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Bold.otf"); font-weight: 700; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-Bold.ttf"); font-weight: 700; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #f4f5fb; user-select: none; cursor: default; }
+.ov { position: fixed; inset: 0; display: flex; opacity: 0; transition: opacity .18s ease; background: linear-gradient(90deg, rgba(8,9,20,.94) 0%, rgba(8,9,20,.86) 34%, rgba(8,9,20,.45) 62%, rgba(8,9,20,.25) 100%); }
+.ov.show { opacity: 1; }
+.panel { width: min(34rem, 40vw); padding: 5vh 3.2rem; display: flex; flex-direction: column; gap: 1.4rem; animation: slideIn .22s cubic-bezier(.2,.8,.2,1); }
+@keyframes slideIn { from { transform: translateX(-2.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.brand { display: flex; align-items: center; gap: .7rem; color: #9aa0b8; font-weight: 600; font-size: .95rem; letter-spacing: .04em; }
+.brand img { width: 1.9rem; height: 1.9rem; }
+.brand .clock { margin-left: auto; color: #f4f5fb; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.game { display: flex; flex-direction: column; gap: .7rem; margin-top: 1rem; }
+.game .logo { max-width: 100%; max-height: 7.5rem; object-fit: contain; object-position: left center; filter: drop-shadow(0 4px 16px rgba(0,0,0,.6)); }
+.game h1 { margin: 0; font-family: "Poppins", "Inter", sans-serif; font-size: 2.2rem; line-height: 1.1; }
+.meta { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; color: #c3c8dc; font-size: 1rem; }
+.meta b { color: #fff; font-weight: 600; }
+.menu { display: flex; flex-direction: column; gap: .45rem; margin-top: .8rem; }
+.item { display: flex; align-items: center; gap: 1rem; padding: .95rem 1.2rem; border-radius: .9rem; border: 2px solid transparent; background: rgba(255,255,255,.05); color: #f4f5fb; font: inherit; font-size: 1.15rem; font-weight: 600; text-align: left; cursor: pointer; transition: background .12s, transform .12s; }
+.item svg { width: 1.5rem; height: 1.5rem; flex: none; opacity: .85; }
+.item small { margin-left: auto; color: #9aa0b8; font-weight: 400; font-size: .85rem; }
+.item.focused { background: #8b5cf6; border-color: #fff; transform: translateX(.35rem); box-shadow: 0 0 28px rgba(139,92,246,.55); }
+.item.focused small { color: rgba(255,255,255,.85); }
+.item.danger.focused { background: #dc2626; box-shadow: 0 0 28px rgba(220,38,38,.5); }
+.item[disabled] { opacity: .35; pointer-events: none; }
+.hints { margin-top: auto; display: flex; gap: 1.4rem; color: #9aa0b8; font-size: .9rem; }
+.hints span b { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; margin-right: .4rem; border-radius: 50%; border: 2px solid currentColor; font-size: .75rem; }
+.toast { position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%); padding: .9rem 1.4rem; border-radius: .9rem; background: rgba(21,24,39,.95); border: 1px solid rgba(255,255,255,.1); font-weight: 600; opacity: 0; transition: opacity .2s; }
+.toast.show { opacity: 1; }

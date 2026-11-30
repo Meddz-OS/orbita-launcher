@@ -618,7 +618,27 @@ export const strings = {
  "desligado": "turned off",
  "Abrir jogos e emuladores no monitor principal": "Open games and emulators on the main monitor",
  "Com mais de um monitor, leva o cursor para o monitor principal antes de abrir o jogo e move para lá as janelas que abrirem em outro. Jogos em tela cheia exclusiva seguem o monitor do cursor.": "With more than one monitor, moves the cursor to the main monitor before the game opens and moves any window that opens elsewhere over to it. Exclusive-fullscreen games follow the cursor's monitor.",
- "O Windows não deixou o instalador da atualização rodar (antivírus ou política do sistema). Veja o registro ou baixe a versão nova pelo GitHub.": "Windows didn't let the update installer run (antivirus or system policy). Check the log or download the new version from GitHub."
+ "O Windows não deixou o instalador da atualização rodar (antivírus ou política do sistema). Veja o registro ou baixe a versão nova pelo GitHub.": "Windows didn't let the update installer run (antivirus or system policy). Check the log or download the new version from GitHub.",
+ "Menu do jogo e atalho para fechar": "In-game menu & close shortcut",
+ "Com o jogo aberto, um toque rápido na combinação abre o menu do jogo (continuar, voltar ao Orbita, salvar e carregar estado, capturar tela, fechar). Segurar a combinação fecha o jogo direto: o emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder.": "With a game open, a quick tap on the combination opens the in-game menu (resume, back to Orbita, save and load state, screenshot, close). Holding the combination closes the game right away: the emulator is asked to close (so it has time to save) and is only forced if it doesn't respond.",
+ "Toque rápido abre o menu do jogo": "Quick tap opens the in-game menu",
+ "Continuar jogando": "Resume game",
+ "Voltar ao Orbita": "Back to Orbita",
+ "o jogo continua aberto": "the game stays open",
+ "Salvar estado": "Save state",
+ "Carregar estado": "Load state",
+ "slot 1": "slot 1",
+ "Capturar tela": "Take screenshot",
+ "Sessão:": "Session:",
+ "Escolher": "Select",
+ "Voltar ao jogo": "Back to game",
+ "Controle com fio": "Wired controller",
+ "Bateria vazia": "Battery empty",
+ "Bateria fraca": "Battery low",
+ "Bateria média": "Battery medium",
+ "Bateria cheia": "Battery full",
+ "Captura salva na pasta “capturas” do Orbita": "Screenshot saved to Orbita's “capturas” folder",
+ "Não foi possível capturar a tela": "Couldn't take a screenshot"
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.

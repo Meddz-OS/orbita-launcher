@@ -327,9 +327,10 @@ async function controller() {
 export function hotkeySection() {
   const hk = Object.assign({ enabled: true, combo: 'select+start', hold: 1, scope: 'emu', noConfirm: true }, state.settings.general.closeHotkey || {});
   const set = (patch) => save({ general: { closeHotkey: Object.assign({}, hk, patch) } }).then(() => Object.assign(hk, patch));
-  return section('Atalho para fechar o jogo',
-    h('p', { class: 'muted' }, 'Segure a combinação no controle, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder.'),
+  return section('Menu do jogo e atalho para fechar',
+    h('p', { class: 'muted' }, 'Com o jogo aberto, um toque rápido na combinação abre o menu do jogo (continuar, voltar ao Orbita, salvar e carregar estado, capturar tela, fechar). Segurar a combinação fecha o jogo direto: o emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder.'),
     toggle('Ativar atalho', hk.enabled, (v) => set({ enabled: v })),
+    toggle('Toque rápido abre o menu do jogo', hk.menu !== false, (v) => set({ menu: v })),
     choice('Combinação', [
       { value: 'select+start', label: 'Select + Start (View + Menu / Share + Options)' },
       { value: 'lb+rb+select+start', label: 'LB + RB + Select + Start' },

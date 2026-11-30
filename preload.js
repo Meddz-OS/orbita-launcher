@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('api', {
   update: {
     status: invoke('update:status'), check: invoke('update:check'), install: invoke('update:install'), skip: invoke('update:skip'), openLog: invoke('update:openLog')
   },
+  overlay: { info: invoke('overlay:info'), action: invoke('overlay:action'), onOpen: on('overlay:open') },
   setup: {
     detect: invoke('setup:detect'), dirs: invoke('setup:dirs'), scanEmulators: invoke('setup:scanEmulators'),
     romFolders: invoke('setup:romFolders'), testSgdb: invoke('setup:testSgdb'), hotkeyAvailable: invoke('setup:hotkeyAvailable'),

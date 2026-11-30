@@ -186,6 +186,10 @@ With a controller, text fields open an on-screen keyboard.
 
 **Settings › Controller** shows live what Orbita is receiving from the controller and lets you swap A/B (Nintendo layout), turn off vibration and adjust the stick dead zone. Generic (DirectInput) controllers work too, including the D-pad.
 
+### In-game menu
+
+With a game launched by Orbita, **quickly tap Select + Start** to open the in-game menu on top of it: **Resume game**, **Back to Orbita** (the game stays open), **Save state** and **Load state** (slot 1, in RetroArch, PPSSPP, PCSX2, Dolphin, mGBA, Snes9x, Mesen, melonDS and Project64, using each one's default shortcuts), **Take screenshot** (saved to `Orbita Data\capturas`) and **Close game**. It also shows the session time, the clock and the controller battery. B goes back to the game. Exclusive-fullscreen games don't accept anything on top: with those, the menu makes the game minimize while it's open.
+
 ### Closing a game with the controller
 
 Hold **Select + Start** for 1 second with a game open to close it and return to Orbita. The emulator is asked to close (so it has time to save) and is only forced if it doesn't respond. It works with the game in the foreground because it reads the controller directly from Windows (XInput; PlayStation controllers also through DirectInput). So the shortcut closes right away, Orbita turns off the emulators' "are you sure you want to quit?" prompt: in Dolphin only while playing, and in PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi and Azahar/Citra by changing only that option in their config file (the original is saved as `.orbita-bak`). You can turn this off in the settings. In **Settings › Controller** you can change the combination (LB + RB + Select + Start, L3 + R3…), the hold time and whether it applies only to emulators and recomps (default) or to every game. The **Shortcut test** there shows what Windows is reading from the controller.
