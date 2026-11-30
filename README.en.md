@@ -87,6 +87,10 @@ The folder names stay in Portuguese whatever the interface language, so an insta
 
 The first time Orbita opens, a walkthrough sets up the essentials: it detects installed stores, helps you add your SteamGridDB key (with a button to test it), finds emulators in the `Emuladores` folder and ROM folders per system, and sets up the controller shortcut and theme. To run it again: **Settings › Quick setup**.
 
+## Main monitor
+
+With more than one monitor, Orbita moves the cursor to the main monitor before a game opens (many games and emulators open on the cursor's monitor) and, for the next 45 seconds, moves any game window that opens on another monitor over to the main one. It works with normal, maximized and borderless fullscreen windows; each window is moved only once. Exclusive-fullscreen games can't be moved once open and follow the cursor's monitor. You can turn this off in **Settings › General**.
+
 ## First steps (manual)
 
 1. Open **Settings › Artwork & metadata**, click **Get a free key**, generate your API key on SteamGridDB and paste it in. Without the key the launcher still downloads artwork from Steam, Epic, IGDB and libretro, but SteamGridDB is the main source.

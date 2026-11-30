@@ -153,7 +153,10 @@ class Updater extends EventEmitter {
     if (!expected && asset.size && fs.statSync(zip).size !== asset.size) throw new Error('Download incompleto. Tento de novo depois.');
     this.set({ status: 'extracting' });
     fs.rmSync(stage, { recursive: true, force: true });
-    await extract(zip, stage);
+    // O Electron trata arquivos .asar como pastas: sem isto, o app.asar sai vazio na extração
+    const prevNoAsar = process.noAsar;
+    process.noAsar = true;
+    try { await extract(zip, stage); } finally { process.noAsar = prevNoAsar; }
     // O .zip pode ter os arquivos na raiz ou dentro de uma pasta
     let root = stage;
     if (!fs.existsSync(path.join(root, 'Orbita.exe'))) {
@@ -161,6 +164,13 @@ class Updater extends EventEmitter {
       if (!sub) throw new Error('O pacote baixado não tem o Orbita.exe.');
       root = sub;
     }
+    // Confere o arquivo principal: precisa existir e ter tamanho de verdade
+    const asar = path.join(root, 'resources', 'app.asar');
+    const prevNoAsar2 = process.noAsar;
+    process.noAsar = true;
+    let asarSize = 0;
+    try { asarSize = fs.statSync(asar).size; } catch (_) { /* não existe */ } finally { process.noAsar = prevNoAsar2; }
+    if (asarSize < 1024 * 1024) throw new Error(`O pacote extraído está incompleto (resources\\app.asar com ${asarSize} bytes). Tento de novo depois.`);
     try { fs.unlinkSync(zip); } catch (_) { /* ignora */ }
     fs.writeFileSync(this.readyFile(), JSON.stringify({ version: info.latest, dir: root, stage, notes: info.notes, url: info.url, sha, attempts: 0 }));
     this.set({ status: 'ready', progress: 1 });
@@ -198,21 +208,72 @@ class Updater extends EventEmitter {
     r.attempts = (r.attempts || 0) + 1;
     fs.writeFileSync(this.readyFile(), JSON.stringify(r));
     const ps1 = path.join(this.dir, 'instalar-atualizacao.ps1');
-    fs.writeFileSync(ps1, '﻿' + SCRIPT, 'utf8');
+    fs.writeFileSync(ps1, '\ufeff' + SCRIPT, 'utf8');
+    const started = lock + '.iniciou';
+    try { fs.unlinkSync(started); } catch (_) { /* não existia */ }
     const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ps1,
       '-ProcId', String(process.pid), '-Src', r.dir, '-Dst', this.appDir, '-Exe', process.execPath,
       '-Relaunch', relaunch ? '1' : '0', '-Version', r.version, '-Log', path.join(this.dir, 'update.log'),
-      '-Ready', this.readyFile(), '-Lock', lock, '-Stage', r.stage || r.dir, '-Lang', this.lang()];
+      '-Ready', this.readyFile(), '-Lock', lock, '-Stage', r.stage || r.dir, '-Lang', this.lang(), '-Started', started];
     this.log(`Atualização: instalando ${r.version} (o Orbita vai fechar${relaunch ? ' e abrir de novo' : ''})`);
-    spawn('powershell.exe', args, { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    // Caminho completo do PowerShell e saída de erros num arquivo (pega até erro de sintaxe do script)
+    const psExe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    let errFd = 'ignore';
+    try { errFd = fs.openSync(path.join(this.dir, 'update-erros.log'), 'a'); } catch (_) { /* sem log */ }
+    // O instalador é criado pelo Windows (WMI), fora do grupo de processos do Orbita: assim ele não é
+    // encerrado junto quando o Orbita fecha (acontece quando o Orbita foi aberto por outro programa).
+    const psPath = fs.existsSync(psExe) ? psExe : 'powershell.exe';
+    const q = (v) => '"' + String(v).replace(/"/g, '') + '"';
+    const cmdLine = [q(psPath), ...args.map((a) => (/^-[A-Za-z]+$/.test(a) ? a : q(a)))].join(' ');
+    const starter = path.join(this.dir, 'iniciar-instalador.ps1');
+    fs.writeFileSync(starter, '\ufeff' + [
+      "$ErrorActionPreference = 'Stop'",
+      "$cmd = '" + cmdLine.replace(/'/g, "''") + "'",
+      'try {',
+      "  $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd }",
+      "  if ($r.ReturnValue -ne 0) { throw ('Win32_Process.Create devolveu ' + $r.ReturnValue) }",
+      "  'Instalador iniciado pelo WMI (PID ' + $r.ProcessId + ')'",
+      '} catch {',
+      "  'WMI falhou: ' + $_ + ' -> abrindo direto'",
+      "  Start-Process -FilePath '" + psPath.replace(/'/g, "''") + "' -WindowStyle Hidden -ArgumentList ($cmd.Substring(" + (q(psPath).length + 1) + "))",
+      '}'
+    ].join('\r\n'), 'utf8');
+    try {
+      const child = spawn(psPath, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', starter], { detached: true, stdio: ['ignore', errFd, errFd], windowsHide: true });
+      child.on('error', (e) => this.log('Atualização: o PowerShell não abriu: ' + e.message));
+      child.unref();
+    } catch (e) {
+      this.log('Atualização: o PowerShell não abriu: ' + e.message);
+      try { fs.unlinkSync(lock); } catch (_) { /* ignora */ }
+      return false;
+    }
+    this.startedFlag = started;
     return true;
+  }
+
+  /** Espera o instalador avisar que começou. Se não avisar, algo (antivírus, política do Windows) bloqueou. */
+  async waitInstallerStarted(ms = 8000) {
+    const f = this.startedFlag;
+    if (!f) return false;
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (fs.existsSync(f)) return true;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    this.log('Atualização: o instalador não começou em ' + Math.round(ms / 1000) + ' s (veja update-erros.log). O Orbita continua aberto.');
+    try { fs.unlinkSync(path.join(this.dir, 'applying.lock')); } catch (_) { /* ignora */ }
+    this.set({ status: 'error', error: 'O Windows não deixou o instalador da atualização rodar (antivírus ou política do sistema). Veja o registro ou baixe a versão nova pelo GitHub.' });
+    return false;
   }
 }
 
 /** Script do instalador (PowerShell). Mostra uma janelinha "Atualizando…" enquanto copia. */
-const SCRIPT = String.raw`param([int]$ProcId, [string]$Src, [string]$Dst, [string]$Exe, [string]$Relaunch, [string]$Version, [string]$Log, [string]$Ready, [string]$Lock, [string]$Stage, [string]$Lang = 'pt')
+const SCRIPT = String.raw`param([int]$ProcId, [string]$Src, [string]$Dst, [string]$Exe, [string]$Relaunch, [string]$Version, [string]$Log, [string]$Ready, [string]$Lock, [string]$Stage, [string]$Lang = 'pt', [string]$Started = '')
 $ErrorActionPreference = 'Continue'
 function Write-Log($m) { "[$(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')] $m" | Out-File -FilePath $Log -Append -Encoding utf8 }
+# Avisa o Orbita que o instalador começou (antes de qualquer coisa que possa falhar)
+if ($Started) { 'ok' | Out-File -FilePath $Started -Encoding ascii }
+Write-Log "Instalador iniciado (PowerShell $($PSVersionTable.PSVersion))"
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Orbita'; $form.FormBorderStyle = 'None'; $form.StartPosition = 'CenterScreen'
@@ -223,6 +284,7 @@ else { $label.Text = "Atualizando o Orbita para a versão $Version..." + [Enviro
 $label.ForeColor = [System.Drawing.Color]::FromArgb(244, 245, 251); $label.Font = New-Object System.Drawing.Font('Segoe UI', 11)
 $label.Dock = 'Fill'; $label.TextAlign = 'MiddleCenter'
 $form.Controls.Add($label); $form.Show(); [System.Windows.Forms.Application]::DoEvents()
+trap { Write-Log ("Erro: " + $_); continue }
 Write-Log "Instalando $Version em $Dst"
 try { Wait-Process -Id $ProcId -Timeout 60 -ErrorAction SilentlyContinue } catch {}
 # Espera os processos auxiliares do Orbita (GPU, renderizador) liberarem os arquivos
@@ -250,7 +312,8 @@ if ($ok) {
   Write-Log 'A atualização não terminou; o Orbita tenta de novo na próxima abertura.'
 }
 Remove-Item -LiteralPath $Lock -Force -ErrorAction SilentlyContinue
-$form.Close()
+if ($Started) { Remove-Item -LiteralPath $Started -Force -ErrorAction SilentlyContinue }
+try { $form.Close() } catch {}
 if ($Relaunch -eq '1' -or -not $ok) { Start-Process -FilePath $Exe -WorkingDirectory $Dst }
 `;
 

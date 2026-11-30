@@ -435,6 +435,8 @@ async function general() {
       textField('Avatar (imagem)', g.avatar, async (v) => set({ avatar: v ? await window.api.app.copyAvatar(v) : '' }), { browse: 'file', filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }], help: 'A imagem é copiada para a pasta do launcher.' })),
     await updatesSection(),
     section('Comportamento',
+      toggle('Abrir jogos e emuladores no monitor principal', g.primaryMonitor !== false, (v) => save({ general: { primaryMonitor: v } }),
+        'Com mais de um monitor, leva o cursor para o monitor principal antes de abrir o jogo e move para lá as janelas que abrirem em outro. Jogos em tela cheia exclusiva seguem o monitor do cursor.'),
       toggle('Iniciar em tela cheia', g.startFullscreen, (v) => set({ startFullscreen: v })),
       toggle('Iniciar com o Windows', g.startWithWindows, (v) => set({ startWithWindows: v })),
       toggle('Sincronizar lojas ao abrir', g.syncOnStartup, (v) => set({ syncOnStartup: v })),

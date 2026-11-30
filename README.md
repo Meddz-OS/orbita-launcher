@@ -192,6 +192,10 @@ Jogos de PS1, Sega CD, Saturn, Dreamcast, GameCube, Wii e PC Engine CD com vári
 
 Na primeira vez que o Orbita abre, um passo a passo configura o essencial: detecta as lojas instaladas, ajuda a colocar a chave da SteamGridDB (com botão para testar), encontra emuladores na pasta `Emuladores` e as pastas de ROMs por sistema, configura o atalho do controle e o tema. Para refazer depois: **Configurações › Configuração rápida**.
 
+## Monitor principal
+
+Com mais de um monitor, o Orbita leva o cursor para o monitor principal antes de abrir um jogo (muitos jogos e emuladores abrem no monitor do cursor) e, nos 45 segundos seguintes, move para o principal as janelas do jogo que abrirem em outro monitor. Funciona com janela normal, maximizada e tela cheia sem bordas; cada janela é movida uma vez só. Jogos em tela cheia exclusiva não podem ser movidos depois de abertos e seguem o monitor do cursor. Dá para desligar em **Configurações › Geral**.
+
 ## Fechar o jogo pelo controle
 
 Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder. Funciona com o jogo em primeiro plano porque lê o controle direto do Windows (XInput; controles PlayStation também em DirectInput). Para o atalho fechar na hora, o Orbita desliga a pergunta "tem certeza que quer sair?" dos emuladores: no Dolphin só durante o jogo, e no PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi e Azahar/Citra mudando só essa opção no arquivo de configuração deles (o original fica salvo como `.orbita-bak`). Dá para desligar isso nas configurações. Em **Configurações › Controle** dá para trocar a combinação (LB + RB + Select + Start, L3 + R3…), o tempo e se vale só para emuladores e recomps (padrão) ou para todos os jogos.

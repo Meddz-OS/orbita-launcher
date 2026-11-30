@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS = {
     swapAB: false,
     rumble: true,
     deadzone: 0.5,
+    primaryMonitor: true, // abre jogos e emuladores no monitor principal
     language: 'auto', // auto = idioma do Windows · pt-BR · en
     setupDone: false,
     // ask = pergunta antes de atualizar · auto = baixa e instala sozinho · off = não procura

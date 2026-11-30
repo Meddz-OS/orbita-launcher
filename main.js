@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, protocol, net, dialog, shell, globalShortcut } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, dialog, shell, globalShortcut, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -71,7 +71,7 @@ app.whenReady().then(async () => {
   // Atualização automática: se uma versão nova já foi baixada, instala antes de abrir a janela
   const { Updater } = require('./src/main/updater');
   updater = new Updater({ app, store, repo: require('./package.json').updateRepo || 'Meddz-OS/orbita-launcher', log: (m) => { try { const f = path.join(app.getPath('userData'), 'updates', 'update.log'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) { /* ignora */ } } });
-  if (!DEMO && updater.mode() === 'auto' && updater.apply(true, { auto: true })) { app.quit(); return; }
+  if (!DEMO && updater.mode() === 'auto' && updater.apply(true, { auto: true }) && await updater.waitInstallerStarted()) { app.quit(); return; }
   recompstore.init(path.dirname(store.mediaDir()));
   if (portable.state.migratedFrom) setTimeout(() => send('app:notice', `Sua biblioteca foi copiada de ${portable.state.migratedFrom} para a pasta do launcher.`), 3000);
   if (!portable.state.portable && portable.state.reason === 'sem permissão de escrita') setTimeout(() => send('app:notice', 'A pasta do launcher não permite gravação (ex.: Arquivos de Programas). Os dados estão indo para o AppData. Mova o Orbita para outra pasta para usar o modo portátil.'), 3000);
@@ -156,6 +156,11 @@ app.whenReady().then(async () => {
   launcher.events.on('started', (g) => {
     send('game:started', g);
     hotkey.start();
+    // ...e as janelas do jogo que abrirem em outro monitor são levadas para o principal
+    if (store.getSettings().general.primaryMonitor !== false && screen.getAllDisplays().length > 1) {
+      const dir = g.trackDir || '';
+      require('./src/main/monitor').watch({ pids: [g.pid], dir, exeNames: g.exe ? [path.basename(g.exe)] : [], log: hotkey.log });
+    }
     hotkey.log(`Jogo aberto: ${g.name || g.id}`);
     const s = store.getSettings();
     if (s.general.minimizeOnLaunch && win) win.minimize();
@@ -232,7 +237,12 @@ function registerIpc() {
     return added.length;
   });
 
-  ipcMain.handle('game:launch', async (_e, id) => launcher.launch(store, id));
+  // Monitor principal: o cursor vai para lá antes do jogo abrir (muitos jogos abrem no monitor do cursor)
+  const wantPrimary = () => store.getSettings().general.primaryMonitor !== false && screen.getAllDisplays().length > 1;
+  ipcMain.handle('game:launch', async (_e, id) => {
+    if (wantPrimary()) require('./src/main/monitor').cursorToPrimary();
+    return launcher.launch(store, id);
+  });
   ipcMain.handle('game:stop', async (_e, id) => launcher.stop(id));
   ipcMain.handle('game:running', () => launcher.running());
   ipcMain.handle('game:openFolder', (_e, id) => { const g = store.getGame(id); if (g && g.installDir) shell.openPath(g.installDir); });
@@ -256,7 +266,13 @@ function registerIpc() {
   if (!DEMO) updater.start();
   ipcMain.handle('update:status', () => updater.status());
   ipcMain.handle('update:check', () => updater.check(true));
-  ipcMain.handle('update:install', async () => { if (await updater.updateNow()) { setTimeout(() => app.quit(), 300); return true; } return false; });
+  ipcMain.handle('update:install', async () => {
+    if (!(await updater.updateNow())) return false;
+    // Só fecha quando o instalador confirmar que começou
+    if (!(await updater.waitInstallerStarted())) return false;
+    setTimeout(() => app.quit(), 300);
+    return true;
+  });
   ipcMain.handle('update:skip', (_e, version) => { store.setSettings({ general: { updates: { skip: version } } }); return true; });
   ipcMain.handle('update:openLog', () => shell.openPath(path.join(app.getPath('userData'), 'updates')));
 

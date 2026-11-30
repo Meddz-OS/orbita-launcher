@@ -615,7 +615,10 @@ export const strings = {
  "3 segundos": "3 seconds",
  "Português (Brasil)": "Portuguese (Brazil)",
  "JOGADOS RECENTEMENTE": "RECENTLY PLAYED",
- "desligado": "turned off"
+ "desligado": "turned off",
+ "Abrir jogos e emuladores no monitor principal": "Open games and emulators on the main monitor",
+ "Com mais de um monitor, leva o cursor para o monitor principal antes de abrir o jogo e move para lá as janelas que abrirem em outro. Jogos em tela cheia exclusiva seguem o monitor do cursor.": "With more than one monitor, moves the cursor to the main monitor before the game opens and moves any window that opens elsewhere over to it. Exclusive-fullscreen games follow the cursor's monitor.",
+ "O Windows não deixou o instalador da atualização rodar (antivírus ou política do sistema). Veja o registro ou baixe a versão nova pelo GitHub.": "Windows didn't let the update installer run (antivirus or system policy). Check the log or download the new version from GitHub."
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.
@@ -631,6 +634,10 @@ export const patterns = [
  [
   "A versão {0} acabou de sair e o arquivo ainda está sendo gerado no GitHub. Confiro de novo em alguns minutos.",
   "Version {0} just came out and its file is still being built on GitHub. I'll check again in a few minutes."
+ ],
+ [
+  "O pacote extraído está incompleto (resources\\\\app.asar com {0} bytes). Tento de novo depois.",
+  "The extracted package is incomplete (resources\\\\app.asar is {0} bytes). I'll try again later."
  ],
  [
   "Esta cópia não consegue se atualizar sozinha ({0}). Baixe a versão nova pelo GitHub.",

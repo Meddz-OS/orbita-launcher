@@ -91,7 +91,7 @@ async function launch(store, id) {
   const session = { id, start: Date.now(), firstSeen: null, lastSeen: null, child, trackDir, timer: null, done: false };
   sessions.set(id, session);
   store.updateGame(id, { lastPlayed: Date.now() });
-  events.emit('started', { id, name: game.name });
+  events.emit('started', { id, name: game.name, pid: child && child.pid, trackDir, installDir: game.installDir || '', exe: (game.launch && game.launch.type === 'emulator' ? (((store.getSettings().emulators || []).find((e) => e.id === game.launch.emulatorId) || {}).exe) : game.launch && game.launch.exe) || '' });
 
   if (child) {
     child.on('error', () => finish(store, session));

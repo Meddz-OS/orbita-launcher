@@ -190,3 +190,6 @@ FICHA ⟶ INFO
 Português (Brasil) ⟶ Portuguese (Brazil)
 JOGADOS RECENTEMENTE ⟶ RECENTLY PLAYED
 desligado ⟶ turned off
+Abrir jogos e emuladores no monitor principal ⟶ Open games and emulators on the main monitor
+Com mais de um monitor, leva o cursor para o monitor principal antes de abrir o jogo e move para lá as janelas que abrirem em outro. Jogos em tela cheia exclusiva seguem o monitor do cursor. ⟶ With more than one monitor, moves the cursor to the main monitor before the game opens and moves any window that opens elsewhere over to it. Exclusive-fullscreen games follow the cursor's monitor.
+O Windows não deixou o instalador da atualização rodar (antivírus ou política do sistema). Veja o registro ou baixe a versão nova pelo GitHub. ⟶ Windows didn't let the update installer run (antivirus or system policy). Check the log or download the new version from GitHub.
