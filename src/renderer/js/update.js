@@ -7,20 +7,31 @@ const shown = new Set();
 let open = null;
 let waiting = null;
 
+/** Compara versões "1.7.0" (devolve > 0 se a for mais nova). */
+function newer(a, b) {
+  const pa = String(a || '').split(/[.-]/).map((x) => parseInt(x, 10) || 0);
+  const pb = String(b || '').split(/[.-]/).map((x) => parseInt(x, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d > 0; }
+  return false;
+}
+
+/** Só pergunta quando há mesmo uma versão mais nova, não pulada, com o modo de atualização ligado. */
+function shouldAsk(st) {
+  return !!st && !st.skipped && st.mode !== 'off' && ['available', 'ready'].includes(st.status) && newer(st.latest, st.current) && !shown.has(st.latest);
+}
+
 /** Chamado a cada mudança de status da atualização. Mostra a pergunta quando faz sentido. */
 export function onUpdateStatus(st) {
   state.update = st;
   if (open) { open.update(st); return; }
-  if (!st || st.skipped || st.mode === 'off') return;
-  if (!['available', 'ready'].includes(st.status) || shown.has(st.latest)) return;
-  tryShow();
+  if (shouldAsk(st)) tryShow();
 }
 
 /** Não interrompe: espera não ter jogo aberto, nem outra janela por cima, e o Orbita estar visível. */
 function tryShow() {
   clearTimeout(waiting);
   const st = state.update;
-  if (!st || shown.has(st.latest)) return;
+  if (!shouldAsk(st)) return;
   if (state.running.size || topModal() || document.hidden || document.getElementById('boot')) { waiting = setTimeout(tryShow, 5000); return; }
   shown.add(st.latest);
   openUpdateDialog(st);
@@ -61,12 +72,12 @@ export function openUpdateDialog(st) {
   };
 
   const can = st.canSelfUpdate !== false;
-  body.append(
+  body.append(...[
     h('p', { class: 'up-lead' }, `A versão ${st.latest} está disponível. Você está usando a ${st.current}.`),
     notes ? renderNotes(notes) : null,
     h('p', { class: 'muted' }, can
       ? (st.status === 'ready' ? 'Ela já foi baixada. Ao atualizar, o Orbita fecha por alguns segundos e abre de novo.' : 'Ao atualizar, o Orbita baixa a versão nova, confere o arquivo e reinicia. Seus jogos e configurações são mantidos.')
-      : `Esta cópia não consegue se atualizar sozinha (${st.reason || 'pasta sem permissão de gravação'}). Baixe a versão nova pelo GitHub.`));
+      : `Esta cópia não consegue se atualizar sozinha (${st.reason || 'pasta sem permissão de gravação'}). Baixe a versão nova pelo GitHub.`)].filter(Boolean));
   btns.append(
     can
       ? h('button', { class: 'btn primary', 'data-autofocus': true, onclick: doUpdate }, icon('download'), 'Atualizar agora')
@@ -111,4 +122,4 @@ function renderNotes(md) {
 }
 
 /** Depois de um jogo fechar, tenta mostrar a pergunta que ficou esperando. */
-export function retryUpdatePrompt() { if (state.update && !shown.has(state.update.latest)) setTimeout(tryShow, 3000); }
+export function retryUpdatePrompt() { if (shouldAsk(state.update)) setTimeout(tryShow, 3000); }
