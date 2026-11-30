@@ -65,3 +65,5 @@ Há {#0} dias ⟶ {#0} days ago
 {0} · trilha generativa ⟶ {0} · generative track
 {#0} de {#1} ⟶ {#0} of {#1}
 O pacote extraído está incompleto (resources\\app.asar com {0} bytes). Tento de novo depois. ⟶ The extracted package is incomplete (resources\\app.asar is {0} bytes). I'll try again later.
+Orbita atualizado para a versão {0}! (antes: {1}) ⟶ Orbita updated to version {0}! (was {1})
+Orbita atualizado para a versão {0}! ⟶ Orbita updated to version {0}!

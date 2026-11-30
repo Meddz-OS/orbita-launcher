@@ -52,6 +52,6 @@ contextBridge.exposeInMainWorld('api', {
   on: {
     libraryChanged: on('library:changed'), gameUpdated: on('game:updated'), syncProgress: on('sync:progress'),
     metadataProgress: on('metadata:progress'), gameStarted: on('game:started'), gameStopped: on('game:stopped'),
-    fullscreen: on('window:fullscreen'), recompProgress: on('recomp:progress'), notice: on('app:notice'), updateStatus: on('update:status')
+    fullscreen: on('window:fullscreen'), recompProgress: on('recomp:progress'), notice: on('app:notice'), updateStatus: on('update:status'), updateDone: on('update:done')
   }
 });

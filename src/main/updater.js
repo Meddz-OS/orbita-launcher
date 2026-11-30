@@ -95,6 +95,32 @@ class Updater extends EventEmitter {
   readyFile() { return path.join(this.dir, 'ready.json'); }
   readReady() { try { return JSON.parse(fs.readFileSync(this.readyFile(), 'utf8')); } catch (_) { return null; } }
 
+  /**
+   * Chamado ao abrir: se a versão mudou desde a última vez, limpa as sobras do instalador
+   * e devolve a versão anterior (para o aviso "Orbita atualizado").
+   */
+  afterUpdate() {
+    const s = this.store.getSettings();
+    const last = (s.general.updates || {}).lastVersion || '';
+    const cur = this.state.current;
+    if (last === cur) return null;
+    this.store.setSettings({ general: { updates: { lastVersion: cur } } });
+    // Versões antigas não guardavam a última versão aberta: confere pelo registro do instalador
+    let from = last;
+    if (!from) {
+      let logTxt = '';
+      try { logTxt = fs.readFileSync(path.join(this.dir, 'update.log'), 'utf8'); } catch (_) { /* sem registro */ }
+      if (!logTxt.includes(`Versão ${cur} instalada`)) return null;
+      from = '?';
+    } else if (cmpVersion(cur, last) <= 0) return null;
+    for (const n of ['applying.lock', 'applying.lock.iniciou', 'instalar-atualizacao.ps1', 'iniciar-instalador.ps1', 'ready.json']) {
+      try { fs.rmSync(path.join(this.dir, n), { force: true }); } catch (_) { /* ignora */ }
+    }
+    this.cleanup(true);
+    this.log(`Atualização: Orbita atualizado de ${from} para ${cur}`);
+    return from;
+  }
+
   start() {
     // Uma atualização pronta é sinalizada logo; a checagem de rede espera o launcher abrir
     const r = this.readReady();

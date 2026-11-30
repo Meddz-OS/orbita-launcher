@@ -431,7 +431,7 @@ async function general() {
       h('p', { class: 'muted' }, pi.portable ? `Pasta: ${pi.root}. Configurações, biblioteca, imagens e vídeos ficam em “Orbita Data”; músicas em “Musicas”; temas em “Temas”; recomps em “Recomps”. Deixe também seus emuladores em “Emuladores” e as ROMs em “ROMs” para que eles viajem junto. Copie a pasta inteira para levar tudo junto, inclusive para um pendrive.` : 'Para usar o modo portátil, coloque o Orbita numa pasta onde seu usuário pode gravar (ex.: D:\\Jogos\\Orbita) e apague o arquivo nao-portatil.txt, se existir.'),
       h('div', { class: 'row-buttons' }, h('button', { class: 'btn', onclick: () => window.api.app.openRoot() }, icon('folder'), 'Abrir pasta do launcher'))),
     section('Perfil',
-      textField('Seu nome', g.userName, (v) => set({ userName: v })),
+      textField('Seu nome', g.userName === 'Jogador' ? '' : g.userName, (v) => set({ userName: v.trim() || 'Jogador' }), { placeholder: 'Seu nome ou apelido' }),
       textField('Avatar (imagem)', g.avatar, async (v) => set({ avatar: v ? await window.api.app.copyAvatar(v) : '' }), { browse: 'file', filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }], help: 'A imagem é copiada para a pasta do launcher.' })),
     await updatesSection(),
     section('Comportamento',

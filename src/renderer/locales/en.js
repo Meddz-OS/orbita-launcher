@@ -680,6 +680,10 @@ export const patterns = [
   "✓ Windows reader active ({0}) · shortcut off"
  ],
  [
+  "Orbita atualizado para a versão {0}! (antes: {1})",
+  "Orbita updated to version {0}! (was {1})"
+ ],
+ [
   "Este projeto espera {0} (você escolheu {1}).",
   "This project expects {0} (you picked {1})."
  ],
@@ -710,6 +714,10 @@ export const patterns = [
  [
   "Fechando {0} pelo atalho do controle…",
   "Closing {0} with the controller shortcut…"
+ ],
+ [
+  "Orbita atualizado para a versão {0}!",
+  "Orbita updated to version {0}!"
  ],
  [
   "Arquivos do jogo colocados em {0}",

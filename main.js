@@ -263,7 +263,11 @@ function registerIpc() {
   ipcMain.handle('emulators:detect', (_e, exe) => emulators.detectPreset(exe));
   // Atualizações
   updater.on('status', (st) => send('update:status', Object.assign({ mode: updater.mode() }, st)));
-  if (!DEMO) updater.start();
+  if (!DEMO) {
+    const from = updater.afterUpdate();
+    if (from) setTimeout(() => send('update:done', { from, to: app.getVersion() }), 2500);
+    updater.start();
+  }
   ipcMain.handle('update:status', () => updater.status());
   ipcMain.handle('update:check', () => updater.check(true));
   ipcMain.handle('update:install', async () => {
