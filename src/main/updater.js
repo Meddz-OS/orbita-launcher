@@ -12,7 +12,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { execFile } = require('child_process');
 const { EventEmitter } = require('events');
 const http = require('./util/http');
 
@@ -244,8 +244,6 @@ class Updater extends EventEmitter {
     this.log(`Atualização: instalando ${r.version} (o Orbita vai fechar${relaunch ? ' e abrir de novo' : ''})`);
     // Caminho completo do PowerShell e saída de erros num arquivo (pega até erro de sintaxe do script)
     const psExe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-    let errFd = 'ignore';
-    try { errFd = fs.openSync(path.join(this.dir, 'update-erros.log'), 'a'); } catch (_) { /* sem log */ }
     // O instalador é criado pelo Windows (WMI), fora do grupo de processos do Orbita: assim ele não é
     // encerrado junto quando o Orbita fecha (acontece quando o Orbita foi aberto por outro programa).
     const psPath = fs.existsSync(psExe) ? psExe : 'powershell.exe';
@@ -264,10 +262,15 @@ class Updater extends EventEmitter {
       "  Start-Process -FilePath '" + psPath.replace(/'/g, "''") + "' -WindowStyle Hidden -ArgumentList ($cmd.Substring(" + (q(psPath).length + 1) + "))",
       '}'
     ].join('\r\n'), 'utf8');
+    // O iniciador roda como processo normal (sem "detached": o PowerShell sem console não executa
+    // o script). Ele só cria o instalador pelo WMI e termina; a saída vai para o registro.
     try {
-      const child = spawn(psPath, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', starter], { detached: true, stdio: ['ignore', errFd, errFd], windowsHide: true });
-      child.on('error', (e) => this.log('Atualização: o PowerShell não abriu: ' + e.message));
-      child.unref();
+      execFile(psPath, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', starter], { windowsHide: true, timeout: 30000 }, (err, out, errOut) => {
+        const txt = `${String(out || '').trim()} ${String(errOut || '').trim()}`.trim();
+        if (txt) this.log('Atualização: iniciador: ' + txt.replace(/\s+/g, ' ').slice(0, 600));
+        if (err && !txt) this.log('Atualização: o iniciador falhou: ' + (err.message || err));
+        try { fs.appendFileSync(path.join(this.dir, 'update-erros.log'), `[${new Date().toISOString()}] ${txt || (err && err.message) || 'ok'}\r\n`); } catch (_) { /* ignora */ }
+      });
     } catch (e) {
       this.log('Atualização: o PowerShell não abriu: ' + e.message);
       try { fs.unlinkSync(lock); } catch (_) { /* ignora */ }
@@ -278,7 +281,7 @@ class Updater extends EventEmitter {
   }
 
   /** Espera o instalador avisar que começou. Se não avisar, algo (antivírus, política do Windows) bloqueou. */
-  async waitInstallerStarted(ms = 8000) {
+  async waitInstallerStarted(ms = 20000) {
     const f = this.startedFlag;
     if (!f) return false;
     const t0 = Date.now();
