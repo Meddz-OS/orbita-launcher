@@ -67,6 +67,7 @@ const DEFAULT_SETTINGS = {
     folders: [] // [{ path, depth }]
   },
   recompStore: { installDir: '', githubToken: '', autoUpdateCheck: true },
+  collections: [], // [{ id, name, kind: 'manual'|'auto', games: [], rules: {}, sort, tab }]
   emulators: [],   // [{ id, name, exe, args, presetId, platforms: [] }]
   romFolders: [],  // [{ id, path, emulatorId, platform, extensions, recursive }]
   // Jogos de vários discos: lista .m3u criada pelo Orbita (na pasta dele ou ao lado dos discos)

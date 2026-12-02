@@ -3,13 +3,14 @@ import { h, toast, confirmDialog, topModal } from './ui.js';
 import { focus, focusFirst, onAction, current, configure as configureNav, setDefaultFocus } from './nav.js';
 import { music } from './music.js';
 import { sounds } from './sounds.js';
-import { state, TABS, gamesForTab, gameById, upsertGame, mediaUrl } from './state.js';
+import { state, TABS, allTabs, collectionById, gamesForTab, gameById, upsertGame, mediaUrl } from './state.js';
 import { themeById, bindThemeHelpers } from './themes.js';
 import { openRecompStore, bindRecompApp } from './recomp.js';
 import { bindApp, openDetails, gameOptions, openSearch, openFilter, openMainMenu, addGameMenu, hints } from './views.js';
 import { bindSettingsApp, openSettings } from './settings.js';
 import { bindSetupApp, openSetup } from './setup.js';
 import { onUpdateStatus, retryUpdatePrompt } from './update.js';
+import { bindCollectionsApp, openCollections } from './collections.js';
 import { setLanguage, resolveLang, misses } from './i18n.js';
 window.__i18nMisses = misses;
 
@@ -28,6 +29,7 @@ const app = {
     state.games = await window.api.library.list();
     state.running = new Set(await window.api.game.running());
     state.tab = state.settings.appearance.homeTab || 'recent';
+    if (!allTabs().some((t) => t.id === state.tab)) state.tab = 'recent';
     state.customThemes = await window.api.themes.custom();
     await setLanguage(resolveLang(state.settings.general.language, state.info.locale));
     app.applyAppearance();
@@ -133,7 +135,7 @@ const app = {
     app.render();
   },
   setFilter(patch) { Object.assign(state.filter, patch); app.render(); },
-  clearFilter() { state.filter = { source: null, platform: null, installedOnly: false, search: '' }; app.render(); },
+  clearFilter() { state.filter = { source: null, platform: null, installedOnly: false, search: '', collection: null }; app.render(); },
 
   async sync() {
     toast('Sincronizando bibliotecas…');
@@ -172,7 +174,8 @@ const ctx = {
   openMenu: () => openMainMenu(),
   addGame: () => addGameMenu(),
   sync: () => app.sync(),
-  openRecomp: () => openRecompStore()
+  openRecomp: () => openRecompStore(),
+  openCollections: () => openCollections()
 };
 
 bindApp(app);
@@ -180,6 +183,7 @@ bindSettingsApp(app);
 bindSetupApp(app);
 bindThemeHelpers(focus, sounds);
 bindRecompApp(app);
+bindCollectionsApp(app);
 setDefaultFocus(() => (state.focusedId && main.querySelector(`[data-id="${CSS.escape(state.focusedId)}"]`)) || main.querySelector('.card, .c-item, .w-item'));
 
 /* ------------------------------- Fundo ------------------------------- */
@@ -273,8 +277,9 @@ function bindEvents() {
     const onCard = cur && cur.closest('[data-id]');
     switch (a) {
       case 'lb': case 'rb': {
-        const i = TABS.findIndex((t) => t.id === state.tab);
-        app.setTab(TABS[(i + (a === 'lb' ? -1 : 1) + TABS.length) % TABS.length].id);
+        const tabs = allTabs();
+        const i = tabs.findIndex((t) => t.id === state.tab);
+        app.setTab(tabs[(i + (a === 'lb' ? -1 : 1) + tabs.length) % tabs.length].id);
         return true;
       }
       case 'x': if (g) app.play(g); return true;

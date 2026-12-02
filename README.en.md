@@ -194,6 +194,15 @@ With a game launched by Orbita, **quickly tap Select + Start** to open the in-ga
 
 Hold **Select + Start** for 1 second with a game open to close it and return to Orbita. The emulator is asked to close (so it has time to save) and is only forced if it doesn't respond. It works with the game in the foreground because it reads the controller directly from Windows (XInput; PlayStation controllers also through DirectInput). So the shortcut closes right away, Orbita turns off the emulators' "are you sure you want to quit?" prompt: in Dolphin only while playing, and in PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi and Azahar/Citra by changing only that option in their config file (the original is saved as `.orbita-bak`). You can turn this off in the settings. In **Settings › Controller** you can change the combination (LB + RB + Select + Start, L3 + R3…), the hold time and whether it applies only to emulators and recomps (default) or to every game. The **Shortcut test** there shows what Windows is reading from the controller.
 
+## Collections
+
+Open **Menu › Collections** (or the filter, or a game's menu with the Y button › Collections…) to group games your way:
+
+- **Manual**: you pick the games, from a searchable list or from each game's menu.
+- **Automatic**: builds itself from rules: stores and systems, name or genre, played or never played, installed, favorite, minimum and maximum time played, played in the last days, not played for a while, recently added, release year and minimum rating. Ready-made templates: Never played, Installed and never played, Played in the last month, Forgotten, More than 20 hours, Well rated and Retro.
+
+Each collection has its own sort order and can become a **tab on the home screen** (switch with LB/RB, and it can be the starting tab). Without a tab, it shows up in the library filter.
+
 ## Playtime
 
 Time is measured from the processes running inside the game folder (for store games) or from the emulator process. Steam playtime is imported on the first sync.

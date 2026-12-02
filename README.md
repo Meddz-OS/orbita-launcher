@@ -204,6 +204,15 @@ Com um jogo aberto pelo Orbita, dê um **toque rápido em Select + Start** para 
 
 Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder. Funciona com o jogo em primeiro plano porque lê o controle direto do Windows (XInput; controles PlayStation também em DirectInput). Para o atalho fechar na hora, o Orbita desliga a pergunta "tem certeza que quer sair?" dos emuladores: no Dolphin só durante o jogo, e no PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi e Azahar/Citra mudando só essa opção no arquivo de configuração deles (o original fica salvo como `.orbita-bak`). Dá para desligar isso nas configurações. Em **Configurações › Controle** dá para trocar a combinação (LB + RB + Select + Start, L3 + R3…), o tempo e se vale só para emuladores e recomps (padrão) ou para todos os jogos.
 
+## Coleções
+
+Abra **Menu › Coleções** (ou o filtro, ou o menu do jogo no botão Y › Coleções…) para juntar jogos do seu jeito:
+
+- **Manual**: você escolhe os jogos, pela lista com busca ou pelo menu de cada jogo.
+- **Automática**: se monta sozinha por regras: lojas e sistemas, nome ou gênero, já jogado ou nunca jogado, instalado, favorito, tempo jogado mínimo e máximo, jogado nos últimos dias, sem jogar há um tempo, adicionado recentemente, ano de lançamento e nota mínima. Há modelos prontos: Nunca jogados, Instalados e nunca jogados, Jogados no último mês, Esquecidos, Mais de 20 horas, Bem avaliados e Retrô.
+
+Cada coleção tem a própria ordem e pode virar **aba na tela inicial** (troca com LB/RB e pode ser a aba inicial). Sem aba, ela aparece no filtro da biblioteca.
+
 ## Filtros por sistema
 
 Os jogos de emulador ficam separados por sistema (SNES, PS2, GameCube…) no filtro, na barra lateral do Spotlight e nas fileiras do tema Prateleiras, em vez de aparecerem todos juntos como "Emulador".

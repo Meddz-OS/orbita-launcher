@@ -89,7 +89,7 @@ async function appearance(rerender) {
       slider('Desfoque do fundo', 0, 40, 2, a.bgBlur, async (v) => { await save({ appearance: { bgBlur: v } }); app.applyAppearance(); }, (v) => v + 'px'),
       slider('Tamanho dos cards', 0.7, 1.4, 0.05, a.cardScale, async (v) => { await save({ appearance: { cardScale: v } }); app.applyAppearance(); }, (v) => Math.round(v * 100) + '%')),
     section('Interface',
-      choice('Aba inicial', [{ value: 'recent', label: 'Jogados recentemente' }, { value: 'favorites', label: 'Favoritos' }, { value: 'most', label: 'Mais jogados' }, { value: 'new', label: 'Adicionados recentemente' }, { value: 'all', label: 'Todos' }], a.homeTab, (v) => save({ appearance: { homeTab: v } })),
+      choice('Aba inicial', [{ value: 'recent', label: 'Jogados recentemente' }, { value: 'favorites', label: 'Favoritos' }, { value: 'most', label: 'Mais jogados' }, { value: 'new', label: 'Adicionados recentemente' }, { value: 'all', label: 'Todos' }, ...(state.settings.collections || []).filter((c) => c.tab).map((c) => ({ value: 'col:' + c.id, label: c.name }))], a.homeTab, (v) => save({ appearance: { homeTab: v } })),
       toggle('Animações', a.animations, async (v) => { await save({ appearance: { animations: v } }); app.applyAppearance(); }),
       toggle('Vídeos de fundo', a.videoBackgrounds, (v) => save({ appearance: { videoBackgrounds: v } }), 'Toca o vídeo do jogo em foco (trailer ou um vídeo seu) atrás da tela.'),
       toggle('Som dos vídeos', a.videoSound, (v) => save({ appearance: { videoSound: v } }), 'A música de fundo pausa enquanto o vídeo toca com som.'),

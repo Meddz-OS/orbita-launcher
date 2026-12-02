@@ -1,7 +1,7 @@
 import json, re, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 strings = {}; patterns = []
-for f in ['en_part1.txt','en_part2.txt','en_part3.txt']:
+for f in ['en_part1.txt','en_part2.txt','en_part3.txt','en_part4.txt']:
     for line in open(os.path.join(HERE, f), encoding='utf8'):
         line = line.rstrip('\n')
         if not line.strip(): continue

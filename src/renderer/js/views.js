@@ -1,7 +1,8 @@
 // Telas sobrepostas: detalhes, opções, seletor de artes, edição, adicionar jogo, busca, filtros, menu
 import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, fmtPlaytime, fmtDate, SOURCE_LABEL, groupLabel, groupAbbr, osk, tr } from './ui.js';
 import { focus, focusFirst, onAction, current, input } from './nav.js';
-import { state, mediaUrl, gameById, platforms, sources } from './state.js';
+import { state, mediaUrl, gameById, platforms, sources, collections } from './state.js';
+import { gameCollections, openCollections, countIn } from './collections.js';
 import { art, logo } from './themes.js';
 import { locale } from './i18n.js';
 
@@ -85,6 +86,7 @@ export function gameOptions(g, opts = {}) {
     { icon: running ? 'stop' : 'play', label: running ? 'Parar jogo' : (g.installed ? 'Jogar' : 'Instalar'), action: () => running ? app.stop(g) : app.play(g) },
     !opts.fromDetails ? { icon: 'info', label: 'Detalhes', action: () => openDetails(g) } : null,
     { icon: g.favorite ? 'starFill' : 'star', label: g.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos', action: () => app.update(g.id, { favorite: !g.favorite }) },
+    { icon: 'bookmark', label: 'Coleções…', hint: 'Pôr ou tirar este jogo de uma coleção', action: () => gameCollections(g) },
     g.source === 'recomps' ? { icon: 'sparkle', label: 'Configurar cópia do jogo / atualizar', action: () => app.openRecomp(g.sourceId) } : null,
     { icon: 'image', label: 'Escolher capa, fundo, logo e ícone', action: () => openArtPicker(g, 'cover') },
     { icon: 'monitor', label: 'Escolher vídeo de fundo', hint: g.media && g.media.video ? 'definido' : '', action: () => openArtPicker(g, 'video') },
@@ -413,6 +415,13 @@ export function openFilter() {
         h('div', { class: 'f-chips' },
           systems.length > 1 ? chip('emulator', 'Todos os emuladores', emuTotal, 'EMU') : null,
           systems.map((k) => chip(k, groupLabel(k), count(k), groupAbbr(k))))] : null,
+      collections().length ? [
+        h('div', { class: 'f-title' }, 'Coleções'),
+        h('div', { class: 'f-chips' }, collections().map((c) => h('button', {
+          class: 'f-chip col' + (f.collection === c.id ? ' active' : ''), 'data-k': 'col:' + c.id,
+          onclick: () => { app.setFilter({ collection: f.collection === c.id ? null : c.id }); rebuild('[data-k="col:' + c.id + '"]'); }
+        }, h('span', { class: 'f-abbr' }, icon(c.kind === 'manual' ? 'bookmark' : 'sparkle')), h('span', { class: 'f-name' }, c.name), h('small', null, String(countIn(c))))),
+        h('button', { class: 'f-chip', onclick: () => { m.close(); openCollections(); } }, h('span', { class: 'f-abbr' }, icon('apps')), h('span', { class: 'f-name' }, 'Gerenciar coleções')))] : null,
       otherPl.length ? choice('Outras plataformas', [{ value: null, label: 'Todas' }, ...otherPl.map((p) => ({ value: p, label: p }))], f.platform, (v) => app.setFilter({ platform: v })) : null,
       toggle('Somente instalados', f.installedOnly, (v) => app.setFilter({ installedOnly: v })),
       toggle('Mostrar jogos ocultos', state.settings.general.showHidden, async (v) => { state.settings = await window.api.settings.set({ general: { showHidden: v } }); app.render(); rebuild(); }),
@@ -435,6 +444,7 @@ export function openMainMenu() {
     { icon: 'refresh', label: 'Sincronizar bibliotecas', action: () => app.sync() },
     { icon: 'image', label: 'Baixar artes e informações faltantes', action: async () => { const n = await window.api.metadata.fetchMissing(); toast(n ? `Baixando metadados de ${n} jogos…` : 'Nada faltando — tudo baixado!', 'ok'); } },
     { icon: 'plus', label: 'Adicionar jogo', action: () => addGameMenu() },
+    { icon: 'apps', label: 'Coleções', action: () => openCollections() },
     { icon: 'sparkle', label: 'Loja de recomps', action: () => app.openRecomp() },
     { icon: 'play', label: 'Música: próxima faixa', hint: 'RT', action: () => { app.music.hold.delete('user'); app.music.next(); } },
     { icon: 'stop', label: 'Música: pausar / retomar', hint: 'LT', action: () => app.music.toggleUser() },

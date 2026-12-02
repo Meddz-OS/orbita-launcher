@@ -336,7 +336,7 @@ export const strings = {
  "No RecompLauncher": "In RecompLauncher",
  "Nome": "Name",
  "Nome do jogo": "Game name",
- "Nota": "Score",
+ "Nota": "Rating",
  "Nova versão do Orbita": "New Orbita version",
  "Novo": "New",
  "Novo jogo": "New game",
@@ -638,7 +638,80 @@ export const strings = {
  "Bateria média": "Battery medium",
  "Bateria cheia": "Battery full",
  "Captura salva na pasta “capturas” do Orbita": "Screenshot saved to Orbita's “capturas” folder",
- "Não foi possível capturar a tela": "Couldn't take a screenshot"
+ "Não foi possível capturar a tela": "Couldn't take a screenshot",
+ "1 jogo": "1 game",
+ "1 jogo nesta coleção": "1 game in this collection",
+ "1 hora": "1 hour",
+ "1 escolhido": "1 selected",
+ "Aba": "Tab",
+ "Adicionado nos últimos": "Added in the last",
+ "Adicionado por último": "Recently added",
+ "Ano de lançamento": "Release year",
+ "Aparece junto de Recentes, Favoritos… e dá para trocar com LB/RB.": "Shows up next to Recent, Favorites… and you can switch to it with LB/RB.",
+ "Automática": "Automatic",
+ "Automática: entrou pelas regras": "Automatic: matched by its rules",
+ "Bem avaliados": "Well rated",
+ "Coleção automática": "Automatic collection",
+ "Coleção criada": "Collection created",
+ "Coleção manual": "Manual collection",
+ "Coleção salva": "Collection saved",
+ "Coleções": "Collections",
+ "Coleções…": "Collections…",
+ "Dê um nome para a coleção": "Give the collection a name",
+ "Editar coleção": "Edit collection",
+ "Entram na coleção os jogos que atendem a todas as regras. Ela se atualiza sozinha.": "The collection holds the games that match all the rules. It updates by itself.",
+ "Escolher jogos": "Choose games",
+ "Esquecidos": "Forgotten",
+ "Está nesta coleção": "In this collection",
+ "Excluir": "Delete",
+ "Excluir coleção": "Delete collection",
+ "Excluir coleção?": "Delete collection?",
+ "Gerenciar coleções": "Manage collections",
+ "Gênero contém": "Genre contains",
+ "Instalados e nunca jogados": "Installed and never played",
+ "Jogado nos últimos": "Played in the last",
+ "Jogado por último": "Last played",
+ "Jogados no último mês": "Played in the last month",
+ "Junte seus jogos do jeito que quiser. Uma coleção manual guarda os jogos que você escolher. Uma automática se monta sozinha por regras, como “nunca jogados” ou “mais de 20 horas”.": "Group your games any way you like. A manual collection keeps the games you pick. An automatic one builds itself from rules, like “never played” or “more than 20 hours”.",
+ "Já jogado": "Played before",
+ "Lançado a partir de (ano)": "Released from (year)",
+ "Lançado até (ano)": "Released until (year)",
+ "Lançados antes de 2000": "Released before 2000",
+ "Lojas e sistemas": "Stores and systems",
+ "Mais de 20 horas": "More than 20 hours",
+ "Manual": "Manual",
+ "Marque de onde vêm os jogos da coleção. Sem nada marcado, vale qualquer origem.": "Mark where the collection's games come from. With nothing marked, any source counts.",
+ "Montada por regras que você define": "Built from rules you set",
+ "Mostrar como aba na tela inicial": "Show as a tab on the home screen",
+ "Nome contém": "Name contains",
+ "Nome da coleção": "Collection name",
+ "Nota 80 ou mais": "Rating 80 or higher",
+ "Nota mínima": "Minimum rating",
+ "Nova coleção": "New collection",
+ "Nova coleção automática": "New automatic collection",
+ "Nova coleção com este jogo": "New collection with this game",
+ "Nova coleção manual": "New manual collection",
+ "Nunca jogados": "Never played",
+ "Não": "No",
+ "Ordem em que foram adicionados": "Order they were added",
+ "Ordenar por": "Sort by",
+ "Pôr ou tirar este jogo de uma coleção": "Add this game to a collection or remove it",
+ "Regras": "Rules",
+ "Retrô": "Retro",
+ "Sem jogar há 6 meses": "Not played for 6 months",
+ "Sem jogar há mais de": "Not played for more than",
+ "Sim": "Yes",
+ "Tanto faz": "Any",
+ "Tempo jogado: no máximo": "Time played: at most",
+ "Tempo jogado: pelo menos": "Time played: at least",
+ "Tirar das abas da tela inicial": "Remove from the home screen tabs",
+ "Todos os sistemas": "All systems",
+ "Ver os jogos": "See the games",
+ "Você escolhe os jogos": "You pick the games",
+ "Você também pode pôr um jogo na coleção pelo menu dele (botão Y › Coleções).": "You can also add a game to the collection from its menu (Y button › Collections).",
+ "Vários separados por vírgula: vale qualquer um.": "Several separated by commas: any of them counts.",
+ "Escolher jogos (1)": "Choose games (1)",
+ "Coleções —": "Collections —"
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.
@@ -670,6 +743,10 @@ export const patterns = [
  [
   "Encontrei {0} loja instalada neste PC. As encontradas já vêm ligadas.",
   "I found {0} installed store on this PC. Stores found are already turned on."
+ ],
+ [
+  "A coleção “{0}” será apagada. Os jogos continuam na biblioteca.",
+  "The collection “{0}” will be deleted. The games stay in your library."
  ],
  [
   "Não encontrei {0} na pasta. Confira se escolheu a cópia certa.",
@@ -780,6 +857,10 @@ export const patterns = [
   "Settings written to {0}"
  ],
  [
+  "{#0} jogos nesta coleção",
+  "{#0} games in this collection"
+ ],
+ [
   "{#0} jogos encontrados",
   "{#0} games found"
  ],
@@ -794,6 +875,10 @@ export const patterns = [
  [
   "Preparando a versão {0}…",
   "Preparing version {0}…"
+ ],
+ [
+  "Escolher jogos ({#0})",
+  "Choose games ({#0})"
  ],
  [
   "{0} já está em execução",
@@ -844,12 +929,24 @@ export const patterns = [
   "{0} ROM folders"
  ],
  [
+  "{#0} escolhidos",
+  "{#0} selected"
+ ],
+ [
+  "Adicionado a “{0}”",
+  "Added to “{0}”"
+ ],
+ [
   "{0} emuladores e {1}",
   "{0} emulators and {1}"
  ],
  [
   "{0} pasta de ROMs",
   "{0} ROM folder"
+ ],
+ [
+  "Removido de “{0}”",
+  "Removed from “{0}”"
  ],
  [
   "Baixando {0} de {1}",
@@ -896,6 +993,10 @@ export const patterns = [
   "{0} installed!"
  ],
  [
+  "Coleções — {0}",
+  "Collections — {0}"
+ ],
+ [
   "JOGOS {#0}",
   "GAMES {#0}"
  ],
@@ -910,6 +1011,14 @@ export const patterns = [
  [
   "{#0} jogo",
   "{#0} game"
+ ],
+ [
+  "{#0} dias",
+  "{#0} days"
+ ],
+ [
+  "{#0}/100",
+  "{#0}/100"
  ],
  [
   "Lojas: {0}",

@@ -1,7 +1,7 @@
 // Layouts de tema. Cada tema monta a tela inicial e reage ao jogo em foco.
 import { h, icon, glyph, fmtPlaytime, fmtDate, SOURCE_LABEL, groupAbbr, groupLabel, tr } from './ui.js';
 import { locale } from './i18n.js';
-import { state, TABS, mediaUrl, visibleGames, sources, groupOf } from './state.js';
+import { state, TABS, allTabs, collectionById, mediaUrl, visibleGames, sources, groupOf } from './state.js';
 
 /* ------------------------------ Peças comuns ------------------------------ */
 function put(root, ...kids) { root.append(...kids.flat().filter(Boolean)); }
@@ -68,7 +68,7 @@ function avatar() {
 }
 
 function tabsBar(ctx, opts = {}) {
-  const tabs = opts.tabs || TABS;
+  const tabs = opts.tabs || allTabs();
   return h('nav', { class: 'tabs' },
     opts.glyphs !== false ? h('span', { class: 'tab-glyph' }, glyph('lb')) : null,
     tabs.map((t) => h('button', {
@@ -83,6 +83,7 @@ function filterChip(ctx) {
   const parts = [];
   if (f.source) parts.push(groupLabel(f.source));
   if (f.platform) parts.push(f.platform);
+  if (f.collection && collectionById(f.collection)) parts.push(collectionById(f.collection).name);
   if (f.installedOnly) parts.push('Instalados');
   if (f.search) parts.push(`“${f.search}”`);
   if (!parts.length) return null;
@@ -168,7 +169,7 @@ const aurora = {
     const title = h('div', { class: 'a-title' });
     put(root,
       h('header', { class: 'a-top', 'data-zone': true, 'data-zone-down': '.a-row' },
-        tabsBar(ctx, { tabs: TABS, short: true, glyphs: false }),
+        tabsBar(ctx, { short: true, glyphs: false }),
         statusIcons(ctx)),
       list.length ? h('div', { class: 'a-row', 'data-zone': true, 'data-zone-up': '.a-top', 'data-zone-down': '.a-bottom', 'data-nav-group': 'x', 'data-scroll': 'center-x', 'data-anchor': '0' },
         h('button', { class: 'card card-tile a-store focusable', tabindex: '-1', title: 'Adicionar jogo', onclick: () => ctx.addGame() }, icon('plus')),
@@ -209,11 +210,13 @@ const spotlight = {
         h('span', { class: 'src-abbr' }, abbr(s)), h('span', { class: 'side-label' }, groupLabel(s)))),
       sideBtn('fire', 'Mais jogados', () => ctx.setTab('most'), state.tab === 'most'),
       sideBtn('bookmark', 'Favoritos', () => ctx.setTab('favorites'), state.tab === 'favorites'),
+      allTabs().filter((t) => t.collection).map((t) => sideBtn('list', t.label, () => ctx.setTab(t.id), state.tab === t.id)),
+      sideBtn('apps', 'Coleções', () => ctx.openCollections()),
       sideBtn('plus', 'Adicionar', () => ctx.addGame()),
       h('div', { class: 'sp-side-spacer' }),
       sideBtn('settings', 'Configurações', () => ctx.openSettings()));
     const hero = h('div', { class: 'sp-hero', 'data-rscroll': true, 'data-zone': true, 'data-zone-entry': '.pill.primary', 'data-zone-down': '.sp-row', 'data-zone-left': '.sp-side', 'data-zone-up': '.sp-top' });
-    const sec = TABS.find((t) => t.id === state.tab);
+    const sec = allTabs().find((t) => t.id === state.tab);
     put(root,
       h('header', { class: 'sp-top', 'data-zone': true, 'data-zone-down': '.sp-hero' },
         h('button', { class: 'icon-btn', onclick: () => ctx.openMenu() }, icon('menu')),
@@ -387,7 +390,7 @@ const wheel = {
     }, logo(g, 'w-logo')));
     const wheelEl = h('div', { class: 'w-wheel', 'data-zone': true, 'data-zone-up': 'none', 'data-zone-left': '.w-side' }, items);
     const side = h('div', { class: 'w-side', 'data-zone': true, 'data-zone-entry': '.pill.primary', 'data-zone-right': '.w-wheel' });
-    const sec = TABS.find((t) => t.id === state.tab);
+    const sec = allTabs().find((t) => t.id === state.tab);
     put(root,
       h('header', { class: 'w-top' }, h('div', { class: 'w-tab' }, glyph('lb'), h('span', null, sec ? sec.label : ''), glyph('rb')), statusIcons(ctx)),
       list.length ? wheelEl : emptyState(ctx), side, filterChip(ctx));
@@ -522,7 +525,7 @@ const crt = {
   render(root, ctx, list) {
     const marquee = h('div', { class: 'crt-marquee' });
     const panel = h('div', { class: 'crt-panel' });
-    const sec = TABS.find((t) => t.id === state.tab);
+    const sec = allTabs().find((t) => t.id === state.tab);
     put(root,
       h('div', { class: 'crt-fx' }),
       h('header', { class: 'crt-top' },
@@ -572,7 +575,7 @@ const coast = {
       return el;
     };
     const info = h('div', { class: 'cn-info', 'data-zone': true, 'data-zone-entry': '.cn-play', 'data-zone-down': '.cn-row', 'data-zone-up': '.cn-top' });
-    const sec = TABS.find((t) => t.id === state.tab);
+    const sec = allTabs().find((t) => t.id === state.tab);
     put(root,
       h('div', { class: 'cn-sky' }),
       h('div', { class: 'cn-sun' }),

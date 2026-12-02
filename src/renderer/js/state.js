@@ -5,7 +5,7 @@ export const state = {
   games: [],
   running: new Set(),
   tab: 'recent',
-  filter: { source: null, platform: null, installedOnly: false, search: '' },
+  filter: { source: null, platform: null, installedOnly: false, search: '', collection: null },
   focusedId: null,
   customThemes: []
 };
@@ -31,6 +31,7 @@ export function visibleGames() {
     if (f.source && groupOf(g) !== f.source && g.source !== f.source) return false;
     if (f.platform && g.platform !== f.platform) return false;
     if (f.installedOnly && !g.installed) return false;
+    if (f.collection) { const c = collectionById(f.collection); if (c && !inCollection(g, c)) return false; }
     if (f.search) {
       const q = f.search.toLowerCase();
       if (!(`${g.name} ${(g.meta.genres || []).join(' ')} ${g.platform}`).toLowerCase().includes(q)) return false;
@@ -43,6 +44,10 @@ const byName = (a, b) => (a.sortName || a.name).localeCompare(b.sortName || b.na
 
 export function gamesForTab(tab = state.tab) {
   const list = visibleGames();
+  if (tab.startsWith('col:')) {
+    const c = collectionById(tab.slice(4));
+    return c ? sortGames(list.filter((g) => inCollection(g, c)), c.sort || (c.kind === 'manual' ? 'manual' : 'name'), c) : [];
+  }
   switch (tab) {
     case 'recent': {
       const played = list.filter((g) => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
@@ -78,4 +83,64 @@ export function sources() {
 }
 export function platforms() {
   return [...new Set(state.games.map((g) => g.platform).filter(Boolean))].sort();
+}
+
+/* ================================ COLEÇÕES ================================ */
+export function collections() { return (state.settings && state.settings.collections) || []; }
+export function collectionById(id) { return collections().find((c) => c.id === id) || null; }
+
+/** Abas da tela inicial: as fixas e depois as coleções marcadas para aparecer como aba. */
+export function allTabs() {
+  return [...TABS, ...collections().filter((c) => c.tab).map((c) => ({ id: 'col:' + c.id, label: c.name, short: c.name, collection: true }))];
+}
+
+export function inCollection(g, c) {
+  if (!c) return false;
+  if (c.kind === 'manual') return (c.games || []).includes(g.id);
+  return matchRules(g, c.rules || {});
+}
+
+const DAY = 86400000;
+/** Confere se um jogo atende às regras de uma coleção automática (todas precisam bater). */
+export function matchRules(g, r) {
+  const m = g.meta || {};
+  if (r.sources && r.sources.length && !r.sources.some((k) => k === groupOf(g) || k === g.source)) return false;
+  if (r.genre) {
+    const want = r.genre.toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+    const have = (m.genres || []).map((x) => x.toLowerCase());
+    if (want.length && !want.some((w) => have.some((x) => x.includes(w)))) return false;
+  }
+  if (r.name && !(g.name || '').toLowerCase().includes(r.name.toLowerCase())) return false;
+  if (r.installed === 'yes' && !g.installed) return false;
+  if (r.installed === 'no' && g.installed) return false;
+  if (r.favorite === 'yes' && !g.favorite) return false;
+  if (r.favorite === 'no' && g.favorite) return false;
+  const played = (g.playtime || 0) > 0 || !!g.lastPlayed;
+  if (r.played === 'never' && played) return false;
+  if (r.played === 'played' && !played) return false;
+  const hrs = (g.playtime || 0) / 3600;
+  if (+r.minHours > 0 && hrs < +r.minHours) return false;
+  if (+r.maxHours > 0 && hrs > +r.maxHours) return false;
+  const now = Date.now();
+  if (+r.playedWithin > 0 && !(g.lastPlayed && g.lastPlayed >= now - r.playedWithin * DAY)) return false;
+  if (+r.notPlayedFor > 0 && !(g.lastPlayed && g.lastPlayed < now - r.notPlayedFor * DAY)) return false;
+  if (+r.addedWithin > 0 && !(g.added && g.added >= now - r.addedWithin * DAY)) return false;
+  const year = parseInt(m.releaseYear, 10);
+  if (+r.yearFrom && !(year >= +r.yearFrom)) return false;
+  if (+r.yearTo && !(year <= +r.yearTo)) return false;
+  if (+r.minRating && !((+m.rating || 0) >= +r.minRating)) return false;
+  return true;
+}
+
+export function sortGames(list, sort, c) {
+  const a = [...list];
+  switch (sort) {
+    case 'manual': { const order = (c && c.games) || []; return a.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id)); }
+    case 'recent': return a.sort((x, y) => (y.lastPlayed || 0) - (x.lastPlayed || 0) || byName(x, y));
+    case 'playtime': return a.sort((x, y) => (y.playtime || 0) - (x.playtime || 0) || byName(x, y));
+    case 'added': return a.sort((x, y) => (y.added || 0) - (x.added || 0));
+    case 'year': return a.sort((x, y) => (parseInt(y.meta.releaseYear, 10) || 0) - (parseInt(x.meta.releaseYear, 10) || 0) || byName(x, y));
+    case 'rating': return a.sort((x, y) => (+y.meta.rating || 0) - (+x.meta.rating || 0) || byName(x, y));
+    default: return a.sort(byName);
+  }
 }
