@@ -3,6 +3,8 @@ import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, cho
 import { focus, focusFirst, onAction, current, input } from './nav.js';
 import { state, mediaUrl, gameById, platforms, sources, collections, STATUSES, statusById, SORTS, copiesOf } from './state.js';
 import { openSaves } from './saves.js';
+import { achBox } from './achievements.js';
+import { openStats } from './stats.js';
 import { gameCollections, openCollections, countIn } from './collections.js';
 import { art, logo } from './themes.js';
 import { locale } from './i18n.js';
@@ -40,6 +42,7 @@ export function openDetails(g) {
             stat('Tempo jogado', fmtPlaytime([g, ...copies].reduce((a, x) => a + (x.playtime || 0), 0))), stat('Última vez', fmtDate(Math.max(...[g, ...copies].map((x) => x.lastPlayed || 0)) || null)),
             stat('Sessões', String(g.playCount || 0)), g.meta.rating ? stat('Nota', `${g.meta.rating}/100`) : null,
             g.userRating ? stat('Sua nota', '★'.repeat(g.userRating) + '☆'.repeat(5 - g.userRating)) : null),
+          achBox(g),
           hltbBox(g),
           desc),
         h('div', { class: 'd-right' },
@@ -521,6 +524,7 @@ export function openMainMenu() {
     { icon: 'image', label: 'Baixar artes e informações faltantes', action: async () => { const n = await window.api.metadata.fetchMissing(); toast(n ? `Baixando metadados de ${n} jogos…` : 'Nada faltando — tudo baixado!', 'ok'); } },
     { icon: 'plus', label: 'Adicionar jogo', action: () => addGameMenu() },
     { icon: 'apps', label: 'Coleções', action: () => openCollections() },
+    { icon: 'trophy', label: 'Estatísticas', action: () => openStats() },
     { icon: 'sparkle', label: 'Loja de recomps', action: () => app.openRecomp() },
     { icon: 'play', label: 'Música: próxima faixa', hint: 'RT', action: () => { app.music.hold.delete('user'); app.music.next(); } },
     { icon: 'stop', label: 'Música: pausar / retomar', hint: 'LT', action: () => app.music.toggleUser() },

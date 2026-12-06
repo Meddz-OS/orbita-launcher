@@ -130,4 +130,4 @@ async function importSteam(cfg) {
   return { items: [...items.values()], found: !!steamPath, steamPath };
 }
 
-module.exports = { importSteam, findSteamPath };
+module.exports = { importSteam, findSteamPath, detectSteamId };

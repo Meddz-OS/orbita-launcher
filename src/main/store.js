@@ -70,6 +70,7 @@ const DEFAULT_SETTINGS = {
     folders: [] // [{ path, depth }]
   },
   recompStore: { installDir: '', githubToken: '', autoUpdateCheck: true },
+  achievements: { enabled: true, ra: { user: '', apiKey: '', hardcore: false } },
   saveBackup: { enabled: true, keep: 10, dir: '', maxMB: 1024, notify: true },
   collections: [], // [{ id, name, kind: 'manual'|'auto', games: [], rules: {}, sort, tab }]
   emulators: [],   // [{ id, name, exe, args, presetId, platforms: [] }]

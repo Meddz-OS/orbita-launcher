@@ -22,6 +22,8 @@ const demo = require('./src/main/demo');
 const recompstore = require('./src/main/recompstore');
 const savebackup = require('./src/main/savebackup');
 const hltb = require('./src/main/hltb');
+const achievements = require('./src/main/achievements');
+const history = require('./src/main/history');
 
 const DEMO = process.argv.includes('--demo');
 if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
@@ -76,6 +78,8 @@ app.whenReady().then(async () => {
   if (!DEMO && updater.mode() === 'auto' && updater.apply(true, { auto: true }) && await updater.waitInstallerStarted()) { app.quit(); return; }
   recompstore.init(path.dirname(store.mediaDir()));
   hltb.init(store);
+  history.init(path.dirname(store.mediaDir()));
+  achievements.init({ store, dataRoot: path.dirname(store.mediaDir()), log: (m) => { try { const d = path.join(path.dirname(store.mediaDir()), 'logs'); fs.mkdirSync(d, { recursive: true }); fs.appendFileSync(path.join(d, 'conquistas.log'), `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) {} } });
   hltb.setLogger((m) => { try { const d = path.join(path.dirname(store.mediaDir()), 'logs'); fs.mkdirSync(d, { recursive: true }); fs.appendFileSync(path.join(d, 'howlongtobeat.log'), `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) {} });
   savebackup.init({ store, dataRoot: path.dirname(store.mediaDir()), docs: (() => { try { return app.getPath('documents'); } catch { return ''; } })(), isRunning: (id) => launcher.running().includes(id) });
   if (portable.state.migratedFrom) setTimeout(() => send('app:notice', `Sua biblioteca foi copiada de ${portable.state.migratedFrom} para a pasta do launcher.`), 3000);
@@ -176,11 +180,19 @@ app.whenReady().then(async () => {
   });
   savebackup.events.on('done', (r) => send('saves:done', r));
   hltb.events.on('updated', (id) => send('game:updated', store.getGame(id)));
+  achievements.events.on('updated', (id) => send('game:updated', store.getGame(id)));
+  achievements.events.on('progress', (p) => send('ach:progress', p));
+  achievements.events.on('error', (m) => send('ach:progress', { error: m }));
   hltb.events.on('progress', (p) => send('hltb:progress', p));
   hltb.events.on('error', (m) => send('hltb:progress', { error: m, left: 0, finished: true }));
   launcher.events.on('stopped', (info) => {
     send('game:stopped', info);
-    if (!DEMO) savebackup.onStopped(info.id);
+    if (!DEMO) {
+      savebackup.onStopped(info.id);
+      history.add(info.id, info.seconds);
+      // Conquistas novas aparecem logo depois de fechar o jogo
+      setTimeout(() => achievements.enqueue([info.id], { force: true }), 5000);
+    }
     send('library:changed', null);
     const s = store.getSettings();
     if (s.general.restoreOnExit && win) { win.restore(); win.focus(); if (s.general.startFullscreen) win.setFullScreen(true); }
@@ -386,6 +398,11 @@ function registerIpc() {
   ipcMain.handle('themes:custom', () => store.listCustomThemes());
   ipcMain.handle('themes:openFolder', () => shell.openPath(store.themesDir()));
 
+  // Conquistas e estatísticas
+  ipcMain.handle('ach:fetch', (_e, ids, force) => (DEMO ? 0 : achievements.enqueue(ids === 'all' ? store.listGames().filter((g) => !g.hidden).map((g) => g.id) : ids, { force: !!force })));
+  ipcMain.handle('ach:testRa', (_e, user, key) => achievements.testRa(user, key));
+  ipcMain.handle('stats:history', () => (DEMO ? demoHistory() : history.list()));
+
   // Tempo para zerar (HowLongToBeat)
   ipcMain.handle('hltb:fetch', (_e, ids, force) => (DEMO ? 0 : hltb.enqueue(ids === 'all' ? store.listGames().filter((g) => !g.hidden).map((g) => g.id) : ids, { force: !!force })));
   ipcMain.handle('hltb:clear', (_e, id) => store.updateGame(id, { hltb: { checked: Date.now(), found: false, ignored: true } }));
@@ -471,4 +488,20 @@ function serveRange(file, req) {
     return new Response(Readable.toWeb(fs.createReadStream(file, { start, end })), { status: 206, headers: { 'Content-Type': type, 'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes' } });
   }
   return new Response(Readable.toWeb(fs.createReadStream(file)), { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(size), 'Accept-Ranges': 'bytes' } });
+}
+
+/** Modo demonstração: sessões inventadas a partir do tempo de jogo, para mostrar as estatísticas. */
+function demoHistory() {
+  const out = [];
+  let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (const g of store.listGames().filter((x) => x.playtime > 0).slice(0, 30)) {
+    let left = Math.min(g.playtime, 80 * 3600);
+    while (left > 0) {
+      const secs = Math.min(left, Math.round((0.5 + rnd() * 2.5) * 3600));
+      out.push({ id: g.id, end: Date.now() - Math.round(rnd() * 330 * 86400e3), secs });
+      left -= secs;
+    }
+  }
+  return out;
 }

@@ -92,3 +92,14 @@ Sua nota — {0} ⟶ Your rating — {0}
 Jogar pela {0} ⟶ Play on {0}
 Instalar pela {0} ⟶ Install on {0}
 Buscando o tempo para zerar de {#0} jogos… ⟶ Looking up how long to beat for {#0} games…
+{#0} de {#1} pontos ⟶ {#0} of {#1} points
+{#0} pontos ⟶ {#0} points
+{#0} pontos no RetroAchievements ⟶ {#0} RetroAchievements points
+Atualizado {0} ⟶ Updated {0}
+Conquistas — {0} ⟶ Achievements — {0}
+✓ Conectado como {0} ({#1} pontos) ⟶ ✓ Connected as {0} ({#1} points)
+✕ {0} ⟶ ✕ {0}
+Atualizando as conquistas de {#0} jogos… ⟶ Updating achievements for {#0} games…
+{#0} sessões ⟶ {#0} sessions
+{#0} instalados ⟶ {#0} installed
+{#0} na fila ⟶ {#0} in backlog

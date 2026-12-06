@@ -819,7 +819,49 @@ export const strings = {
  "Ver os detalhes desta cópia": "See this copy's details",
  "Zerado": "Beaten",
  "Zerados": "Beaten",
- "· não instalado": "· not installed"
+ "· não instalado": "· not installed",
+ "A Steam recusou a chave da Web API": "Steam rejected the Web API key",
+ "Atualizadas ao abrir os detalhes e logo depois de fechar o jogo.": "Updated when you open the details and right after you close the game.",
+ "Atualizando as conquistas…": "Updating achievements…",
+ "Atualizar as conquistas de todos": "Update achievements for all games",
+ "Buscando conquistas…": "Loading achievements…",
+ "Chave da API recusada": "API key rejected",
+ "Chave da Web API": "Web API key",
+ "Configure a chave da Steam Web API (Configurações › Lojas e bibliotecas)": "Set up the Steam Web API key (Settings › Stores & libraries)",
+ "Configure o RetroAchievements (Configurações › Conquistas)": "Set up RetroAchievements (Settings › Achievements)",
+ "Conquista secreta": "Secret achievement",
+ "Conquistas": "Achievements",
+ "Conquistas recentes": "Recent achievements",
+ "Conquistas —": "Achievements —",
+ "Contar só as conquistas do modo hardcore": "Count only hardcore mode achievements",
+ "Desbloqueada": "Unlocked",
+ "Desbloqueie para ver a descrição.": "Unlock it to see the description.",
+ "Dias da semana": "Days of the week",
+ "Estatísticas": "Statistics",
+ "Este mês": "This month",
+ "Gêneros mais jogados": "Most played genres",
+ "Horas jogadas": "Hours played",
+ "Horas por mês": "Hours per month",
+ "Jogos já jogados": "Games played",
+ "Jogos na biblioteca": "Games in library",
+ "Marque os jogos como Jogando, Na fila, Zerado… (botão Status nos detalhes).": "Mark games as Playing, Backlog, Beaten… (Status button in the details).",
+ "Mostra as conquistas que você ganhou jogando com o RetroAchievements ligado no emulador (RetroArch, DuckStation, PCSX2, PPSSPP, Dolphin…). O jogo é reconhecido pelo arquivo da ROM ou pelo nome.": "Shows the achievements you earned playing with RetroAchievements on in the emulator (RetroArch, DuckStation, PCSX2, PPSSPP, Dolphin…). The game is recognized by its ROM file or by name.",
+ "Mostrar conquistas nos detalhes dos jogos": "Show achievements in game details",
+ "Nenhum jogo com conquistas para atualizar": "No games with achievements to update",
+ "Nenhum jogo com tempo registrado ainda.": "No games with recorded playtime yet.",
+ "No site, entre na sua conta e copie a “Web API Key” em Configurações.": "On the site, sign in and copy the “Web API Key” from Settings.",
+ "O histórico mês a mês começa a contar a partir desta versão. Jogue um pouco e volte aqui!": "Month-by-month history starts counting from this version. Play a bit and come back!",
+ "Pegar a chave": "Get the key",
+ "Perfil da Steam privado: deixe “Detalhes de jogos” como público para ver as conquistas": "Private Steam profile: set “Game details” to public to see achievements",
+ "Por loja e sistema": "By store and system",
+ "Sem tempo de jogo ainda.": "No playtime yet.",
+ "Testar conta": "Test account",
+ "Usuário do RetroAchievements": "RetroAchievements username",
+ "Usuário não encontrado": "User not found",
+ "Ver na Steam": "View on Steam",
+ "Ver no RetroAchievements": "View on RetroAchievements",
+ "⚠ Steam: coloque a chave da Steam Web API em Lojas e bibliotecas. O perfil precisa ter “Detalhes de jogos” público.": "⚠ Steam: add the Steam Web API key in Stores & libraries. The profile needs public “Game details”.",
+ "✓ Steam: usando a chave da Steam Web API de Lojas e bibliotecas.": "✓ Steam: using the Steam Web API key from Stores & libraries."
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.
@@ -909,6 +951,10 @@ export const patterns = [
   "Looking up how long to beat for {#0} games…"
  ],
  [
+  "Atualizando as conquistas de {#0} jogos…",
+  "Updating achievements for {#0} games…"
+ ],
+ [
   "Este projeto espera {0} (você escolheu {1}).",
   "This project expects {0} (you picked {1})."
  ],
@@ -943,6 +989,14 @@ export const patterns = [
  [
   "Orbita atualizado para a versão {0}!",
   "Orbita updated to version {0}!"
+ ],
+ [
+  "{#0} pontos no RetroAchievements",
+  "{#0} RetroAchievements points"
+ ],
+ [
+  "✓ Conectado como {0} ({#1} pontos)",
+  "✓ Connected as {0} ({#1} points)"
  ],
  [
   "Arquivos do jogo colocados em {0}",
@@ -1041,6 +1095,10 @@ export const patterns = [
   "{0} saves backed up"
  ],
  [
+  "{#0} de {#1} pontos",
+  "{#0} of {#1} points"
+ ],
+ [
   "Cópia colocada em {0}",
   "Copy placed in {0}"
  ],
@@ -1089,6 +1147,10 @@ export const patterns = [
   "Backup done ({0})"
  ],
  [
+  "{#0} instalados",
+  "{#0} installed"
+ ],
+ [
   "{0} emuladores e {1}",
   "{0} emulators and {1}"
  ],
@@ -1117,6 +1179,10 @@ export const patterns = [
   "{#0} files"
  ],
  [
+  "Conquistas — {0}",
+  "Achievements — {0}"
+ ],
+ [
   "{0} emulador e {1}",
   "{0} emulator and {1}"
  ],
@@ -1141,6 +1207,14 @@ export const patterns = [
   "{#0} of {#1}"
  ],
  [
+  "{#0} sessões",
+  "{#0} sessions"
+ ],
+ [
+  "{#0} na fila",
+  "{#0} in backlog"
+ ],
+ [
   "Baixando… {0}%",
   "Downloading… {0}%"
  ],
@@ -1163,6 +1237,14 @@ export const patterns = [
  [
   "Jogar pela {0}",
   "Play on {0}"
+ ],
+ [
+  "{#0} pontos",
+  "{#0} points"
+ ],
+ [
+  "Atualizado {0}",
+  "Updated {0}"
  ],
  [
   "JOGOS {#0}",
@@ -1199,5 +1281,9 @@ export const patterns = [
  [
   "Tema: {0}",
   "Theme: {0}"
+ ],
+ [
+  "✕ {0}",
+  "✕ {0}"
  ]
 ];

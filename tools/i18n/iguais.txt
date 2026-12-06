@@ -97,3 +97,6 @@ backups-de-saves
 jogo
 [data-k="st:
 https://howlongtobeat.com
+em
+historico-de-sessoes.jsonl
+https://api.steampowered.com/ISteamUserStats

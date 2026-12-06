@@ -216,6 +216,13 @@ Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e vol
 - **Mesmo jogo em várias lojas:** um jogo que você tem na Steam e na Epic, por exemplo, aparece uma vez só. Ele abre pela cópia instalada (ou a mais jogada), as outras ficam em "Também em" nos detalhes e o tempo jogado é somado. Dá para desligar em Configurações › Lojas e bibliotecas, ou separar uma cópia só.
 - **Tempo para zerar:** os detalhes mostram quanto tempo leva para terminar a história, a história com extras e 100%, segundo o HowLongToBeat. Em Configurações › Artes e metadados dá para buscar de todos os jogos de uma vez.
 
+## Conquistas e estatísticas
+
+- **Conquistas da Steam:** aparecem nos detalhes do jogo (quantas você tem, barra de progresso e as últimas desbloqueadas), com uma tela com a lista completa. Usam a chave da Steam Web API de Configurações › Lojas e bibliotecas, e o perfil precisa ter "Detalhes de jogos" público.
+- **RetroAchievements:** para jogos de emulador. Em Configurações › Conquistas, coloque seu usuário e a Web API Key do site. O jogo é reconhecido pelo arquivo da ROM (cartuchos) ou pelo nome (discos). Mostra também os pontos e dá para contar só o modo hardcore.
+- As conquistas são atualizadas ao abrir os detalhes e logo depois de fechar o jogo.
+- **Estatísticas** (Menu › Estatísticas): horas jogadas, jogos na biblioteca, já jogados, zerados, horas deste mês, conquistas, horas por mês e por dia da semana, por loja e sistema, gêneros mais jogados, os 10 mais jogados, status e conquistas recentes. O histórico de sessões fica em `Orbita Data\historico-de-sessoes.jsonl` e começa a contar na versão 1.11.
+
 ## Coleções
 
 Abra **Menu › Coleções** (ou o filtro, ou o menu do jogo no botão Y › Coleções…) para juntar jogos do seu jeito:
