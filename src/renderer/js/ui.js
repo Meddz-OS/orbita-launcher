@@ -315,7 +315,7 @@ export const SYSTEM_ABBR = {
 /** Sigla de um grupo de filtro (loja ou sistema). */
 export function groupAbbr(k) {
   if (k.startsWith('sys:')) { const n = k.slice(4); return SYSTEM_ABBR[n] || n.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase(); }
-  return ({ steam: 'ST', epic: 'EG', gog: 'GOG', xbox: 'XB', ubisoft: 'UB', ea: 'EA', battlenet: 'BN', recomp: 'RC', recomps: 'RC', recomplauncher: 'RL', hydra: 'HY', emulator: 'EMU', folder: 'PC', manual: 'PC' })[k] || k.slice(0, 2).toUpperCase();
+  return ({ steam: 'ST', epic: 'EG', gog: 'GOG', xbox: 'XB', ubisoft: 'UB', ea: 'EA', battlenet: 'BN', amazon: 'AM', itch: 'IT', rockstar: 'R*', recomp: 'RC', recomps: 'RC', recomplauncher: 'RL', hydra: 'HY', emulator: 'EMU', folder: 'PC', manual: 'PC' })[k] || k.slice(0, 2).toUpperCase();
 }
 /** Nome de um grupo de filtro (loja ou "sys:<sistema>"). */
 export function groupLabel(k) {
@@ -324,5 +324,5 @@ export function groupLabel(k) {
 }
 export const SOURCE_LABEL = {
   steam: 'Steam', epic: 'Epic Games', gog: 'GOG', xbox: 'Xbox', ubisoft: 'Ubisoft Connect', ea: 'EA app',
-  battlenet: 'Battle.net', recomp: 'N64Recomp Launcher', recomplauncher: 'RecompLauncher', recomps: 'Recomps', hydra: 'Hydra', emulator: 'Emulador', folder: 'Pasta', manual: 'Personalizado'
+  battlenet: 'Battle.net', amazon: 'Amazon Games', itch: 'itch.io', rockstar: 'Rockstar', recomp: 'N64Recomp Launcher', recomplauncher: 'RecompLauncher', recomps: 'Recomps', hydra: 'Hydra', emulator: 'Emulador', folder: 'Pasta', manual: 'Personalizado'
 };

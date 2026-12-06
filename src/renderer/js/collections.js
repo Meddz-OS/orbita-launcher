@@ -1,7 +1,7 @@
 // Coleções próprias: manuais (você escolhe os jogos) e automáticas (por regras)
 import { h, icon, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, groupLabel, groupAbbr, osk } from './ui.js';
 import { focus, focusFirst, input } from './nav.js';
-import { state, collections, collectionById, inCollection, matchRules, sources, gameById } from './state.js';
+import { state, collections, collectionById, inCollection, matchRules, sources, gameById, STATUSES } from './state.js';
 import { art } from './themes.js';
 
 let app = null;
@@ -27,7 +27,8 @@ async function saveOne(c) {
 
 const SORTS = [
   { value: 'name', label: 'Nome' }, { value: 'recent', label: 'Jogado por último' }, { value: 'playtime', label: 'Tempo jogado' },
-  { value: 'added', label: 'Adicionado por último' }, { value: 'year', label: 'Ano de lançamento' }, { value: 'rating', label: 'Nota' }
+  { value: 'added', label: 'Adicionado por último' }, { value: 'year', label: 'Ano de lançamento' }, { value: 'rating', label: 'Nota' },
+  { value: 'myrating', label: 'Sua nota' }, { value: 'status', label: 'Status' }, { value: 'hltb', label: 'Tempo para zerar' }
 ];
 
 const TEMPLATES = [
@@ -37,7 +38,9 @@ const TEMPLATES = [
   { name: 'Esquecidos', hint: 'Sem jogar há 6 meses', icon: 'moon', rules: { notPlayedFor: 180 }, sort: 'recent' },
   { name: 'Mais de 20 horas', icon: 'fire', rules: { minHours: 20 }, sort: 'playtime' },
   { name: 'Bem avaliados', hint: 'Nota 80 ou mais', icon: 'trophy', rules: { minRating: 80 }, sort: 'rating' },
-  { name: 'Retrô', hint: 'Lançados antes de 2000', icon: 'gamepad', rules: { yearTo: 1999 }, sort: 'year' }
+  { name: 'Retrô', hint: 'Lançados antes de 2000', icon: 'gamepad', rules: { yearTo: 1999 }, sort: 'year' },
+  { name: 'Na fila', hint: 'Status: na fila', icon: 'clock', rules: { status: 'queue' }, sort: 'hltb' },
+  { name: 'Zerados', hint: 'Status: zerado', icon: 'check', rules: { status: 'beaten' }, sort: 'recent' }
 ];
 
 /* ============================== LISTA DE COLEÇÕES ============================== */
@@ -131,6 +134,7 @@ export function openCollectionEditor(orig, { isNew, onDone } = {}) {
       choice('Já jogado', [{ value: '', label: 'Tanto faz' }, { value: 'played', label: 'Sim' }, { value: 'never', label: 'Nunca jogado' }], r.played || '', (v) => set('played', v)),
       choice('Instalado', [{ value: '', label: 'Tanto faz' }, { value: 'yes', label: 'Sim' }, { value: 'no', label: 'Não' }], r.installed || '', (v) => set('installed', v)),
       choice('Favorito', [{ value: '', label: 'Tanto faz' }, { value: 'yes', label: 'Sim' }, { value: 'no', label: 'Não' }], r.favorite || '', (v) => set('favorite', v))),
+    choice('Status', [{ value: '', label: 'Tanto faz' }, ...STATUSES.map((s) => ({ value: s.id, label: s.label })), { value: 'none', label: 'Sem status' }], r.status || '', (v) => set('status', v)),
     h('div', { class: 'form-cols' },
       choice('Tempo jogado: pelo menos', opts([0, 1, 2, 5, 10, 20, 50, 100], (v) => (v === 1 ? '1 hora' : `${v} horas`)), +r.minHours || 0, (v) => set('minHours', v)),
       choice('Tempo jogado: no máximo', opts([0, 1, 2, 5, 10, 20, 50, 100], (v) => (v === 1 ? '1 hora' : `${v} horas`)), +r.maxHours || 0, (v) => set('maxHours', v))),

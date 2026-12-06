@@ -49,6 +49,7 @@ contextBridge.exposeInMainWorld('api', {
     list: invoke('recomp:list'), install: invoke('recomp:install'), uninstall: invoke('recomp:uninstall'),
     romInfo: invoke('recomp:romInfo'), configureRom: invoke('recomp:configureRom'), setExe: invoke('recomp:setExe'), installs: invoke('recomp:installs')
   },
+  hltb: { fetch: invoke('hltb:fetch'), clear: invoke('hltb:clear') },
   saves: {
     info: invoke('saves:info'), backup: invoke('saves:backup'), restore: invoke('saves:restore'), remove: invoke('saves:remove'),
     setDirs: invoke('saves:setDirs'), openFolder: invoke('saves:openFolder'), backupAll: invoke('saves:backupAll'), openLog: invoke('saves:openLog')
@@ -57,6 +58,6 @@ contextBridge.exposeInMainWorld('api', {
   on: {
     libraryChanged: on('library:changed'), gameUpdated: on('game:updated'), syncProgress: on('sync:progress'),
     metadataProgress: on('metadata:progress'), gameStarted: on('game:started'), gameStopped: on('game:stopped'),
-    fullscreen: on('window:fullscreen'), recompProgress: on('recomp:progress'), notice: on('app:notice'), updateStatus: on('update:status'), updateDone: on('update:done'), savesDone: on('saves:done'), savesProgress: on('saves:progress')
+    fullscreen: on('window:fullscreen'), recompProgress: on('recomp:progress'), notice: on('app:notice'), updateStatus: on('update:status'), updateDone: on('update:done'), savesDone: on('saves:done'), hltbProgress: on('hltb:progress'), savesProgress: on('saves:progress')
   }
 });

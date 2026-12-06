@@ -5,7 +5,7 @@ export const state = {
   games: [],
   running: new Set(),
   tab: 'recent',
-  filter: { source: null, platform: null, installedOnly: false, search: '', collection: null },
+  filter: { source: null, platform: null, installedOnly: false, search: '', collection: null, status: null },
   focusedId: null,
   customThemes: []
 };
@@ -24,6 +24,49 @@ export function mediaUrl(g, kind) {
 }
 
 export function visibleGames() {
+  const list = filteredGames();
+  return state.settings && state.settings.general.mergeDuplicates === false ? list.map((g) => { g._copies = null; return g; }) : mergeCopies(list);
+}
+
+/* ===================== MESMO JOGO EM LOJAS DIFERENTES ===================== */
+/** Nome reduzido para comparar ("DOOM™ Eternal" = "Doom Eternal"). */
+export function mergeKey(g) {
+  return String(g.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[™®©]/g, '').replace(/\b(the|a)\b/g, '').replace(/[^a-z0-9]/g, '');
+}
+const MERGE_ORDER = ['steam', 'gog', 'epic', 'xbox', 'ea', 'ubisoft', 'battlenet', 'amazon', 'itch', 'rockstar', 'hydra'];
+const storeRank = (g) => { const i = MERGE_ORDER.indexOf(g.source); return i < 0 ? 50 : i; };
+/** Qual cópia representa o jogo: a instalada, depois a mais jogada, depois a loja na ordem acima. */
+function bestCopy(a, b) {
+  if (!!a.installed !== !!b.installed) return a.installed ? a : b;
+  if ((a.playtime || 0) !== (b.playtime || 0)) return (a.playtime || 0) > (b.playtime || 0) ? a : b;
+  return storeRank(a) <= storeRank(b) ? a : b;
+}
+/** Junta cópias do mesmo jogo de lojas de PC diferentes num item só (as outras ficam em g._copies). */
+function mergeCopies(list) {
+  const groups = new Map();
+  const out = [];
+  for (const g of list) {
+    g._copies = null;
+    if (g.source === 'emulator' || g.noMerge || g.source === 'manual' && !g.installDir) { out.push(g); continue; }
+    const k = mergeKey(g);
+    if (k.length < 2) { out.push(g); continue; }
+    const arr = groups.get(k);
+    if (arr) arr.push(g); else { groups.set(k, [g]); out.push(k); }
+  }
+  return out.map((x) => {
+    if (typeof x !== 'string') return x;
+    const arr = groups.get(x);
+    if (arr.length === 1) return arr[0];
+    if (new Set(arr.map((g) => g.source)).size === 1) return arr; // mesma loja duas vezes: não junta
+    const main = arr.reduce(bestCopy);
+    main._copies = arr.filter((g) => g !== main);
+    return main;
+  }).flat();
+}
+
+/** Jogos que passam pelos filtros, sem juntar cópias. */
+export function filteredGames() {
   const f = state.filter;
   const showHidden = state.settings && state.settings.general.showHidden;
   return state.games.filter((g) => {
@@ -32,6 +75,7 @@ export function visibleGames() {
     if (f.platform && g.platform !== f.platform) return false;
     if (f.installedOnly && !g.installed) return false;
     if (f.collection) { const c = collectionById(f.collection); if (c && !inCollection(g, c)) return false; }
+    if (f.status && (f.status === 'none' ? !!g.status : g.status !== f.status)) return false;
     if (f.search) {
       const q = f.search.toLowerCase();
       if (!(`${g.name} ${(g.meta.genres || []).join(' ')} ${g.platform}`).toLowerCase().includes(q)) return false;
@@ -43,6 +87,15 @@ export function visibleGames() {
 const byName = (a, b) => (a.sortName || a.name).localeCompare(b.sortName || b.name, 'pt-BR');
 
 export function gamesForTab(tab = state.tab) {
+  const list = tabGames(tab);
+  const sort = state.settings && state.settings.general.librarySort;
+  return sort && sort !== 'default' ? sortGames(list, sort) : list;
+}
+
+/** Algum filtro que recorta a biblioteca (loja, sistema, coleção ou status) está ligado? */
+export function narrowed() { const f = state.filter; return !!(f.source || f.platform || f.collection || f.status); }
+
+function tabGames(tab) {
   const list = visibleGames();
   if (tab.startsWith('col:')) {
     const c = collectionById(tab.slice(4));
@@ -52,13 +105,13 @@ export function gamesForTab(tab = state.tab) {
     case 'recent': {
       const played = list.filter((g) => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
       // Com loja, sistema ou coleção escolhidos, mostra também os que nunca foram jogados
-      const all = !!(state.filter.source || state.filter.platform || state.filter.collection);
+      const all = narrowed();
       const rest = list.filter((g) => !g.lastPlayed && (all || g.installed)).sort((a, b) => b.added - a.added);
       return [...played, ...rest];
     }
     case 'favorites': return list.filter((g) => g.favorite).sort(byName);
     case 'most': {
-      const all = !!(state.filter.source || state.filter.platform || state.filter.collection);
+      const all = narrowed();
       return list.filter((g) => all || g.playtime > 0).sort((a, b) => (b.playtime || 0) - (a.playtime || 0) || byName(a, b));
     }
     case 'new': return [...list].sort((a, b) => b.added - a.added);
@@ -78,7 +131,7 @@ export function upsertGame(g) {
 export function groupOf(g) {
   return g.source === 'emulator' ? 'sys:' + (g.platform || 'Outro') : g.source;
 }
-const STORE_ORDER = ['steam', 'epic', 'gog', 'xbox', 'ubisoft', 'ea', 'battlenet', 'hydra', 'recomps', 'recomplauncher', 'recomp', 'folder', 'manual'];
+const STORE_ORDER = ['steam', 'epic', 'gog', 'xbox', 'ubisoft', 'ea', 'battlenet', 'amazon', 'itch', 'rockstar', 'hydra', 'recomps', 'recomplauncher', 'recomp', 'folder', 'manual'];
 /** Lojas primeiro (na ordem acima), depois cada sistema de emulador em ordem alfabética. */
 export function sources() {
   const all = [...new Set(state.games.filter((g) => !g.hidden || (state.settings && state.settings.general.showHidden)).map(groupOf))];
@@ -121,6 +174,7 @@ export function matchRules(g, r) {
   if (r.favorite === 'yes' && !g.favorite) return false;
   if (r.favorite === 'no' && g.favorite) return false;
   const played = (g.playtime || 0) > 0 || !!g.lastPlayed;
+  if (r.status && (r.status === 'none' ? !!g.status : g.status !== r.status)) return false;
   if (r.played === 'never' && played) return false;
   if (r.played === 'played' && !played) return false;
   const hrs = (g.playtime || 0) / 3600;
@@ -146,6 +200,43 @@ export function sortGames(list, sort, c) {
     case 'added': return a.sort((x, y) => (y.added || 0) - (x.added || 0));
     case 'year': return a.sort((x, y) => (parseInt(y.meta.releaseYear, 10) || 0) - (parseInt(x.meta.releaseYear, 10) || 0) || byName(x, y));
     case 'rating': return a.sort((x, y) => (+y.meta.rating || 0) - (+x.meta.rating || 0) || byName(x, y));
+    case 'myrating': return a.sort((x, y) => (y.userRating || 0) - (x.userRating || 0) || (+y.meta.rating || 0) - (+x.meta.rating || 0) || byName(x, y));
+    case 'status': return a.sort((x, y) => statusOrder(x) - statusOrder(y) || byName(x, y));
+    case 'hltb': return a.sort((x, y) => hltbMain(x) - hltbMain(y) || byName(x, y));
     default: return a.sort(byName);
   }
+}
+
+/* ============================= STATUS DO JOGO ============================= */
+export const STATUSES = [
+  { id: 'playing', label: 'Jogando', icon: 'gamepad' },
+  { id: 'queue', label: 'Na fila', icon: 'clock' },
+  { id: 'beaten', label: 'Zerado', icon: 'check' },
+  { id: 'completed', label: '100%', icon: 'trophy' },
+  { id: 'abandoned', label: 'Abandonado', icon: 'x' }
+];
+export const statusById = (id) => STATUSES.find((s) => s.id === id) || null;
+const statusOrder = (g) => { const i = STATUSES.findIndex((s) => s.id === g.status); return i < 0 ? 99 : i; };
+/** Tempo para zerar (HowLongToBeat), em horas; sem dado vai para o fim. */
+export const hltbMain = (g) => { const x = g.hltb || {}; return x.main || x.mainExtra || x.complete || 1e9; };
+
+export const SORTS = [
+  { value: 'default', label: 'Padrão da aba' },
+  { value: 'name', label: 'Nome' },
+  { value: 'recent', label: 'Jogado por último' },
+  { value: 'playtime', label: 'Tempo jogado' },
+  { value: 'added', label: 'Adicionado por último' },
+  { value: 'year', label: 'Ano de lançamento' },
+  { value: 'rating', label: 'Nota da crítica' },
+  { value: 'myrating', label: 'Sua nota' },
+  { value: 'status', label: 'Status' },
+  { value: 'hltb', label: 'Tempo para zerar' }
+];
+
+/** Outras cópias do mesmo jogo em outras lojas (vazio se juntar estiver desligado). */
+export function copiesOf(g) {
+  if (!g || g.noMerge || g.source === 'emulator' || (state.settings && state.settings.general.mergeDuplicates === false)) return [];
+  const k = mergeKey(g);
+  if (k.length < 2) return [];
+  return state.games.filter((x) => x.id !== g.id && x.source !== g.source && x.source !== 'emulator' && !x.noMerge && (!x.hidden || state.settings.general.showHidden) && mergeKey(x) === k);
 }

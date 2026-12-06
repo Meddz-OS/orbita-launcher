@@ -61,6 +61,9 @@ const DEFAULT_SETTINGS = {
     ubisoft: { enabled: true },
     ea: { enabled: true },
     battlenet: { enabled: true },
+    amazon: { enabled: true },
+    itch: { enabled: true, dirs: [] },
+    rockstar: { enabled: true },
     recomp: { enabled: true, launcherDir: '', launchMode: 'direct' },
     recompLauncher: { enabled: true, launchMode: 'launcher', exePath: '', dataDir: '' },
     hydra: { enabled: true, launchMode: 'hydra', importUninstalled: false, dataDir: '' },
@@ -75,6 +78,7 @@ const DEFAULT_SETTINGS = {
   multiDisc: { beside: false },
   metadata: {
     autoDownload: true,
+    hltb: true,
     sgdbKey: '',
     igdbClientId: '',
     igdbSecret: '',

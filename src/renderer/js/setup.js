@@ -27,6 +27,9 @@ const STORES = [
   { key: 'ubisoft', name: 'Ubisoft Connect', abbr: 'UB' },
   { key: 'ea', name: 'EA app', abbr: 'EA' },
   { key: 'battlenet', name: 'Battle.net', abbr: 'BN' },
+  { key: 'amazon', name: 'Amazon Games', abbr: 'AM' },
+  { key: 'itch', name: 'itch.io', abbr: 'IT' },
+  { key: 'rockstar', name: 'Rockstar Games Launcher', abbr: 'R*' },
   { key: 'hydra', name: 'Hydra Launcher', abbr: 'HY' },
   { key: 'recompLauncher', detect: 'recomplauncher', name: 'RecompLauncher', abbr: 'RL' }
 ];

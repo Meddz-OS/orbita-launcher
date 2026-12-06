@@ -132,7 +132,20 @@ async function libraries(rerender) {
       toggle('Xbox / Game Pass (Microsoft Store)', i.xbox.enabled, (v) => set('xbox', { enabled: v })),
       toggle('Ubisoft Connect', i.ubisoft.enabled, (v) => set('ubisoft', { enabled: v })),
       toggle('EA app', i.ea.enabled, (v) => set('ea', { enabled: v })),
-      toggle('Battle.net', i.battlenet.enabled, (v) => set('battlenet', { enabled: v }))),
+      toggle('Battle.net', i.battlenet.enabled, (v) => set('battlenet', { enabled: v })),
+      toggle('Amazon Games', (i.amazon || {}).enabled !== false, (v) => set('amazon', { enabled: v })),
+      toggle('Rockstar Games Launcher', (i.rockstar || {}).enabled !== false, (v) => set('rockstar', { enabled: v }), 'Abre pelo executável do jogo, que chama o launcher da Rockstar sozinho.')),
+    section('itch.io',
+      toggle('Importar jogos do app do itch', (i.itch || {}).enabled !== false, (v) => set('itch', { enabled: v }), 'Lê os jogos instalados pelo app do itch.io (com título, capa e descrição).'),
+      ...((i.itch && i.itch.dirs) || []).map((d) => h('div', { class: 'list-row' }, icon('folder'), h('span', null, d),
+        h('button', { class: 'btn small', onclick: async () => { await set('itch', { dirs: i.itch.dirs.filter((x) => x !== d) }); rerender(); } }, icon('trash'), 'Remover'))),
+      h('button', { class: 'btn small', onclick: async () => {
+        const d = await window.api.dialog.openFolder({});
+        if (d) { await set('itch', { dirs: [...((i.itch && i.itch.dirs) || []), d] }); rerender(); }
+      } }, icon('plus'), 'Outra pasta de instalação do itch')),
+    section('Jogos repetidos',
+      toggle('Juntar o mesmo jogo de lojas diferentes', state.settings.general.mergeDuplicates !== false, async (v) => { await save({ general: { mergeDuplicates: v } }); app.render(); },
+        'Um jogo que você tem na Steam e na Epic, por exemplo, aparece uma vez só. Ele abre pela cópia instalada (ou a mais jogada) e as outras ficam em “Também em” nos detalhes. O tempo jogado é somado.')),
     section('Pastas de jogos monitoradas',
       h('p', { class: 'muted' }, 'Cada subpasta vira um jogo (ótimo para jogos portáteis, ports nativos e instaladores avulsos).'),
       ...folders.map((f, idx) => h('div', { class: 'list-row' }, icon('folder'), h('span', null, f.path),
@@ -402,6 +415,18 @@ async function metadata(rerender) {
       toggle('libretro-thumbnails (capas de jogos de emulador)', md.sources.libretro, (v) => set({ sources: { libretro: v } })),
       toggle('Wikipédia (descrição quando não houver outra)', md.sources.wikipedia, (v) => set({ sources: { wikipedia: v } })),
       toggle('SteamGridDB', md.sources.sgdb, (v) => set({ sources: { sgdb: v } }))),
+    section('Tempo para zerar (HowLongToBeat)',
+      toggle('Mostrar o tempo para zerar nos detalhes', md.hltb !== false, (v) => set({ hltb: v }), 'Busca no HowLongToBeat quanto tempo leva para terminar a história, a história com extras e 100%. Também dá para ordenar a biblioteca por isso.'),
+      h('div', { class: 'row-buttons' }, h('button', { class: 'btn', onclick: async (e) => {
+        const btn = e.currentTarget; btn.disabled = true;
+        const n = await window.api.hltb.fetch('all');
+        if (!n) { toast('Todos os jogos já foram conferidos nos últimos dias', 'ok'); btn.disabled = false; return; }
+        toast(`Buscando o tempo para zerar de ${n} jogos…`);
+        const off = window.api.on.hltbProgress((p) => {
+          if (p.error) { toast('O HowLongToBeat não respondeu. Tente de novo mais tarde.', 'error'); }
+          if (p.finished) { off(); btn.disabled = false; if (!p.error) toast('Tempos para zerar atualizados', 'ok'); }
+        });
+      } }, icon('clock'), 'Buscar para todos os jogos'))),
     section('Automação',
       toggle('Baixar artes e informações automaticamente para jogos novos', md.autoDownload, (v) => set({ autoDownload: v })),
       toggle('Baixar descrições, gêneros e desenvolvedora', md.downloadDescriptions, (v) => set({ downloadDescriptions: v })),

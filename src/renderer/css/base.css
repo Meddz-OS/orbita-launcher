@@ -518,3 +518,14 @@ body[data-theme="lumen"] .bg-video { display: none; }
 .sv-list { max-height: 34vh; overflow: auto; }
 .saves-dialog .f-title { margin-top: 1rem; }
 .muted.small { font-size: .85em; }
+.badge-done { color: #5ee08b; }
+.badge-done.full { color: #ffd15c; }
+.d-copies { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .2rem 0 1rem; font-size: .9rem; }
+.d-copies > span { opacity: .7; margin-right: .2rem; }
+.d-copies .pill.small { padding: .35rem .8rem; font-size: .85rem; min-width: 0; width: auto; }
+.d-copies .pill b { font-size: .7rem; opacity: .75; margin-right: .4rem; letter-spacing: .05em; }
+.d-hltb { margin: -.4rem 0 1.2rem; }
+.d-hltb:empty { display: none; }
+.d-hltb-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; margin-bottom: .4rem; }
+.d-hltb-title small { text-transform: none; letter-spacing: 0; opacity: .8; }
+.d-hltb-row { display: flex; gap: 2rem; }

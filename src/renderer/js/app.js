@@ -3,7 +3,7 @@ import { h, toast, confirmDialog, topModal } from './ui.js';
 import { focus, focusFirst, onAction, current, configure as configureNav, setDefaultFocus } from './nav.js';
 import { music } from './music.js';
 import { sounds } from './sounds.js';
-import { state, TABS, allTabs, collectionById, gamesForTab, gameById, upsertGame, mediaUrl } from './state.js';
+import { state, TABS, allTabs, collectionById, narrowed, gamesForTab, gameById, upsertGame, mediaUrl } from './state.js';
 import { themeById, bindThemeHelpers } from './themes.js';
 import { openRecompStore, bindRecompApp } from './recomp.js';
 import { bindApp, openDetails, gameOptions, openSearch, openFilter, openMainMenu, addGameMenu, hints } from './views.js';
@@ -23,7 +23,6 @@ let theme = null;
 let customStyle = null;
 
 let filterPrevTab = null;
-const narrowed = () => !!(state.filter.source || state.filter.platform || state.filter.collection);
 
 const app = {
   async init() {
@@ -109,7 +108,7 @@ const app = {
   async update(id, patch) {
     const g = await window.api.library.update(id, patch);
     app.replaceGame(g);
-    if ('favorite' in patch || 'hidden' in patch) app.render();
+    if ('favorite' in patch || 'hidden' in patch || 'status' in patch || 'userRating' in patch) app.render();
     return g;
   },
 
@@ -150,7 +149,7 @@ const app = {
     if (!now) filterPrevTab = filterPrevTab && state.tab === 'all' ? filterPrevTab : null;
     app.render();
   },
-  clearFilter() { app.setFilter({ source: null, platform: null, installedOnly: false, search: '', collection: null }); },
+  clearFilter() { app.setFilter({ source: null, platform: null, installedOnly: false, search: '', collection: null, status: null }); },
 
   async sync() {
     toast('Sincronizando bibliotecas…');

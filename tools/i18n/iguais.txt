@@ -95,3 +95,5 @@ Orbita Data\\backups-de-saves
 backup-de-saves.log
 backups-de-saves
 jogo
+[data-k="st:
+https://howlongtobeat.com

@@ -104,6 +104,9 @@ Cada jogo pode ter um vídeo que toca atrás da tela quando ele está em foco e 
 | Ubisoft Connect | Jogos instalados | `uplay://launch/` |
 | EA app | Jogos instalados | executável principal |
 | Battle.net | Jogos instalados | `Battle.net.exe --exec="launch …"` |
+| Amazon Games | Jogos instalados (registro do Windows) | `amazon-games://play/` |
+| itch.io | Jogos instalados pelo app do itch, com título, capa e descrição (`.itch\receipt.json.gz`) | executável principal |
+| Rockstar Games Launcher | Jogos instalados | executável do jogo (abre o launcher da Rockstar) |
 | RecompLauncher (elripalda) | Jogos instalados (`%APPDATA%\com.recomplauncher.app\library.json`), tempo de jogo e artes do catálogo dele | `RecompLauncher.exe --play <id>` (saves na nuvem dele) ou executável direto |
 | Hydra Launcher | Jogos com executável na biblioteca do Hydra (`hydra-db`), tempo de jogo, artes e recomps instalados pelo Hydra | `hydralauncher://run` (o Hydra conta tempo e conquistas) ou executável direto |
 | Loja de recomps do Orbita | Recomps instalados pelo próprio Orbita | executável, com os argumentos da cópia do jogo |
@@ -203,6 +206,15 @@ Com um jogo aberto pelo Orbita, dê um **toque rápido em Select + Start** para 
 ## Fechar o jogo pelo controle
 
 Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e voltar ao Orbita. O emulador recebe um pedido para fechar (dá tempo de salvar) e só é forçado se não responder. Funciona com o jogo em primeiro plano porque lê o controle direto do Windows (XInput; controles PlayStation também em DirectInput). Para o atalho fechar na hora, o Orbita desliga a pergunta "tem certeza que quer sair?" dos emuladores: no Dolphin só durante o jogo, e no PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi e Azahar/Citra mudando só essa opção no arquivo de configuração deles (o original fica salvo como `.orbita-bak`). Dá para desligar isso nas configurações. Em **Configurações › Controle** dá para trocar a combinação (LB + RB + Select + Start, L3 + R3…), o tempo e se vale só para emuladores e recomps (padrão) ou para todos os jogos.
+
+## Organizar a biblioteca
+
+- **Status:** marque cada jogo como Jogando, Na fila, Zerado, 100% ou Abandonado (botão nos detalhes ou Y › Status…). Zerados e 100% ganham um selo na capa.
+- **Sua nota:** de 1 a 5 estrelas (Y › Sua nota…).
+- **Ordenar:** no filtro, ordene todas as abas por nome, jogado por último, tempo jogado, adicionado, ano, nota da crítica, sua nota, status ou tempo para zerar. "Padrão da aba" mantém a ordem própria de cada uma.
+- **Filtrar por status:** no filtro, e também nas regras das coleções automáticas.
+- **Mesmo jogo em várias lojas:** um jogo que você tem na Steam e na Epic, por exemplo, aparece uma vez só. Ele abre pela cópia instalada (ou a mais jogada), as outras ficam em "Também em" nos detalhes e o tempo jogado é somado. Dá para desligar em Configurações › Lojas e bibliotecas, ou separar uma cópia só.
+- **Tempo para zerar:** os detalhes mostram quanto tempo leva para terminar a história, a história com extras e 100%, segundo o HowLongToBeat. Em Configurações › Artes e metadados dá para buscar de todos os jogos de uma vez.
 
 ## Coleções
 

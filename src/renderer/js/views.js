@@ -1,7 +1,7 @@
 // Telas sobrepostas: detalhes, opções, seletor de artes, edição, adicionar jogo, busca, filtros, menu
 import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, fmtPlaytime, fmtDate, SOURCE_LABEL, groupLabel, groupAbbr, osk, tr } from './ui.js';
 import { focus, focusFirst, onAction, current, input } from './nav.js';
-import { state, mediaUrl, gameById, platforms, sources, collections } from './state.js';
+import { state, mediaUrl, gameById, platforms, sources, collections, STATUSES, statusById, SORTS, copiesOf } from './state.js';
 import { openSaves } from './saves.js';
 import { gameCollections, openCollections, countIn } from './collections.js';
 import { art, logo } from './themes.js';
@@ -17,6 +17,7 @@ export function openDetails(g) {
     g = gameById(g.id) || g;
     const hero = mediaUrl(g, 'hero') || mediaUrl(g, 'cover');
     const running = state.running.has(g.id);
+    const copies = copiesOf(g);
     const desc = h('div', { class: 'd-desc focusable', tabindex: '-1', 'data-rscroll': true }, g.meta.description || 'Sem descrição. Use “Mais › Buscar informações online” para baixar.');
     const content = h('div', { class: 'details' },
       h('div', { class: 'd-hero', style: hero ? { backgroundImage: `url("${hero}")` } : {} }),
@@ -26,15 +27,20 @@ export function openDetails(g) {
         h('div', { class: 'd-left' },
           logo(g, 'd-logo'),
           h('div', { class: 'd-meta' }, [SOURCE_LABEL[g.source] || g.source, g.platform, g.meta.releaseYear, g.installed ? null : 'Não instalado'].filter(Boolean).join('  •  ')),
+          copies.length ? h('div', { class: 'd-copies', 'data-nav-group': 'x' }, h('span', null, 'Também em'),
+            copies.map((c) => h('button', { class: 'pill small', onclick: () => copyActions(c, m) }, h('b', null, groupAbbr(c.source)), SOURCE_LABEL[c.source] || c.source, c.installed ? null : h('small', null, ' · não instalado')))) : null,
           h('div', { class: 'd-actions', 'data-nav-group': 'x' },
             h('button', { class: 'pill primary', 'data-autofocus': true, onclick: () => running ? app.stop(g) : app.play(g) }, icon(running ? 'stop' : g.installed ? 'play' : 'download'), running ? 'Parar' : g.installed ? 'Jogar' : 'Instalar'),
             h('button', { class: 'pill', onclick: async () => { await app.update(g.id, { favorite: !g.favorite }); render(); } }, icon(g.favorite ? 'starFill' : 'star'), g.favorite ? 'Favorito' : 'Favoritar'),
+            h('button', { class: 'pill' + (g.status ? ' st-' + g.status : ''), onclick: () => pickStatus(g, m) }, icon((statusById(g.status) || { icon: 'list' }).icon), statusById(g.status) ? statusById(g.status).label : 'Status'),
             h('button', { class: 'pill', onclick: () => openArtPicker(g, 'cover') }, icon('image'), 'Artes'),
             h('button', { class: 'pill', onclick: () => openEditor(g) }, icon('edit'), 'Editar'),
             h('button', { class: 'pill', onclick: () => gameOptions(g, { fromDetails: m }) }, icon('menu'), 'Mais')),
           h('div', { class: 'd-stats' },
-            stat('Tempo jogado', fmtPlaytime(g.playtime)), stat('Última vez', fmtDate(g.lastPlayed)),
-            stat('Sessões', String(g.playCount || 0)), g.meta.rating ? stat('Nota', `${g.meta.rating}/100`) : null),
+            stat('Tempo jogado', fmtPlaytime([g, ...copies].reduce((a, x) => a + (x.playtime || 0), 0))), stat('Última vez', fmtDate(Math.max(...[g, ...copies].map((x) => x.lastPlayed || 0)) || null)),
+            stat('Sessões', String(g.playCount || 0)), g.meta.rating ? stat('Nota', `${g.meta.rating}/100`) : null,
+            g.userRating ? stat('Sua nota', '★'.repeat(g.userRating) + '☆'.repeat(5 - g.userRating)) : null),
+          hltbBox(g),
           desc),
         h('div', { class: 'd-right' },
           art(g, 'cover', 'd-cover'),
@@ -72,6 +78,61 @@ export function openDetails(g) {
   render();
   return m;
 }
+/** Ações de uma cópia do jogo em outra loja (mostrada em "Também em"). */
+function copyActions(c, details) {
+  const store = SOURCE_LABEL[c.source] || c.source;
+  actionMenu(`${c.name} — ${store}`, [
+    { icon: c.installed ? 'play' : 'download', label: c.installed ? `Jogar pela ${store}` : `Instalar pela ${store}`, action: () => app.play(c) },
+    { icon: 'info', label: 'Ver os detalhes desta cópia', action: () => { if (details) details.close(); openDetails(c); } },
+    { icon: 'x', label: 'Não juntar esta cópia', hint: 'Ela volta a aparecer separada', action: async () => { await app.update(c.id, { noMerge: true }); app.render(); if (details && details._render) details._render(); } }
+  ]);
+}
+
+/** Escolher o status do jogo (jogando, na fila, zerado…). */
+export function pickStatus(g, details) {
+  const set = async (status) => { await app.update(g.id, { status }); if (details && details._render) details._render(); };
+  actionMenu('Status — ' + g.name, [
+    ...STATUSES.map((s) => ({ icon: s.icon, label: s.label, hint: g.status === s.id ? 'Atual' : null, action: () => set(s.id) })),
+    g.status ? { icon: 'x', label: 'Tirar o status', action: () => set('') } : null
+  ]);
+}
+/** Sua nota para o jogo, de 1 a 5 estrelas. */
+export function pickRating(g, details) {
+  const set = async (userRating) => { await app.update(g.id, { userRating }); if (details && details._render) details._render(); };
+  actionMenu('Sua nota — ' + g.name, [
+    ...[5, 4, 3, 2, 1].map((n) => ({ icon: 'starFill', label: '★'.repeat(n) + '☆'.repeat(5 - n), hint: g.userRating === n ? 'Atual' : null, action: () => set(n) })),
+    g.userRating ? { icon: 'x', label: 'Tirar a nota', action: () => set(0) } : null
+  ]);
+}
+
+/* ----------------------- Tempo para zerar (HowLongToBeat) ----------------------- */
+const fmtH = (n) => `${Number(n).toLocaleString(locale(), { maximumFractionDigits: 1 })} h`;
+function hltbContent(g) {
+  const x = g.hltb;
+  if (!x || !x.checked) return state.settings.metadata.hltb === false ? null : h('span', { class: 'muted' }, 'Buscando o tempo para zerar…');
+  if (!x.found) return null;
+  return [
+    h('div', { class: 'd-hltb-title' }, 'Tempo para zerar', h('small', null, ' · HowLongToBeat')),
+    h('div', { class: 'd-hltb-row' },
+      x.main ? stat('História', fmtH(x.main)) : null,
+      x.mainExtra ? stat('História + extras', fmtH(x.mainExtra)) : null,
+      x.complete ? stat('100%', fmtH(x.complete)) : null)
+  ];
+}
+/** Caixa do tempo para zerar nos detalhes; busca na hora se ainda não tem e se atualiza sozinha. */
+function hltbBox(g) {
+  const box = h('div', { class: 'd-hltb' }, hltbContent(g));
+  if (!(g.hltb && g.hltb.checked) && state.settings.metadata.hltb !== false) {
+    window.api.hltb.fetch([g.id]);
+    const off = window.api.on.gameUpdated((u) => {
+      if (!box.isConnected) { off(); return; }
+      if (u && u.id === g.id && u.hltb && u.hltb.checked) { box.replaceChildren(...[].concat(hltbContent(u) || [])); off(); }
+    });
+    setTimeout(() => { if (box.isConnected && !(gameById(g.id).hltb || {}).checked) box.replaceChildren(); off(); }, 45000);
+  }
+  return box;
+}
+
 function stat(label, value) { return h('div', { class: 'd-stat' }, h('span', null, label), h('b', null, value)); }
 function info(label, value) { return value ? [h('dt', null, label), h('dd', null, value)] : null; }
 
@@ -87,6 +148,10 @@ export function gameOptions(g, opts = {}) {
     { icon: running ? 'stop' : 'play', label: running ? 'Parar jogo' : (g.installed ? 'Jogar' : 'Instalar'), action: () => running ? app.stop(g) : app.play(g) },
     !opts.fromDetails ? { icon: 'info', label: 'Detalhes', action: () => openDetails(g) } : null,
     { icon: g.favorite ? 'starFill' : 'star', label: g.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos', action: () => app.update(g.id, { favorite: !g.favorite }) },
+    { icon: (statusById(g.status) || { icon: 'list' }).icon, label: 'Status…', hint: statusById(g.status) ? statusById(g.status).label : 'Jogando, na fila, zerado…', action: () => pickStatus(g, opts.fromDetails) },
+    { icon: 'starFill', label: 'Sua nota…', hint: g.userRating ? '★'.repeat(g.userRating) : 'De 1 a 5 estrelas', action: () => pickRating(g, opts.fromDetails) },
+    g.noMerge ? { icon: 'link', label: 'Juntar com as outras lojas de novo', action: async () => { await app.update(g.id, { noMerge: false }); app.render(); } } : null,
+    { icon: 'clock', label: 'Buscar o tempo para zerar de novo', hint: 'HowLongToBeat', action: async () => { await window.api.hltb.fetch([g.id], true); toast('Buscando no HowLongToBeat…'); } },
     { icon: 'save', label: 'Saves e backups', hint: 'Guardar ou restaurar os saves', action: () => openSaves(g) },
     { icon: 'bookmark', label: 'Coleções…', hint: 'Pôr ou tirar este jogo de uma coleção', action: () => gameCollections(g) },
     g.source === 'recomps' ? { icon: 'sparkle', label: 'Configurar cópia do jogo / atualizar', action: () => app.openRecomp(g.sourceId) } : null,
@@ -424,6 +489,15 @@ export function openFilter() {
           onclick: () => { app.setFilter({ collection: f.collection === c.id ? null : c.id }); rebuild('[data-k="col:' + c.id + '"]'); }
         }, h('span', { class: 'f-abbr' }, icon(c.kind === 'manual' ? 'bookmark' : 'sparkle')), h('span', { class: 'f-name' }, c.name), h('small', null, String(countIn(c))))),
         h('button', { class: 'f-chip', onclick: () => { m.close(); openCollections(); } }, h('span', { class: 'f-abbr' }, icon('apps')), h('span', { class: 'f-name' }, 'Gerenciar coleções')))] : null,
+      h('div', { class: 'f-title' }, 'Status'),
+      h('div', { class: 'f-chips' }, [...STATUSES, { id: 'none', label: 'Sem status', icon: 'list' }].map((st) => {
+        const n = state.games.filter((g) => (!g.hidden || state.settings.general.showHidden) && (st.id === 'none' ? !g.status : g.status === st.id)).length;
+        return h('button', { class: 'f-chip col' + (f.status === st.id ? ' active' : ''), 'data-k': 'st:' + st.id,
+          onclick: () => { app.setFilter({ status: f.status === st.id ? null : st.id }); rebuild('[data-k="st:' + st.id + '"]'); } },
+        h('span', { class: 'f-abbr' }, icon(st.icon)), h('span', { class: 'f-name' }, st.label), h('small', null, String(n)));
+      })),
+      choice('Ordenar por', SORTS, state.settings.general.librarySort || 'default', async (v) => { state.settings = await window.api.settings.set({ general: { librarySort: v } }); app.render(); },
+        'Vale para todas as abas. “Padrão da aba” mantém a ordem de cada uma (Recentes por data, Mais jogados por tempo…).'),
       otherPl.length ? choice('Outras plataformas', [{ value: null, label: 'Todas' }, ...otherPl.map((p) => ({ value: p, label: p }))], f.platform, (v) => app.setFilter({ platform: v })) : null,
       toggle('Somente instalados', f.installedOnly, (v) => app.setFilter({ installedOnly: v })),
       toggle('Mostrar jogos ocultos', state.settings.general.showHidden, async (v) => { state.settings = await window.api.settings.set({ general: { showHidden: v } }); app.render(); rebuild(); }),

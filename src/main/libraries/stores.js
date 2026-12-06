@@ -146,6 +146,96 @@ function cleanXboxName(n) {
   return n.replace(/\s*(for windows|pc|\(pc\)|- windows edition)$/i, '').trim();
 }
 
+/* ---------------------------- Amazon Games ---------------------------- */
+// O Amazon Games registra cada jogo no "Programas e Recursos" com o Amazon Game Remover
+// (UninstallString: ... -m Game -p amzn1.adg.product.xxxx). Abre pelo amazon-games://play/<id>.
+async function importAmazon() {
+  const un = await uninstallEntries();
+  const items = [];
+  for (const u of un) {
+    const m = String(u.uninst || '').match(/Amazon Game Remover\.exe"?\s+-m\s+Game\s+-p\s+([A-Za-z0-9.\-]+)/i);
+    if (!m) continue;
+    const dir = (u.loc || '').replace(/"/g, '');
+    if (dir && !w.exists(dir)) continue;
+    items.push({ sourceId: m[1], name: u.name, installed: true, installDir: dir, platform: 'PC', launch: { type: 'url', url: `amazon-games://play/${m[1]}` } });
+  }
+  const app = path.join(process.env.LOCALAPPDATA || '', 'Amazon Games', 'App', 'Amazon Games.exe');
+  return { items, found: items.length > 0 || w.exists(app) };
+}
+
+/* ------------------------------- itch.io ------------------------------ */
+// O app do itch guarda cada jogo instalado numa pasta com .itch/receipt.json.gz (título, id, capa).
+function itchDirs(cfg) {
+  const def = path.join(process.env.APPDATA || '', 'itch', 'apps');
+  return [def, ...((cfg && cfg.dirs) || [])].filter((d, i, a) => d && a.indexOf(d) === i);
+}
+function readItchReceipt(dir) {
+  const zlib = require('zlib');
+  for (const f of ['receipt.json.gz', 'receipt.json']) {
+    const p = path.join(dir, '.itch', f);
+    if (!w.exists(p)) continue;
+    try {
+      const raw = fs.readFileSync(p);
+      return JSON.parse((f.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8'));
+    } catch (_) { /* ignora */ }
+  }
+  return null;
+}
+async function importItch(cfg) {
+  const items = [];
+  let found = false;
+  for (const base of itchDirs(cfg)) {
+    let ents = [];
+    try { ents = fs.readdirSync(base, { withFileTypes: true }); found = true; } catch (_) { continue; }
+    for (const e of ents) {
+      if (!e.isDirectory()) continue;
+      const dir = path.join(base, e.name);
+      const rc = readItchReceipt(dir);
+      const game = rc && rc.game;
+      if (!game) continue;
+      if (game.classification && !/game/i.test(game.classification)) continue; // ferramentas, trilhas sonoras…
+      const exe = w.findMainExe(dir, game.title || e.name, 4);
+      if (!exe) continue;
+      items.push({
+        sourceId: String(game.id || e.name), name: game.title || prettyName(e.name), installed: true, installDir: dir, platform: 'PC',
+        launch: { type: 'exe', target: exe, workingDir: path.dirname(exe) },
+        meta: { description: game.shortText || '', developer: (game.user && (game.user.displayName || game.user.username)) || '' },
+        extra: { art: { cover: game.stillCoverUrl || game.coverUrl || '' }, itch: { url: game.url || '' } }
+      });
+    }
+  }
+  return { items, found };
+}
+
+/* ------------------------- Rockstar Games Launcher -------------------------- */
+// Os jogos do Rockstar Games Launcher aparecem no "Programas e Recursos" com
+// "...\Rockstar Games\Launcher\uninstall.exe" -uninstall=<titulo>. O executável Play*.exe abre o launcher sozinho.
+const ROCKSTAR_EXES = {
+  gta5: ['PlayGTAV.exe', 'GTA5.exe'], gta5_enhanced: ['PlayGTAV.exe', 'GTA5_Enhanced.exe'], rdr2: ['PlayRDR2.exe', 'RDR2.exe'], rdr: ['PlayRDR.exe', 'RDR.exe'],
+  gta4: ['PlayGTAIV.exe', 'GTAIV.exe'], lanoire: ['LANoire.exe'], mp3: ['MaxPayne3.exe'], bully: ['Bully.exe'],
+  gta3unreal: ['Gameface/Binaries/Win64/LibertyCity.exe'], gtavcunreal: ['Gameface/Binaries/Win64/ViceCity.exe'], gtasaunreal: ['Gameface/Binaries/Win64/SanAndreas.exe'],
+  gta3: ['gta3.exe'], gtavc: ['gta-vc.exe'], gtasa: ['gta_sa.exe']
+};
+async function importRockstar() {
+  const un = await uninstallEntries();
+  const items = [];
+  let launcher = false;
+  for (const u of un) {
+    const unin = String(u.uninst || '');
+    if (/^rockstar games launcher$/i.test(u.name || '')) { launcher = true; continue; }
+    const m = unin.match(/Rockstar Games\\Launcher\\uninstall\.exe"?\s+-uninstall=([A-Za-z0-9_]+)/i);
+    if (!m) continue;
+    if (/social club|launcher/i.test(u.name || '')) continue;
+    const dir = (u.loc || '').replace(/"/g, '');
+    if (!dir || !w.exists(dir)) continue;
+    const id = m[1].toLowerCase();
+    const exe = (ROCKSTAR_EXES[id] || []).map((x) => path.join(dir, x)).find((p) => w.exists(p)) || w.findMainExe(dir, u.name);
+    if (!exe) continue;
+    items.push({ sourceId: id, name: u.name, installed: true, installDir: dir, platform: 'PC', launch: { type: 'exe', target: exe, workingDir: path.dirname(exe) } });
+  }
+  return { items, found: launcher || items.length > 0 };
+}
+
 /* --------------------- Pasta de jogos (portáteis) ---------------------- */
 function scanGameFolder(folder, depth = 1) {
   const out = [];
@@ -167,4 +257,4 @@ function prettyName(s) {
   return String(s).replace(/[._]+/g, ' ').replace(/\s*(v?\d+(\.\d+){1,3}|x64|win64|windows|portable)\s*/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 
-module.exports = { importGog, importUbisoft, importEa, importBattlenet, importXbox, scanGameFolder, uninstallEntries };
+module.exports = { importGog, importUbisoft, importEa, importBattlenet, importXbox, importAmazon, importItch, importRockstar, scanGameFolder, uninstallEntries };

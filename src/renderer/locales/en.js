@@ -771,7 +771,55 @@ export const strings = {
  "Ver registro": "View log",
  "GameCube": "GameCube",
  "Wii": "Wii",
- "NVRAM": "NVRAM"
+ "NVRAM": "NVRAM",
+ "Abandonado": "Abandoned",
+ "Abre pelo executável do jogo, que chama o launcher da Rockstar sozinho.": "Opens through the game's executable, which starts the Rockstar launcher by itself.",
+ "Amazon Games": "Amazon Games",
+ "Busca no HowLongToBeat quanto tempo leva para terminar a história, a história com extras e 100%. Também dá para ordenar a biblioteca por isso.": "Looks up on HowLongToBeat how long it takes to finish the story, the story with extras and 100%. You can also sort the library by it.",
+ "Buscando no HowLongToBeat…": "Searching HowLongToBeat…",
+ "Buscando o tempo para zerar…": "Looking up how long to beat…",
+ "Buscar o tempo para zerar de novo": "Look up how long to beat again",
+ "Buscar para todos os jogos": "Look up for all games",
+ "De 1 a 5 estrelas": "From 1 to 5 stars",
+ "Ela volta a aparecer separada": "It shows up on its own again",
+ "História": "Main story",
+ "História + extras": "Main + extras",
+ "Importar jogos do app do itch": "Import games from the itch app",
+ "Jogando": "Playing",
+ "Jogando, na fila, zerado…": "Playing, backlog, beaten…",
+ "Juntar com as outras lojas de novo": "Merge with the other stores again",
+ "Juntar o mesmo jogo de lojas diferentes": "Merge the same game from different stores",
+ "Lê os jogos instalados pelo app do itch.io (com título, capa e descrição).": "Reads the games installed by the itch.io app (with title, cover and description).",
+ "Mostrar o tempo para zerar nos detalhes": "Show how long to beat in the details",
+ "Na fila": "Backlog",
+ "Nota da crítica": "Critic rating",
+ "Não juntar esta cópia": "Don't merge this copy",
+ "O HowLongToBeat não respondeu. Tente de novo mais tarde.": "HowLongToBeat didn't respond. Try again later.",
+ "Outra pasta de instalação do itch": "Another itch install folder",
+ "Padrão da aba": "Tab default",
+ "Rockstar": "Rockstar",
+ "Rockstar Games Launcher": "Rockstar Games Launcher",
+ "Sem status": "No status",
+ "Status": "Status",
+ "Status —": "Status —",
+ "Status: na fila": "Status: backlog",
+ "Status: zerado": "Status: beaten",
+ "Status…": "Status…",
+ "Sua nota": "Your rating",
+ "Sua nota —": "Your rating —",
+ "Sua nota…": "Your rating…",
+ "Também em": "Also on",
+ "Tempo para zerar": "How long to beat",
+ "Tempos para zerar atualizados": "How-long-to-beat times updated",
+ "Tirar a nota": "Remove rating",
+ "Tirar o status": "Remove status",
+ "Todos os jogos já foram conferidos nos últimos dias": "All games were already checked in the last few days",
+ "Um jogo que você tem na Steam e na Epic, por exemplo, aparece uma vez só. Ele abre pela cópia instalada (ou a mais jogada) e as outras ficam em “Também em” nos detalhes. O tempo jogado é somado.": "A game you own on Steam and Epic, for example, shows up only once. It opens through the installed copy (or the most played one) and the others are listed under “Also on” in the details. Time played is added up.",
+ "Vale para todas as abas. “Padrão da aba” mantém a ordem de cada uma (Recentes por data, Mais jogados por tempo…).": "Applies to every tab. “Tab default” keeps each tab's own order (Recent by date, Most played by time…).",
+ "Ver os detalhes desta cópia": "See this copy's details",
+ "Zerado": "Beaten",
+ "Zerados": "Beaten",
+ "· não instalado": "· not installed"
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.
@@ -855,6 +903,10 @@ export const patterns = [
  [
   "Orbita atualizado para a versão {0}! (antes: {1})",
   "Orbita updated to version {0}! (was {1})"
+ ],
+ [
+  "Buscando o tempo para zerar de {#0} jogos…",
+  "Looking up how long to beat for {#0} games…"
  ],
  [
   "Este projeto espera {0} (você escolheu {1}).",
@@ -1049,6 +1101,10 @@ export const patterns = [
   "Removed from “{0}”"
  ],
  [
+  "Instalar pela {0}",
+  "Install on {0}"
+ ],
+ [
   "Baixando {0} de {1}",
   "Downloading {0} of {1}"
  ],
@@ -1101,6 +1157,14 @@ export const patterns = [
   "Collections — {0}"
  ],
  [
+  "Sua nota — {0}",
+  "Your rating — {0}"
+ ],
+ [
+  "Jogar pela {0}",
+  "Play on {0}"
+ ],
+ [
   "JOGOS {#0}",
   "GAMES {#0}"
  ],
@@ -1119,6 +1183,10 @@ export const patterns = [
  [
   "{#0} dias",
   "{#0} days"
+ ],
+ [
+  "Status — {0}",
+  "Status — {0}"
  ],
  [
   "{#0}/100",

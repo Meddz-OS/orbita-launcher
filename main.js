@@ -21,6 +21,7 @@ const emulators = require('./src/main/emulators');
 const demo = require('./src/main/demo');
 const recompstore = require('./src/main/recompstore');
 const savebackup = require('./src/main/savebackup');
+const hltb = require('./src/main/hltb');
 
 const DEMO = process.argv.includes('--demo');
 if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
@@ -74,6 +75,8 @@ app.whenReady().then(async () => {
   updater = new Updater({ app, store, repo: require('./package.json').updateRepo || 'Meddz-OS/orbita-launcher', log: (m) => { try { const f = path.join(app.getPath('userData'), 'updates', 'update.log'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) { /* ignora */ } } });
   if (!DEMO && updater.mode() === 'auto' && updater.apply(true, { auto: true }) && await updater.waitInstallerStarted()) { app.quit(); return; }
   recompstore.init(path.dirname(store.mediaDir()));
+  hltb.init(store);
+  hltb.setLogger((m) => { try { const d = path.join(path.dirname(store.mediaDir()), 'logs'); fs.mkdirSync(d, { recursive: true }); fs.appendFileSync(path.join(d, 'howlongtobeat.log'), `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) {} });
   savebackup.init({ store, dataRoot: path.dirname(store.mediaDir()), docs: (() => { try { return app.getPath('documents'); } catch { return ''; } })(), isRunning: (id) => launcher.running().includes(id) });
   if (portable.state.migratedFrom) setTimeout(() => send('app:notice', `Sua biblioteca foi copiada de ${portable.state.migratedFrom} para a pasta do launcher.`), 3000);
   if (!portable.state.portable && portable.state.reason === 'sem permissão de escrita') setTimeout(() => send('app:notice', 'A pasta do launcher não permite gravação (ex.: Arquivos de Programas). Os dados estão indo para o AppData. Mova o Orbita para outra pasta para usar o modo portátil.'), 3000);
@@ -172,6 +175,9 @@ app.whenReady().then(async () => {
     if (s.general.minimizeOnLaunch && win) win.minimize();
   });
   savebackup.events.on('done', (r) => send('saves:done', r));
+  hltb.events.on('updated', (id) => send('game:updated', store.getGame(id)));
+  hltb.events.on('progress', (p) => send('hltb:progress', p));
+  hltb.events.on('error', (m) => send('hltb:progress', { error: m, left: 0, finished: true }));
   launcher.events.on('stopped', (info) => {
     send('game:stopped', info);
     if (!DEMO) savebackup.onStopped(info.id);
@@ -379,6 +385,10 @@ function registerIpc() {
   });
   ipcMain.handle('themes:custom', () => store.listCustomThemes());
   ipcMain.handle('themes:openFolder', () => shell.openPath(store.themesDir()));
+
+  // Tempo para zerar (HowLongToBeat)
+  ipcMain.handle('hltb:fetch', (_e, ids, force) => (DEMO ? 0 : hltb.enqueue(ids === 'all' ? store.listGames().filter((g) => !g.hidden).map((g) => g.id) : ids, { force: !!force })));
+  ipcMain.handle('hltb:clear', (_e, id) => store.updateGame(id, { hltb: { checked: Date.now(), found: false, ignored: true } }));
 
   // Backup de saves
   ipcMain.handle('saves:info', (_e, id) => savebackup.info(id));

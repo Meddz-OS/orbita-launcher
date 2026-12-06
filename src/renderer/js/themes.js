@@ -1,7 +1,7 @@
 // Layouts de tema. Cada tema monta a tela inicial e reage ao jogo em foco.
 import { h, icon, glyph, fmtPlaytime, fmtDate, SOURCE_LABEL, groupAbbr, groupLabel, tr } from './ui.js';
 import { locale } from './i18n.js';
-import { state, TABS, allTabs, collectionById, mediaUrl, visibleGames, sources, groupOf } from './state.js';
+import { state, TABS, allTabs, collectionById, statusById, mediaUrl, visibleGames, sources, groupOf } from './state.js';
 
 /* ------------------------------ Peças comuns ------------------------------ */
 function put(root, ...kids) { root.append(...kids.flat().filter(Boolean)); }
@@ -37,6 +37,7 @@ function badges(g) {
   if (!g.installed) out.push(h('span', { class: 'badge badge-dl' }, icon('download')));
   if (state.running.has(g.id)) out.push(h('span', { class: 'badge badge-run' }, icon('play')));
   if (g.favorite) out.push(h('span', { class: 'badge badge-fav' }, icon('starFill')));
+  if (g.status === 'beaten' || g.status === 'completed') out.push(h('span', { class: 'badge badge-done' + (g.status === 'completed' ? ' full' : ''), title: g.status === 'completed' ? '100%' : 'Zerado' }, icon(g.status === 'completed' ? 'trophy' : 'check')));
   return out.length ? h('div', { class: 'badges' }, out) : null;
 }
 
@@ -84,6 +85,7 @@ function filterChip(ctx) {
   if (f.source) parts.push(groupLabel(f.source));
   if (f.platform) parts.push(f.platform);
   if (f.collection && collectionById(f.collection)) parts.push(collectionById(f.collection).name);
+  if (f.status) parts.push(f.status === 'none' ? 'Sem status' : statusById(f.status).label);
   if (f.installedOnly) parts.push('Instalados');
   if (f.search) parts.push(`“${f.search}”`);
   if (!parts.length) return null;

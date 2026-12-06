@@ -87,3 +87,8 @@ Os saves passam de {#0} MB (limite nas configurações) ⟶ The saves are over {
 Backup automático ao fechar o jogo, quando algo mudou. Ficam os {#0} mais recentes. ⟶ Automatic backup when the game closes, if something changed. The {#0} latest are kept.
 Os saves de {0} voltam para como estavam em {1}. Antes disso, o Orbita guarda os saves de agora num backup, então dá para desfazer. ⟶ {0}'s saves go back to how they were on {1}. Before that, Orbita backs up the current saves, so you can undo it.
 O backup de {0} será apagado. Isso não mexe nos saves do jogo. ⟶ The backup from {0} will be deleted. This doesn't touch the game's saves.
+Status — {0} ⟶ Status — {0}
+Sua nota — {0} ⟶ Your rating — {0}
+Jogar pela {0} ⟶ Play on {0}
+Instalar pela {0} ⟶ Install on {0}
+Buscando o tempo para zerar de {#0} jogos… ⟶ Looking up how long to beat for {#0} games…

@@ -25,6 +25,9 @@ async function detectStores() {
     ubisoft: { found: exists(path.join(pf86, 'Ubisoft', 'Ubisoft Game Launcher')) },
     ea: { found: exists(path.join(pf, 'Electronic Arts', 'EA Desktop')) },
     battlenet: { found: exists(path.join(pd, 'Battle.net')) || exists(path.join(pf86, 'Battle.net')) },
+    amazon: { found: exists(path.join(lad, 'Amazon Games', 'App')) },
+    itch: { found: exists(path.join(ad, 'itch')) },
+    rockstar: { found: exists(path.join(pf, 'Rockstar Games', 'Launcher')) || exists(path.join(pf86, 'Rockstar Games', 'Launcher')) },
     hydra: { found: exists(path.join(ad, 'hydralauncher')) },
     recomplauncher: { found: exists(path.join(ad, 'com.recomplauncher.app')) || exists(path.join(lad, 'com.recomplauncher.app')) }
   };

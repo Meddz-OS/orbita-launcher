@@ -110,6 +110,9 @@ With more than one monitor, Orbita moves the cursor to the main monitor before a
 | Ubisoft Connect | Installed games | `uplay://launch/` |
 | EA app | Installed games | main executable |
 | Battle.net | Installed games | `Battle.net.exe --exec="launch …"` |
+| Amazon Games | Installed games (Windows registry) | `amazon-games://play/` |
+| itch.io | Games installed by the itch app, with title, cover and description (`.itch\receipt.json.gz`) | main executable |
+| Rockstar Games Launcher | Installed games | the game's executable (starts the Rockstar launcher) |
 | RecompLauncher (elripalda) | Installed games (`%APPDATA%\com.recomplauncher.app\library.json`), playtime and artwork from its catalog | `RecompLauncher.exe --play <id>` (its cloud saves) or the executable directly |
 | Hydra Launcher | Games with an executable in the Hydra library (`hydra-db`), playtime, artwork and recomps installed by Hydra | `hydralauncher://run` (Hydra tracks time and achievements) or the executable directly |
 | Orbita recomp store | Recomps installed by Orbita itself | executable, with the game copy arguments |
@@ -193,6 +196,15 @@ With a game launched by Orbita, **quickly tap Select + Start** to open the in-ga
 ### Closing a game with the controller
 
 Hold **Select + Start** for 1 second with a game open to close it and return to Orbita. The emulator is asked to close (so it has time to save) and is only forced if it doesn't respond. It works with the game in the foreground because it reads the controller directly from Windows (XInput; PlayStation controllers also through DirectInput). So the shortcut closes right away, Orbita turns off the emulators' "are you sure you want to quit?" prompt: in Dolphin only while playing, and in PCSX2, DuckStation, RPCS3, Ryujinx, Eden/Citron/Sudachi and Azahar/Citra by changing only that option in their config file (the original is saved as `.orbita-bak`). You can turn this off in the settings. In **Settings › Controller** you can change the combination (LB + RB + Select + Start, L3 + R3…), the hold time and whether it applies only to emulators and recomps (default) or to every game. The **Shortcut test** there shows what Windows is reading from the controller.
+
+## Organizing the library
+
+- **Status:** mark each game as Playing, Backlog, Beaten, 100% or Abandoned (button in the details or Y › Status…). Beaten and 100% games get a badge on the cover.
+- **Your rating:** 1 to 5 stars (Y › Your rating…).
+- **Sorting:** in the filter, sort every tab by name, last played, time played, added, year, critic rating, your rating, status or how long to beat. "Tab default" keeps each tab's own order.
+- **Filter by status:** in the filter, and in automatic collection rules too.
+- **Same game on several stores:** a game you own on Steam and Epic, for example, shows up only once. It opens through the installed copy (or the most played one), the others are listed under "Also on" in the details and time played is added up. You can turn it off in Settings › Stores & libraries, or split a single copy.
+- **How long to beat:** the details show how long it takes to finish the main story, main + extras and 100%, from HowLongToBeat. In Settings › Artwork & metadata you can look it up for every game at once.
 
 ## Collections
 
