@@ -2,6 +2,7 @@
 import { h, icon, glyph, modal, toast, confirmDialog, actionMenu, textField, choice, toggle, field, fmtPlaytime, fmtDate, SOURCE_LABEL, groupLabel, groupAbbr, osk, tr } from './ui.js';
 import { focus, focusFirst, onAction, current, input } from './nav.js';
 import { state, mediaUrl, gameById, platforms, sources, collections } from './state.js';
+import { openSaves } from './saves.js';
 import { gameCollections, openCollections, countIn } from './collections.js';
 import { art, logo } from './themes.js';
 import { locale } from './i18n.js';
@@ -86,6 +87,7 @@ export function gameOptions(g, opts = {}) {
     { icon: running ? 'stop' : 'play', label: running ? 'Parar jogo' : (g.installed ? 'Jogar' : 'Instalar'), action: () => running ? app.stop(g) : app.play(g) },
     !opts.fromDetails ? { icon: 'info', label: 'Detalhes', action: () => openDetails(g) } : null,
     { icon: g.favorite ? 'starFill' : 'star', label: g.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos', action: () => app.update(g.id, { favorite: !g.favorite }) },
+    { icon: 'save', label: 'Saves e backups', hint: 'Guardar ou restaurar os saves', action: () => openSaves(g) },
     { icon: 'bookmark', label: 'Coleções…', hint: 'Pôr ou tirar este jogo de uma coleção', action: () => gameCollections(g) },
     g.source === 'recomps' ? { icon: 'sparkle', label: 'Configurar cópia do jogo / atualizar', action: () => app.openRecomp(g.sourceId) } : null,
     { icon: 'image', label: 'Escolher capa, fundo, logo e ícone', action: () => openArtPicker(g, 'cover') },

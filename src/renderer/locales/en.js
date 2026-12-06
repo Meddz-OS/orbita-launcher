@@ -711,7 +711,67 @@ export const strings = {
  "Você também pode pôr um jogo na coleção pelo menu dele (botão Y › Coleções).": "You can also add a game to the collection from its menu (Y button › Collections).",
  "Vários separados por vírgula: vale qualquer um.": "Several separated by commas: any of them counts.",
  "Escolher jogos (1)": "Choose games (1)",
- "Coleções —": "Collections —"
+ "Coleções —": "Collections —",
+ "1 arquivo": "1 file",
+ "1 jogo conferido": "1 game checked",
+ "1 backup novo": "1 new backup",
+ "Abrir pasta dos backups": "Open backups folder",
+ "Adicionar pasta de saves": "Add save folder",
+ "Ainda não há saves para guardar": "There are no saves to back up yet",
+ "Antes de restaurar": "Before restoring",
+ "Apagar": "Delete",
+ "Apagar este backup": "Delete this backup",
+ "Apagar backup?": "Delete backup?",
+ "Arquivo de backup inválido": "Invalid backup file",
+ "Avisar quando o backup terminar": "Notify when the backup finishes",
+ "Backup não encontrado": "Backup not found",
+ "Backups": "Backups",
+ "Backup de saves": "Save backup",
+ "Cartões de memória": "Memory cards",
+ "Cartões de memória (VMU)": "Memory cards (VMU)",
+ "Deixe vazio para usar a pasta do Orbita. Uma pasta no OneDrive, Google Drive ou Dropbox leva os backups para a nuvem.": "Leave empty to use Orbita's folder. A folder in OneDrive, Google Drive or Dropbox takes the backups to the cloud.",
+ "Fazendo backup dos saves…": "Backing up saves…",
+ "Fazer backup agora": "Back up now",
+ "Fazer backup ao fechar o jogo": "Back up when the game closes",
+ "Fazer backup de todos agora": "Back up all now",
+ "Feche o jogo antes de restaurar os saves": "Close the game before restoring the saves",
+ "Feito por você": "Made by you",
+ "Guardar ou restaurar os saves": "Back up or restore the saves",
+ "Jogo não encontrado": "Game not found",
+ "Jogos com saves maiores que isso são pulados (alguns emuladores guardam muitos save states).": "Games with saves bigger than this are skipped (some emulators keep lots of save states).",
+ "Já há um backup deste jogo em andamento": "A backup of this game is already running",
+ "Mais recente": "Latest",
+ "Nada mudou desde o último backup": "Nothing changed since the last backup",
+ "Nenhum backup ainda.": "No backups yet.",
+ "Nenhum backup ainda. O Orbita guarda os saves sozinho quando você fecha o jogo, ou faça um agora.": "No backups yet. Orbita saves them by itself when you close the game, or make one now.",
+ "Não encontrei a pasta de saves deste jogo": "Couldn't find this game's save folder",
+ "Não encontrei a pasta de saves deste jogo. Escolha a pasta onde ele guarda os saves para o Orbita fazer o backup.": "Couldn't find this game's save folder. Choose the folder where it keeps its saves so Orbita can back them up.",
+ "Não foi possível fazer o backup": "Couldn't make the backup",
+ "Não foi possível restaurar": "Couldn't restore",
+ "O backup automático está desligado (Configurações › Saves).": "Automatic backup is off (Settings › Saves).",
+ "Onde ficam os saves": "Where the saves are",
+ "Os mais antigos são apagados quando passa desse número.": "The oldest ones are deleted past this number.",
+ "Os saves atuais são guardados antes": "Current saves are backed up first",
+ "Pasta dos backups": "Backups folder",
+ "Pasta escolhida": "Chosen folder",
+ "Quando você fecha um jogo de emulador ou recomp, o Orbita guarda uma cópia dos saves e save states (só quando algo mudou). Funciona com RetroArch, DuckStation, PCSX2, RPCS3, PPSSPP, Dolphin, Cemu, Ryujinx, Eden/Citron/Sudachi, Azahar/Citra, melonDS, mGBA, Snes9x, Mesen, Project64, Xenia e outros. Para qualquer outro jogo, escolha a pasta de saves no menu dele (Y › Saves e backups).": "When you close an emulator or recomp game, Orbita keeps a copy of its saves and save states (only when something changed). Works with RetroArch, DuckStation, PCSX2, RPCS3, PPSSPP, Dolphin, Cemu, Ryujinx, Eden/Citron/Sudachi, Azahar/Citra, melonDS, mGBA, Snes9x, Mesen, Project64, Xenia and more. For any other game, choose its save folder from its menu (Y › Saves and backups).",
+ "Quantos backups guardar por jogo": "How many backups to keep per game",
+ "Restaurar": "Restore",
+ "Restaurar este backup": "Restore this backup",
+ "Restaurar saves?": "Restore saves?",
+ "Saves": "Saves",
+ "Saves (junto da ROM)": "Saves (next to the ROM)",
+ "Saves de antes de restaurar": "Saves from before restoring",
+ "Saves e backups": "Saves and backups",
+ "Saves —": "Saves —",
+ "Save states": "Save states",
+ "Tamanho máximo dos saves de um jogo": "Maximum save size per game",
+ "Tirar esta pasta": "Remove this folder",
+ "Vazia": "Empty",
+ "Ver registro": "View log",
+ "GameCube": "GameCube",
+ "Wii": "Wii",
+ "NVRAM": "NVRAM"
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.
@@ -725,12 +785,20 @@ export const patterns = [
   "Installed version: {0}. Updates come from Orbita's Releases on GitHub and the file is verified (SHA-256) before installing. Your games, settings and data folders are not touched."
  ],
  [
+  "Os saves de {0} voltam para como estavam em {1}. Antes disso, o Orbita guarda os saves de agora num backup, então dá para desfazer.",
+  "{0}'s saves go back to how they were on {1}. Before that, Orbita backs up the current saves, so you can undo it."
+ ],
+ [
   "A versão {0} acabou de sair e o arquivo ainda está sendo gerado no GitHub. Confiro de novo em alguns minutos.",
   "Version {0} just came out and its file is still being built on GitHub. I'll check again in a few minutes."
  ],
  [
   "O pacote extraído está incompleto (resources\\\\app.asar com {0} bytes). Tento de novo depois.",
   "The extracted package is incomplete (resources\\\\app.asar is {0} bytes). I'll try again later."
+ ],
+ [
+  "Backup automático ao fechar o jogo, quando algo mudou. Ficam os {#0} mais recentes.",
+  "Automatic backup when the game closes, if something changed. The {#0} latest are kept."
  ],
  [
   "Esta cópia não consegue se atualizar sozinha ({0}). Baixe a versão nova pelo GitHub.",
@@ -753,8 +821,16 @@ export const patterns = [
   "I couldn't find {0} in the folder. Check that you chose the right copy."
  ],
  [
+  "O backup de {0} será apagado. Isso não mexe nos saves do jogo.",
+  "The backup from {0} will be deleted. This doesn't touch the game's saves."
+ ],
+ [
   "Sua biblioteca foi copiada de {0} para a pasta do launcher.",
   "Your library was copied from {0} into the launcher folder."
+ ],
+ [
+  "Os saves passam de {#0} MB (limite nas configurações)",
+  "The saves are over {#0} MB (limit in settings)"
  ],
  [
   "✓ Versão {0} baixada e conferida, pronta para instalar.",
@@ -861,6 +937,10 @@ export const patterns = [
   "{#0} games in this collection"
  ],
  [
+  "Saves restaurados: {#0}",
+  "Saves restored: {#0}"
+ ],
+ [
   "{#0} jogos encontrados",
   "{#0} games found"
  ],
@@ -879,6 +959,10 @@ export const patterns = [
  [
   "Escolher jogos ({#0})",
   "Choose games ({#0})"
+ ],
+ [
+  "{#0} jogos conferidos",
+  "{#0} games checked"
  ],
  [
   "{0} já está em execução",
@@ -901,12 +985,24 @@ export const patterns = [
   "Version {0}. Data in: {1}"
  ],
  [
+  "Saves de {0} guardados",
+  "{0} saves backed up"
+ ],
+ [
   "Cópia colocada em {0}",
   "Copy placed in {0}"
  ],
  [
   "Já configurados: {0}.",
   "Already set up: {0}."
+ ],
+ [
+  "{#0} backups novos",
+  "{#0} new backups"
+ ],
+ [
+  "Guardando saves: {0}",
+  "Backing up saves: {0}"
  ],
  [
   "Atualizar para v{0}",
@@ -937,6 +1033,10 @@ export const patterns = [
   "Added to “{0}”"
  ],
  [
+  "Backup feito ({0})",
+  "Backup done ({0})"
+ ],
+ [
   "{0} emuladores e {1}",
   "{0} emulators and {1}"
  ],
@@ -955,6 +1055,10 @@ export const patterns = [
  [
   "Tempo jogado {0}",
   "Time played {0}"
+ ],
+ [
+  "{#0} arquivos",
+  "{#0} files"
  ],
  [
   "{0} emulador e {1}",

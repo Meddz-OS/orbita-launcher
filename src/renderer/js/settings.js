@@ -7,6 +7,8 @@ import { state } from './state.js';
 import { THEMES, ACCENTS } from './themes.js';
 
 let app = null;
+import { savesSection } from './saves.js';
+
 export function bindSettingsApp(a) { app = a; }
 
 const SECTIONS = [
@@ -17,6 +19,7 @@ const SECTIONS = [
   { id: 'recomp', label: 'Recomps', icon: 'sparkle' },
   { id: 'music', label: 'Música', icon: 'play' },
   { id: 'controller', label: 'Controle', icon: 'gamepad' },
+  { id: 'saves', label: 'Saves', icon: 'save' },
   { id: 'metadata', label: 'Artes e metadados', icon: 'image' },
   { id: 'general', label: 'Geral', icon: 'settings' },
   { id: 'about', label: 'Sobre e atalhos', icon: 'info' }
@@ -37,7 +40,7 @@ export async function openSettings(startAt = 'appearance') {
     onclick: () => { cur = s.id; renderNav(); renderPane(); }
   }, icon(s.icon), s.label)), h('button', { class: 'set-nav-item close', onclick: () => m.close() }, icon('back'), 'Voltar'));
   const renderPane = async () => {
-    const builder = { setup: setupSection, appearance, libraries, emulators, recomp, music: musicSection, controller, metadata, general, about }[cur];
+    const builder = { setup: setupSection, appearance, libraries, emulators, recomp, music: musicSection, controller, saves: () => savesSection(save), metadata, general, about }[cur];
     pane.replaceChildren(...[].concat(await builder(rerender)));
     pane.scrollTop = 0;
   };

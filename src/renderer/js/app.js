@@ -313,6 +313,10 @@ function bindEvents() {
   document.addEventListener('modal-open', () => stopVideo());
   window.api.on.notice((msg) => toast(msg, 'info', 9000));
   window.api.on.updateStatus((st) => onUpdateStatus(st));
+  window.api.on.savesDone((r) => {
+    const sb = state.settings.saveBackup || {};
+    if (sb.notify !== false) toast(`Saves de ${r.name} guardados`, 'ok', 2500);
+  });
   window.api.on.updateDone((d) => toast(d.from === '?' ? `Orbita atualizado para a versão ${d.to}!` : `Orbita atualizado para a versão ${d.to}! (antes: ${d.from})`, 'info', 9000));
   window.api.update.status().then((st) => onUpdateStatus(st)).catch(() => {});
   window.api.on.libraryChanged(() => app.reload());

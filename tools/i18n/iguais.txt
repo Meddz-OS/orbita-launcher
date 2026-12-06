@@ -91,3 +91,7 @@ Backspace
 Escape
 [data-k="col:
 no
+Orbita Data\\backups-de-saves
+backup-de-saves.log
+backups-de-saves
+jogo

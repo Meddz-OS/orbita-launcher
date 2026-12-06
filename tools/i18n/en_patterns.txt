@@ -76,3 +76,14 @@ Coleções — {0} ⟶ Collections — {0}
 Removido de “{0}” ⟶ Removed from “{0}”
 Adicionado a “{0}” ⟶ Added to “{0}”
 A coleção “{0}” será apagada. Os jogos continuam na biblioteca. ⟶ The collection “{0}” will be deleted. The games stay in your library.
+{#0} arquivos ⟶ {#0} files
+{#0} backups novos ⟶ {#0} new backups
+{#0} jogos conferidos ⟶ {#0} games checked
+Backup feito ({0}) ⟶ Backup done ({0})
+Saves restaurados: {#0} ⟶ Saves restored: {#0}
+Guardando saves: {0} ⟶ Backing up saves: {0}
+Saves de {0} guardados ⟶ {0} saves backed up
+Os saves passam de {#0} MB (limite nas configurações) ⟶ The saves are over {#0} MB (limit in settings)
+Backup automático ao fechar o jogo, quando algo mudou. Ficam os {#0} mais recentes. ⟶ Automatic backup when the game closes, if something changed. The {#0} latest are kept.
+Os saves de {0} voltam para como estavam em {1}. Antes disso, o Orbita guarda os saves de agora num backup, então dá para desfazer. ⟶ {0}'s saves go back to how they were on {1}. Before that, Orbita backs up the current saves, so you can undo it.
+O backup de {0} será apagado. Isso não mexe nos saves do jogo. ⟶ The backup from {0} will be deleted. This doesn't touch the game's saves.

@@ -203,6 +203,12 @@ Open **Menu › Collections** (or the filter, or a game's menu with the Y button
 
 Each collection has its own sort order and can become a **tab on the home screen** (switch with LB/RB, and it can be the starting tab). Without a tab, it shows up in the library filter.
 
+## Save backup
+
+When you close an emulator or recomp game, Orbita keeps a copy of its saves and save states in `Orbita Data\backups-de-saves` (one .zip per backup, only when something changed, keeping the 10 latest per game). It already knows where RetroArch, DuckStation, PCSX2, RPCS3, shadPS4, PPSSPP, Vita3K, Dolphin, Cemu, Ryujinx, Eden/Citron/Sudachi, Azahar/Citra, melonDS, mGBA, Snes9x, Mesen, Project64, simple64, Flycast, Xenia and MAME keep their saves, portable versions included.
+
+From a game's menu (Y › **Saves and backups**) you can see where the saves are, back up right away, restore an older backup (current saves are backed up first, so you can undo it) and choose the save folder of any other game, PC games included. In **Settings › Saves** you choose how many backups to keep, the maximum size and the folder (a folder in OneDrive, Google Drive or Dropbox takes the backups to the cloud).
+
 ## Playtime
 
 Time is measured from the processes running inside the game folder (for store games) or from the emulator process. Steam playtime is imported on the first sync.

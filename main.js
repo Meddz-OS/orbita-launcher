@@ -20,6 +20,7 @@ const launcher = require('./src/main/launcher');
 const emulators = require('./src/main/emulators');
 const demo = require('./src/main/demo');
 const recompstore = require('./src/main/recompstore');
+const savebackup = require('./src/main/savebackup');
 
 const DEMO = process.argv.includes('--demo');
 if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
@@ -73,6 +74,7 @@ app.whenReady().then(async () => {
   updater = new Updater({ app, store, repo: require('./package.json').updateRepo || 'Meddz-OS/orbita-launcher', log: (m) => { try { const f = path.join(app.getPath('userData'), 'updates', 'update.log'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) { /* ignora */ } } });
   if (!DEMO && updater.mode() === 'auto' && updater.apply(true, { auto: true }) && await updater.waitInstallerStarted()) { app.quit(); return; }
   recompstore.init(path.dirname(store.mediaDir()));
+  savebackup.init({ store, dataRoot: path.dirname(store.mediaDir()), docs: (() => { try { return app.getPath('documents'); } catch { return ''; } })(), isRunning: (id) => launcher.running().includes(id) });
   if (portable.state.migratedFrom) setTimeout(() => send('app:notice', `Sua biblioteca foi copiada de ${portable.state.migratedFrom} para a pasta do launcher.`), 3000);
   if (!portable.state.portable && portable.state.reason === 'sem permissão de escrita') setTimeout(() => send('app:notice', 'A pasta do launcher não permite gravação (ex.: Arquivos de Programas). Os dados estão indo para o AppData. Mova o Orbita para outra pasta para usar o modo portátil.'), 3000);
   if (DEMO) await demo.seed(store);
@@ -169,8 +171,10 @@ app.whenReady().then(async () => {
     const s = store.getSettings();
     if (s.general.minimizeOnLaunch && win) win.minimize();
   });
+  savebackup.events.on('done', (r) => send('saves:done', r));
   launcher.events.on('stopped', (info) => {
     send('game:stopped', info);
+    if (!DEMO) savebackup.onStopped(info.id);
     send('library:changed', null);
     const s = store.getSettings();
     if (s.general.restoreOnExit && win) { win.restore(); win.focus(); if (s.general.startFullscreen) win.setFullScreen(true); }
@@ -375,6 +379,21 @@ function registerIpc() {
   });
   ipcMain.handle('themes:custom', () => store.listCustomThemes());
   ipcMain.handle('themes:openFolder', () => shell.openPath(store.themesDir()));
+
+  // Backup de saves
+  ipcMain.handle('saves:info', (_e, id) => savebackup.info(id));
+  ipcMain.handle('saves:backup', (_e, id) => savebackup.backup(id, { force: true, note: 'Manual' }));
+  ipcMain.handle('saves:restore', (_e, id, file) => savebackup.restore(id, file));
+  ipcMain.handle('saves:remove', (_e, id, file) => savebackup.remove(id, file));
+  ipcMain.handle('saves:setDirs', (_e, id, dirs) => { store.updateGame(id, { saveDirs: (dirs || []).filter(Boolean) }); return savebackup.info(id); });
+  ipcMain.handle('saves:openFolder', (_e, id) => {
+    const g = id ? store.getGame(id) : null;
+    const dir = g ? savebackup.gameFolder(g) : savebackup.backupRoot();
+    fs.mkdirSync(dir, { recursive: true });
+    return shell.openPath(dir);
+  });
+  ipcMain.handle('saves:backupAll', () => savebackup.backupAll((p) => send('saves:progress', p)));
+  ipcMain.handle('saves:openLog', () => shell.openPath(path.join(path.dirname(store.mediaDir()), 'logs', 'backup-de-saves.log')));
 
   ipcMain.handle('dialog:openFile', async (_e, opts) => {
     const r = await dialog.showOpenDialog(win, {

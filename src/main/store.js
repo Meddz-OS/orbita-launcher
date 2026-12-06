@@ -67,6 +67,7 @@ const DEFAULT_SETTINGS = {
     folders: [] // [{ path, depth }]
   },
   recompStore: { installDir: '', githubToken: '', autoUpdateCheck: true },
+  saveBackup: { enabled: true, keep: 10, dir: '', maxMB: 1024, notify: true },
   collections: [], // [{ id, name, kind: 'manual'|'auto', games: [], rules: {}, sort, tab }]
   emulators: [],   // [{ id, name, exe, args, presetId, platforms: [] }]
   romFolders: [],  // [{ id, path, emulatorId, platform, extensions, recursive }]

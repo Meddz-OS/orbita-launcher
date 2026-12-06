@@ -508,3 +508,13 @@ body[data-theme="lumen"] .bg-video { display: none; }
 .pick-games { max-height: 46vh; margin-top: .6rem; }
 .dialog .search-bar { font-size: 1.2rem; margin-bottom: .4rem; }
 .dialog .search-bar .search-input { flex: 1; background: none; border: 0; color: inherit; font: inherit; outline: none; padding: .4rem 0; }
+
+/* ---------- Saves e backups ---------- */
+.saves-dialog .sv-roots { display: grid; gap: .5rem; margin-bottom: .6rem; }
+.sv-root { display: grid; grid-template-columns: auto 1fr auto auto; gap: .8rem; align-items: center; padding: .7rem .9rem; background: var(--panel); border: 1px solid var(--line); border-radius: .7rem; }
+.sv-root > div { min-width: 0; display: grid; }
+.sv-path { opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-size { opacity: .75; white-space: nowrap; }
+.sv-list { max-height: 34vh; overflow: auto; }
+.saves-dialog .f-title { margin-top: 1rem; }
+.muted.small { font-size: .85em; }

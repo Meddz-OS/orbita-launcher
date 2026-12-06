@@ -213,6 +213,12 @@ Abra **Menu › Coleções** (ou o filtro, ou o menu do jogo no botão Y › Col
 
 Cada coleção tem a própria ordem e pode virar **aba na tela inicial** (troca com LB/RB e pode ser a aba inicial). Sem aba, ela aparece no filtro da biblioteca.
 
+## Backup de saves
+
+Quando você fecha um jogo de emulador ou recomp, o Orbita guarda uma cópia dos saves e save states em `Orbita Data\backups-de-saves` (um .zip por backup, só quando algo mudou, com os 10 mais recentes por jogo). Ele já sabe onde ficam os saves do RetroArch, DuckStation, PCSX2, RPCS3, shadPS4, PPSSPP, Vita3K, Dolphin, Cemu, Ryujinx, Eden/Citron/Sudachi, Azahar/Citra, melonDS, mGBA, Snes9x, Mesen, Project64, simple64, Flycast, Xenia e MAME, inclusive nas versões portáteis.
+
+No menu do jogo (Y › **Saves e backups**) dá para ver onde ficam os saves, fazer um backup na hora, restaurar um backup antigo (os saves de agora são guardados antes, então dá para desfazer) e escolher a pasta de saves de qualquer outro jogo, até de PC. Em **Configurações › Saves** você escolhe quantos backups guardar, o tamanho máximo e a pasta (uma pasta no OneDrive, Google Drive ou Dropbox leva os backups para a nuvem).
+
 ## Filtros por sistema
 
 Os jogos de emulador ficam separados por sistema (SNES, PS2, GameCube…) no filtro, na barra lateral do Spotlight e nas fileiras do tema Prateleiras, em vez de aparecerem todos juntos como "Emulador".

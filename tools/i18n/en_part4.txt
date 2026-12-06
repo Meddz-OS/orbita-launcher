@@ -77,3 +77,63 @@ Você também pode pôr um jogo na coleção pelo menu dele (botão Y › Coleç
 Vários separados por vírgula: vale qualquer um. ⟶ Several separated by commas: any of them counts.
 Escolher jogos (1) ⟶ Choose games (1)
 Coleções — ⟶ Collections —
+1 arquivo ⟶ 1 file
+1 jogo conferido ⟶ 1 game checked
+1 backup novo ⟶ 1 new backup
+Abrir pasta dos backups ⟶ Open backups folder
+Adicionar pasta de saves ⟶ Add save folder
+Ainda não há saves para guardar ⟶ There are no saves to back up yet
+Antes de restaurar ⟶ Before restoring
+Apagar ⟶ Delete
+Apagar este backup ⟶ Delete this backup
+Apagar backup? ⟶ Delete backup?
+Arquivo de backup inválido ⟶ Invalid backup file
+Avisar quando o backup terminar ⟶ Notify when the backup finishes
+Backup não encontrado ⟶ Backup not found
+Backups ⟶ Backups
+Backup de saves ⟶ Save backup
+Cartões de memória ⟶ Memory cards
+Cartões de memória (VMU) ⟶ Memory cards (VMU)
+Deixe vazio para usar a pasta do Orbita. Uma pasta no OneDrive, Google Drive ou Dropbox leva os backups para a nuvem. ⟶ Leave empty to use Orbita's folder. A folder in OneDrive, Google Drive or Dropbox takes the backups to the cloud.
+Fazendo backup dos saves… ⟶ Backing up saves…
+Fazer backup agora ⟶ Back up now
+Fazer backup ao fechar o jogo ⟶ Back up when the game closes
+Fazer backup de todos agora ⟶ Back up all now
+Feche o jogo antes de restaurar os saves ⟶ Close the game before restoring the saves
+Feito por você ⟶ Made by you
+Guardar ou restaurar os saves ⟶ Back up or restore the saves
+Jogo não encontrado ⟶ Game not found
+Jogos com saves maiores que isso são pulados (alguns emuladores guardam muitos save states). ⟶ Games with saves bigger than this are skipped (some emulators keep lots of save states).
+Já há um backup deste jogo em andamento ⟶ A backup of this game is already running
+Mais recente ⟶ Latest
+Nada mudou desde o último backup ⟶ Nothing changed since the last backup
+Nenhum backup ainda. ⟶ No backups yet.
+Nenhum backup ainda. O Orbita guarda os saves sozinho quando você fecha o jogo, ou faça um agora. ⟶ No backups yet. Orbita saves them by itself when you close the game, or make one now.
+Não encontrei a pasta de saves deste jogo ⟶ Couldn't find this game's save folder
+Não encontrei a pasta de saves deste jogo. Escolha a pasta onde ele guarda os saves para o Orbita fazer o backup. ⟶ Couldn't find this game's save folder. Choose the folder where it keeps its saves so Orbita can back them up.
+Não foi possível fazer o backup ⟶ Couldn't make the backup
+Não foi possível restaurar ⟶ Couldn't restore
+O backup automático está desligado (Configurações › Saves). ⟶ Automatic backup is off (Settings › Saves).
+Onde ficam os saves ⟶ Where the saves are
+Os mais antigos são apagados quando passa desse número. ⟶ The oldest ones are deleted past this number.
+Os saves atuais são guardados antes ⟶ Current saves are backed up first
+Pasta dos backups ⟶ Backups folder
+Pasta escolhida ⟶ Chosen folder
+Quando você fecha um jogo de emulador ou recomp, o Orbita guarda uma cópia dos saves e save states (só quando algo mudou). Funciona com RetroArch, DuckStation, PCSX2, RPCS3, PPSSPP, Dolphin, Cemu, Ryujinx, Eden/Citron/Sudachi, Azahar/Citra, melonDS, mGBA, Snes9x, Mesen, Project64, Xenia e outros. Para qualquer outro jogo, escolha a pasta de saves no menu dele (Y › Saves e backups). ⟶ When you close an emulator or recomp game, Orbita keeps a copy of its saves and save states (only when something changed). Works with RetroArch, DuckStation, PCSX2, RPCS3, PPSSPP, Dolphin, Cemu, Ryujinx, Eden/Citron/Sudachi, Azahar/Citra, melonDS, mGBA, Snes9x, Mesen, Project64, Xenia and more. For any other game, choose its save folder from its menu (Y › Saves and backups).
+Quantos backups guardar por jogo ⟶ How many backups to keep per game
+Restaurar ⟶ Restore
+Restaurar este backup ⟶ Restore this backup
+Restaurar saves? ⟶ Restore saves?
+Saves ⟶ Saves
+Saves (junto da ROM) ⟶ Saves (next to the ROM)
+Saves de antes de restaurar ⟶ Saves from before restoring
+Saves e backups ⟶ Saves and backups
+Saves — ⟶ Saves —
+Save states ⟶ Save states
+Tamanho máximo dos saves de um jogo ⟶ Maximum save size per game
+Tirar esta pasta ⟶ Remove this folder
+Vazia ⟶ Empty
+Ver registro ⟶ View log
+GameCube ⟶ GameCube
+Wii ⟶ Wii
+NVRAM ⟶ NVRAM
