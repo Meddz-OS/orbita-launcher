@@ -96,7 +96,7 @@ async function fetchSteam(g) {
     const pj = await http.json(`${base}/GetPlayerAchievements/v1/?key=${encodeURIComponent(key)}&steamid=${sid}&appid=${appid}&l=${c.lang}`, { timeout: 20000 });
     mine = (pj.playerstats && pj.playerstats.achievements) || [];
   } catch (e) {
-    if (e.status === 403 || e.status === 400) return { error: 'Perfil da Steam privado: deixe “Detalhes de jogos” como público para ver as conquistas' };
+    if (e.status === 403 || e.status === 400) return { error: 'Abra o jogo pela Steam uma vez para ver as conquistas (ou deixe “Detalhes de jogos” público no perfil da Steam)' };
     throw e;
   }
   const got = new Map(mine.map((a) => [a.apiname, a]));
@@ -227,8 +227,6 @@ async function run() {
           if (!(old && old.total)) store.updateGame(id, { achievements: { checked: Date.now(), error: r.error, total: 0, unlocked: 0, list: [] } });
           else store.updateGame(id, { achievements: { error: r.error } });
           events.emit('updated', id);
-          // Conta não configurada ou recusada: tira da fila os outros jogos da mesma origem
-          if (/recusou|privado/i.test(r.error)) { const left = queue.filter((x) => { const o = store.getGame(x); return o && o.source !== g.source; }); queue.length = 0; queue.push(...left); }
           continue;
         }
         const patch = { achievements: Object.assign({ checked: Date.now(), error: '' }, r.none ? { none: true, total: 0, unlocked: 0, list: [] } : r) };
