@@ -22,6 +22,9 @@ let bgUrl = null;
 let theme = null;
 let customStyle = null;
 
+let filterPrevTab = null;
+const narrowed = () => !!(state.filter.source || state.filter.platform || state.filter.collection);
+
 const app = {
   async init() {
     state.info = await window.api.app.info();
@@ -134,8 +137,20 @@ const app = {
     sounds.tab();
     app.render();
   },
-  setFilter(patch) { Object.assign(state.filter, patch); app.render(); },
-  clearFilter() { state.filter = { source: null, platform: null, installedOnly: false, search: '', collection: null }; app.render(); },
+  /**
+   * Ao escolher uma loja, sistema ou coleção, mostra todos os jogos dela (aba "Todos"),
+   * e não só os recentes ou mais jogados. Ao tirar o filtro, volta para a aba de antes.
+   */
+  setFilter(patch) {
+    const before = narrowed();
+    Object.assign(state.filter, patch);
+    const now = narrowed();
+    if (now && !before && state.tab !== 'all' && !state.tab.startsWith('col:')) { filterPrevTab = state.tab; state.tab = 'all'; }
+    else if (!now && before && filterPrevTab && state.tab === 'all') { state.tab = filterPrevTab; filterPrevTab = null; }
+    if (!now) filterPrevTab = filterPrevTab && state.tab === 'all' ? filterPrevTab : null;
+    app.render();
+  },
+  clearFilter() { app.setFilter({ source: null, platform: null, installedOnly: false, search: '', collection: null }); },
 
   async sync() {
     toast('Sincronizando bibliotecas…');

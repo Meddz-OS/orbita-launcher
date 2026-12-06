@@ -80,9 +80,7 @@ function collectionActions(c, refresh, parent) {
 /** Mostra a coleção na tela inicial: pela aba dela, ou como filtro na aba "Todos". */
 export function showCollection(c) {
   if (c.tab) { app.setFilter({ collection: null }); app.setTab('col:' + c.id); return; }
-  state.filter.collection = c.id;
-  state.filter.source = null;
-  if (state.tab !== 'all') app.setTab('all'); else app.render();
+  app.setFilter({ collection: c.id, source: null, platform: null });
 }
 
 /* ============================== NOVA COLEÇÃO ============================== */

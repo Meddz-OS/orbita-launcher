@@ -51,11 +51,16 @@ export function gamesForTab(tab = state.tab) {
   switch (tab) {
     case 'recent': {
       const played = list.filter((g) => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
-      const rest = list.filter((g) => !g.lastPlayed && g.installed).sort((a, b) => b.added - a.added);
+      // Com loja, sistema ou coleção escolhidos, mostra também os que nunca foram jogados
+      const all = !!(state.filter.source || state.filter.platform || state.filter.collection);
+      const rest = list.filter((g) => !g.lastPlayed && (all || g.installed)).sort((a, b) => b.added - a.added);
       return [...played, ...rest];
     }
     case 'favorites': return list.filter((g) => g.favorite).sort(byName);
-    case 'most': return list.filter((g) => g.playtime > 0).sort((a, b) => b.playtime - a.playtime);
+    case 'most': {
+      const all = !!(state.filter.source || state.filter.platform || state.filter.collection);
+      return list.filter((g) => all || g.playtime > 0).sort((a, b) => (b.playtime || 0) - (a.playtime || 0) || byName(a, b));
+    }
     case 'new': return [...list].sort((a, b) => b.added - a.added);
     case 'installed': return list.filter((g) => g.installed).sort(byName);
     default: return [...list].sort(byName);
