@@ -593,3 +593,22 @@ body[data-theme="lumen"] .bg-video { display: none; }
 .stats-layer .stats-page { display: block; }
 .d-ach-msg { display: grid; gap: .2rem; max-width: 30rem; }
 .d-ach-msg .d-hltb-title { margin: 0; }
+
+/* ---------- Prints ---------- */
+.d-shots:empty { display: none; }
+.d-shots { margin: -.4rem 0 1rem; }
+.d-shots-row { display: flex; gap: .5rem; }
+.d-shot { width: 8.5rem; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; background: rgba(0,0,0,.3); color: inherit; font: inherit; cursor: pointer; }
+.d-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.d-shot.more { width: 4.5rem; font-weight: 700; }
+.d-shot:focus, .d-shot.focused { outline: 2px solid var(--accent); }
+.gallery .st-head { flex-wrap: wrap; }
+.gl-actions { margin-left: auto; display: flex; gap: .5rem; }
+.gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: .9rem; }
+.gl-item { display: grid; gap: .4rem; padding: 0 0 .5rem; border: 1px solid var(--line); border-radius: .8rem; overflow: hidden; background: var(--panel); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gl-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.gl-item small { padding: 0 .7rem; opacity: .75; }
+.gl-item:focus, .gl-item.focused { outline: 3px solid var(--accent); }
+.gl-viewer { position: absolute; inset: 0; background: #000; display: grid; grid-template-rows: 1fr auto; }
+.gl-viewer > img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.gl-bar { display: flex; align-items: center; gap: 1rem; padding: .8rem 1.4rem; background: rgba(10,12,24,.9); }

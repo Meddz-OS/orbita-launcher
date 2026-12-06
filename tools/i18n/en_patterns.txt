@@ -103,3 +103,8 @@ Atualizando as conquistas de {#0} jogos… ⟶ Updating achievements for {#0} ga
 {#0} sessões ⟶ {#0} sessions
 {#0} instalados ⟶ {#0} installed
 {#0} na fila ⟶ {#0} in backlog
+Padrão da pasta de ROMs ({0}) ⟶ ROM folder default ({0})
+Padrão ({0}) ⟶ Default ({0})
+{0} (outro sistema) ⟶ {0} (other system)
+{#0} imagens ⟶ {#0} images
++{#0} ⟶ +{#0}

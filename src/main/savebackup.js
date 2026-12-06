@@ -148,7 +148,7 @@ function rootsFor(game) {
   let auto = [];
   const L = game.launch || {};
   if (L.type === 'emulator') {
-    const emu = (ctx.store.getSettings().emulators || []).find((e) => e.id === L.emulatorId);
+    const emu = (ctx.store.getSettings().emulators || []).find((e) => e.id === ((game.emuOverride || {}).emulatorId || L.emulatorId));
     if (emu) auto = emulatorRoots(emu.presetId, emu.exe, L.romPath);
   } else if (game.source === 'recomp' || game.source === 'recomps' || (game.extra && game.extra.recompId)) {
     auto = recompRoots(game);

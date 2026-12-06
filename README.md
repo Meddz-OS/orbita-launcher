@@ -223,6 +223,11 @@ Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e vol
 - As conquistas são atualizadas ao abrir os detalhes e logo depois de fechar o jogo.
 - **Estatísticas** (Menu › Estatísticas): horas jogadas, jogos na biblioteca, já jogados, zerados, horas deste mês, conquistas, horas por mês e por dia da semana, por loja e sistema, gêneros mais jogados, os 10 mais jogados, status e conquistas recentes. O histórico de sessões fica em `Orbita Data\historico-de-sessoes.jsonl` e começa a contar na versão 1.11.
 
+## Emulador por jogo e prints
+
+- **Emulador e core por jogo** (Y › Emulador e core…): use outro emulador, outro core do RetroArch (a lista vem da pasta `cores`) ou outros argumentos só para aquele jogo. Os outros jogos da pasta continuam com o emulador de sempre.
+- **Prints:** os detalhes mostram as capturas do jogo e Y › Prints abre a galeria em tela cheia (anterior/próximo com o controle). O Orbita junta os prints do menu dentro do jogo, da Steam (F12), do RetroArch, mGBA, melonDS, DuckStation, PCSX2, Snes9x, Mesen e MAME, e da Xbox Game Bar. Dá para adicionar outra pasta e usar um print como fundo do jogo.
+
 ## Coleções
 
 Abra **Menu › Coleções** (ou o filtro, ou o menu do jogo no botão Y › Coleções…) para juntar jogos do seu jeito:

@@ -4,6 +4,7 @@ import { focus, focusFirst, onAction, current, input } from './nav.js';
 import { state, mediaUrl, gameById, platforms, sources, collections, STATUSES, statusById, SORTS, copiesOf } from './state.js';
 import { openSaves } from './saves.js';
 import { achBox } from './achievements.js';
+import { shotsStrip, openGallery, openEmuOverride } from './gallery.js';
 import { openStats } from './stats.js';
 import { gameCollections, openCollections, countIn } from './collections.js';
 import { art, logo } from './themes.js';
@@ -44,6 +45,7 @@ export function openDetails(g) {
             g.userRating ? stat('Sua nota', '★'.repeat(g.userRating) + '☆'.repeat(5 - g.userRating)) : null),
           achBox(g),
           hltbBox(g),
+          shotsStrip(g),
           desc),
         h('div', { class: 'd-right' },
           art(g, 'cover', 'd-cover'),
@@ -155,6 +157,8 @@ export function gameOptions(g, opts = {}) {
     { icon: 'starFill', label: 'Sua nota…', hint: g.userRating ? '★'.repeat(g.userRating) : 'De 1 a 5 estrelas', action: () => pickRating(g, opts.fromDetails) },
     g.noMerge ? { icon: 'link', label: 'Juntar com as outras lojas de novo', action: async () => { await app.update(g.id, { noMerge: false }); app.render(); } } : null,
     { icon: 'clock', label: 'Buscar o tempo para zerar de novo', hint: 'HowLongToBeat', action: async () => { await window.api.hltb.fetch([g.id], true); toast('Buscando no HowLongToBeat…'); } },
+    g.launch && g.launch.type === 'emulator' ? { icon: 'gamepad', label: 'Emulador e core…', hint: g.emuOverride && (g.emuOverride.emulatorId || g.emuOverride.core) ? 'Escolhido para este jogo' : 'Usar outro emulador ou core só neste jogo', action: () => openEmuOverride(g) } : null,
+    { icon: 'image', label: 'Prints', hint: 'Galeria de capturas do jogo', action: () => openGallery(g) },
     { icon: 'save', label: 'Saves e backups', hint: 'Guardar ou restaurar os saves', action: () => openSaves(g) },
     { icon: 'bookmark', label: 'Coleções…', hint: 'Pôr ou tirar este jogo de uma coleção', action: () => gameCollections(g) },
     g.source === 'recomps' ? { icon: 'sparkle', label: 'Configurar cópia do jogo / atualizar', action: () => app.openRecomp(g.sourceId) } : null,

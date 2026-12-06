@@ -49,7 +49,7 @@ function create({ store, launcher, hotkey, getMainWindow, log, mediaDir }) {
 
   const emulatorOf = (g) => {
     if (!g.launch || g.launch.type !== 'emulator') return null;
-    return (store.getSettings().emulators || []).find((e) => e.id === g.launch.emulatorId) || null;
+    return (store.getSettings().emulators || []).find((e) => e.id === ((g.emuOverride || {}).emulatorId || g.launch.emulatorId)) || null;
   };
 
   /** Abre o menu (ou fecha, se já estiver aberto). */

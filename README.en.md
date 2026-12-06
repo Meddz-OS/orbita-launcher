@@ -213,6 +213,11 @@ Hold **Select + Start** for 1 second with a game open to close it and return to 
 - Achievements refresh when you open the details and right after you close the game.
 - **Statistics** (Menu › Statistics): hours played, games in the library, played, beaten, hours this month, achievements, hours per month and per weekday, by store and system, most played genres, top 10 most played, status and recent achievements. The session history is kept in `Orbita Data\historico-de-sessoes.jsonl` and starts counting in version 1.11.
 
+## Per-game emulator and screenshots
+
+- **Per-game emulator and core** (Y › Emulator and core…): use another emulator, another RetroArch core (listed from its `cores` folder) or other arguments for that game only. Other games in the folder keep the usual emulator.
+- **Screenshots:** the details show the game's screenshots and Y › Screenshots opens a full-screen gallery (previous/next with the controller). Orbita gathers screenshots from the in-game menu, Steam (F12), RetroArch, mGBA, melonDS, DuckStation, PCSX2, Snes9x, Mesen and MAME, and the Xbox Game Bar. You can add another folder and use a screenshot as the game's background.
+
 ## Collections
 
 Open **Menu › Collections** (or the filter, or a game's menu with the Y button › Collections…) to group games your way:

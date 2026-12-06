@@ -866,7 +866,33 @@ export const strings = {
  "Opcional: com a chave da Steam Web API (Lojas e bibliotecas) e o perfil com “Detalhes de jogos” público, aparecem também as conquistas de jogos nunca abertos neste PC.": "Optional: with the Steam Web API key (Stores & libraries) and a profile with public “Game details”, achievements also show up for games never opened on this PC.",
  "Para jogos que nunca foram abertos neste PC, o Orbita usa a chave da Steam Web API (o perfil precisa ter “Detalhes de jogos” público).": "For games never opened on this PC, Orbita uses the Steam Web API key (the profile needs public “Game details”).",
  "✓ Steam: as conquistas são lidas dos arquivos da própria Steam no seu PC, sem precisar de perfil público. Aparecem depois que o jogo foi aberto pela Steam ao menos uma vez.": "✓ Steam: achievements are read from Steam's own files on your PC, no public profile needed. They show up once the game has been opened through Steam at least once.",
- "Abra o jogo pela Steam uma vez para ver as conquistas (ou deixe “Detalhes de jogos” público no perfil da Steam)": "Open the game through Steam once to see its achievements (or set “Game details” to public in your Steam profile)"
+ "Abra o jogo pela Steam uma vez para ver as conquistas (ou deixe “Detalhes de jogos” público no perfil da Steam)": "Open the game through Steam once to see its achievements (or set “Game details” to public in your Steam profile)",
+ "Abrir pasta": "Open folder",
+ "Adicionar pasta de prints": "Add screenshot folder",
+ "Agora este print é o fundo do jogo": "This screenshot is now the game's background",
+ "Argumentos (opcional)": "Arguments (optional)",
+ "Core do RetroArch": "RetroArch core",
+ "Deixe vazio para usar os do emulador. Dá para usar {rom}, {romName}, {romDir}, {emuDir} e {core}.": "Leave empty to use the emulator's. You can use {rom}, {romName}, {romDir}, {emuDir} and {core}.",
+ "Emulador deste jogo salvo": "Emulator for this game saved",
+ "Emulador e core —": "Emulator and core —",
+ "Emulador e core…": "Emulator and core…",
+ "Escolhido para este jogo": "Chosen for this game",
+ "Este jogo voltou ao emulador padrão": "This game is back to the default emulator",
+ "Galeria de capturas do jogo": "Game screenshot gallery",
+ "Mostrar na pasta": "Show in folder",
+ "Nenhum print ainda. Tire prints pelo menu do jogo (aperte e solte Select + Start), pela Steam (F12), pelo emulador ou pela Xbox Game Bar (Win + Alt + PrtSc). Se o jogo guarda prints em outra pasta, use “Adicionar pasta de prints”.": "No screenshots yet. Take them from the in-game menu (press and release Select + Start), with Steam (F12), with the emulator or with the Xbox Game Bar (Win + Alt + PrtSc). If the game keeps screenshots in another folder, use “Add screenshot folder”.",
+ "Não achei a pasta “cores” do RetroArch. Escreva o nome do core sem o “_libretro.dll”.": "Couldn't find RetroArch's “cores” folder. Type the core name without “_libretro.dll”.",
+ "O core é o “emulador” dentro do RetroArch. Troque se o jogo roda melhor em outro (ex.: mupen64plus_next ou parallel_n64 no N64).": "The core is the “emulator” inside RetroArch. Switch if the game runs better on another one (e.g. mupen64plus_next or parallel_n64 on N64).",
+ "Padrão": "Default",
+ "Padrão da pasta de ROMs": "ROM folder default",
+ "Prints": "Screenshots",
+ "Prints —": "Screenshots —",
+ "Usar como fundo": "Use as background",
+ "Usar outro emulador ou core só neste jogo": "Use another emulator or core for this game only",
+ "Vale só para este jogo. Os outros jogos da mesma pasta continuam com o emulador de sempre.": "Applies to this game only. Other games in the same folder keep the usual emulator.",
+ "Voltar ao padrão": "Back to default",
+ "Orbita": "Orbita",
+ "1 imagem": "1 image"
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.
@@ -1036,6 +1062,10 @@ export const patterns = [
   "ROMs: {0} new, {1} updated"
  ],
  [
+  "Padrão da pasta de ROMs ({0})",
+  "ROM folder default ({0})"
+ ],
+ [
   "Atualizar para a versão {0}",
   "Update to version {0}"
  ],
@@ -1136,6 +1166,10 @@ export const patterns = [
   "{0} (custom)"
  ],
  [
+  "{0} (outro sistema)",
+  "{0} (other system)"
+ ],
+ [
   "{0} pastas de ROMs",
   "{0} ROM folders"
  ],
@@ -1220,6 +1254,10 @@ export const patterns = [
   "{#0} in backlog"
  ],
  [
+  "{#0} imagens",
+  "{#0} images"
+ ],
+ [
   "Baixando… {0}%",
   "Downloading… {0}%"
  ],
@@ -1276,6 +1314,10 @@ export const patterns = [
   "Status — {0}"
  ],
  [
+  "Padrão ({0})",
+  "Default ({0})"
+ ],
+ [
   "{#0}/100",
   "{#0}/100"
  ],
@@ -1286,6 +1328,10 @@ export const patterns = [
  [
   "Tema: {0}",
   "Theme: {0}"
+ ],
+ [
+  "+{#0}",
+  "+{#0}"
  ],
  [
   "✕ {0}",

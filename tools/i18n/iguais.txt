@@ -100,3 +100,4 @@ https://howlongtobeat.com
 em
 historico-de-sessoes.jsonl
 https://api.steampowered.com/ISteamUserStats
+ex.: snes9x

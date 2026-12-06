@@ -24,6 +24,7 @@ const savebackup = require('./src/main/savebackup');
 const hltb = require('./src/main/hltb');
 const achievements = require('./src/main/achievements');
 const history = require('./src/main/history');
+const screenshots = require('./src/main/screenshots');
 
 const DEMO = process.argv.includes('--demo');
 if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
@@ -79,6 +80,7 @@ app.whenReady().then(async () => {
   recompstore.init(path.dirname(store.mediaDir()));
   hltb.init(store);
   history.init(path.dirname(store.mediaDir()));
+  screenshots.init({ store, dataRoot: path.dirname(store.mediaDir()), docs: (() => { try { return app.getPath('documents'); } catch { return ''; } })(), videos: (() => { try { return app.getPath('videos'); } catch { return ''; } })() });
   achievements.init({ store, dataRoot: path.dirname(store.mediaDir()), log: (m) => { try { const d = path.join(path.dirname(store.mediaDir()), 'logs'); fs.mkdirSync(d, { recursive: true }); fs.appendFileSync(path.join(d, 'conquistas.log'), `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) {} } });
   hltb.setLogger((m) => { try { const d = path.join(path.dirname(store.mediaDir()), 'logs'); fs.mkdirSync(d, { recursive: true }); fs.appendFileSync(path.join(d, 'howlongtobeat.log'), `[${new Date().toLocaleString('pt-BR')}] ${m}\n`); } catch (_) {} });
   savebackup.init({ store, dataRoot: path.dirname(store.mediaDir()), docs: (() => { try { return app.getPath('documents'); } catch { return ''; } })(), isRunning: (id) => launcher.running().includes(id) });
@@ -398,6 +400,14 @@ function registerIpc() {
   ipcMain.handle('themes:custom', () => store.listCustomThemes());
   ipcMain.handle('themes:openFolder', () => shell.openPath(store.themesDir()));
 
+  ipcMain.handle('emulators:cores', (_e, emuId) => { const emu = (store.getSettings().emulators || []).find((x) => x.id === emuId); return emu ? emulators.listCores(emu.exe) : []; });
+
+  // Galeria de prints
+  ipcMain.handle('shots:list', (_e, id) => (DEMO ? demoShots(id) : screenshots.list(id)));
+  ipcMain.handle('shots:openFolder', (_e, id, file) => { if (file) shell.showItemInFolder(file); else shell.openPath(screenshots.folder(id)); });
+  ipcMain.handle('shots:setDirs', (_e, id, dirs) => store.updateGame(id, { shotDirs: (dirs || []).filter(Boolean) }));
+  ipcMain.handle('game:setEmu', (_e, id, ov) => store.updateGame(id, { emuOverride: ov && (ov.emulatorId || ov.core || ov.args) ? ov : { emulatorId: '', core: '', args: '' } }));
+
   // Conquistas e estatísticas
   ipcMain.handle('ach:fetch', (_e, ids, force) => (DEMO ? 0 : achievements.enqueue(ids === 'all' ? store.listGames().filter((g) => !g.hidden).map((g) => g.id) : ids, { force: !!force })));
   ipcMain.handle('ach:testRa', (_e, user, key) => achievements.testRa(user, key));
@@ -504,4 +514,11 @@ function demoHistory() {
     }
   }
   return out;
+}
+
+/** Modo demonstração: usa as artes do próprio jogo como "prints". */
+function demoShots(id) {
+  const g = store.getGame(id);
+  if (!g || !g.media) return [];
+  return ['hero', 'cover', 'logo'].map((k) => g.media[k]).filter(Boolean).map((rel, i) => ({ file: path.join(store.mediaDir(), rel), date: Date.now() - i * 86400e3, size: 0, source: 'Orbita' }));
 }

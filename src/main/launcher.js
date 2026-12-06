@@ -57,7 +57,9 @@ async function launch(store, id) {
     if (L.type === 'url') {
       await openUrl(L.url);
     } else if (L.type === 'emulator') {
-      const emu = (s.emulators || []).find((e) => e.id === L.emulatorId);
+      // Emulador escolhido só para este jogo (Y › Emulador e core) vale mais que o da pasta de ROMs
+      const ov = game.emuOverride || {};
+      const emu = (s.emulators || []).find((e) => e.id === (ov.emulatorId || L.emulatorId));
       if (!emu || !emu.exe) throw new Error('Emulador não configurado para este jogo. Edite o jogo ou vá em Configurações › Emuladores.');
       if (!w.exists(emu.exe)) throw new Error(`Executável do emulador não encontrado: ${emu.exe}`);
       if (!w.exists(L.romPath)) throw new Error(`ROM não encontrada: ${L.romPath}`);
@@ -91,7 +93,7 @@ async function launch(store, id) {
   const session = { id, start: Date.now(), firstSeen: null, lastSeen: null, child, trackDir, timer: null, done: false };
   sessions.set(id, session);
   store.updateGame(id, { lastPlayed: Date.now() });
-  events.emit('started', { id, name: game.name, pid: child && child.pid, trackDir, installDir: game.installDir || '', exe: (game.launch && game.launch.type === 'emulator' ? (((store.getSettings().emulators || []).find((e) => e.id === game.launch.emulatorId) || {}).exe) : game.launch && game.launch.exe) || '' });
+  events.emit('started', { id, name: game.name, pid: child && child.pid, trackDir, installDir: game.installDir || '', exe: (game.launch && game.launch.type === 'emulator' ? (((store.getSettings().emulators || []).find((e) => e.id === ((game.emuOverride || {}).emulatorId || game.launch.emulatorId)) || {}).exe) : game.launch && game.launch.exe) || '' });
 
   if (child) {
     child.on('error', () => finish(store, session));

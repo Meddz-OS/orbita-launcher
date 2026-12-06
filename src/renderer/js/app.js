@@ -11,6 +11,7 @@ import { bindSettingsApp, openSettings } from './settings.js';
 import { bindSetupApp, openSetup } from './setup.js';
 import { onUpdateStatus, retryUpdatePrompt } from './update.js';
 import { bindCollectionsApp, openCollections } from './collections.js';
+import { bindGalleryApp } from './gallery.js';
 import { setLanguage, resolveLang, misses } from './i18n.js';
 window.__i18nMisses = misses;
 
@@ -198,6 +199,7 @@ bindSetupApp(app);
 bindThemeHelpers(focus, sounds);
 bindRecompApp(app);
 bindCollectionsApp(app);
+bindGalleryApp(app);
 setDefaultFocus(() => (state.focusedId && main.querySelector(`[data-id="${CSS.escape(state.focusedId)}"]`)) || main.querySelector('.card, .c-item, .w-item'));
 
 /* ------------------------------- Fundo ------------------------------- */

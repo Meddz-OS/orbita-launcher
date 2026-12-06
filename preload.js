@@ -21,12 +21,12 @@ contextBridge.exposeInMainWorld('api', {
   },
   game: {
     launch: invoke('game:launch'), stop: invoke('game:stop'), running: invoke('game:running'),
-    openFolder: invoke('game:openFolder')
+    openFolder: invoke('game:openFolder'), setEmu: invoke('game:setEmu')
   },
   settings: { get: invoke('settings:get'), set: invoke('settings:set') },
   emulators: {
     presets: invoke('emulators:presets'), platforms: invoke('emulators:platforms'),
-    detect: invoke('emulators:detect'), scanRoms: invoke('emulators:scanRoms')
+    detect: invoke('emulators:detect'), scanRoms: invoke('emulators:scanRoms'), cores: invoke('emulators:cores')
   },
   update: {
     status: invoke('update:status'), check: invoke('update:check'), install: invoke('update:install'), skip: invoke('update:skip'), openLog: invoke('update:openLog')
@@ -49,6 +49,7 @@ contextBridge.exposeInMainWorld('api', {
     list: invoke('recomp:list'), install: invoke('recomp:install'), uninstall: invoke('recomp:uninstall'),
     romInfo: invoke('recomp:romInfo'), configureRom: invoke('recomp:configureRom'), setExe: invoke('recomp:setExe'), installs: invoke('recomp:installs')
   },
+  shots: { list: invoke('shots:list'), openFolder: invoke('shots:openFolder'), setDirs: invoke('shots:setDirs') },
   achievements: { fetch: invoke('ach:fetch'), testRa: invoke('ach:testRa') },
   stats: { history: invoke('stats:history') },
   hltb: { fetch: invoke('hltb:fetch'), clear: invoke('hltb:clear') },

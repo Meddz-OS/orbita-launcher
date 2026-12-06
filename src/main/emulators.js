@@ -223,8 +223,9 @@ function buildCommand(emulator, game, opts = {}) {
   const emuDir = path.dirname(emulator.exe);
   const platId = (game.extra && game.extra.platformId) || '';
   const preset = PRESETS.find((p) => p.id === emulator.presetId);
-  const core = (emulator.cores && emulator.cores[platId]) || (preset && preset.cores && preset.cores[platId]) || '';
-  const tpl = (game.launch.args && game.launch.args.trim()) || emulator.args || '"{rom}"';
+  const ov = game.emuOverride || {};
+  const core = ov.core || (emulator.cores && emulator.cores[platId]) || (preset && preset.cores && preset.cores[platId]) || '';
+  const tpl = (ov.args && ov.args.trim()) || (game.launch.args && game.launch.args.trim()) || emulator.args || '"{rom}"';
   const args = tpl
     .replace(/\{rom\}/g, rom)
     .replace(/\{romName\}/g, path.basename(rom).replace(/\.[^.]+$/, ''))
@@ -239,4 +240,12 @@ function buildCommand(emulator, game, opts = {}) {
   return { exe: emulator.exe, args: finalArgs, cwd: emuDir };
 }
 
-module.exports = { PLATFORMS, PRESETS: serializablePresets(), RAW_PRESETS: PRESETS, detectPreset, platformById, scanRomFolder, buildCommand, cleanRomName };
+/** Cores do RetroArch instalados (arquivos cores/*_libretro.dll). */
+function listCores(exe) {
+  try {
+    return fs.readdirSync(path.join(path.dirname(exe), 'cores')).filter((f) => /_libretro\.(dll|so|dylib)$/i.test(f))
+      .map((f) => f.replace(/_libretro\.(dll|so|dylib)$/i, '')).sort();
+  } catch (_) { return []; }
+}
+
+module.exports = { listCores, PLATFORMS, PRESETS: serializablePresets(), RAW_PRESETS: PRESETS, detectPreset, platformById, scanRomFolder, buildCommand, cleanRomName };
