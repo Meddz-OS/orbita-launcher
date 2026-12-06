@@ -8,7 +8,7 @@ import { tr } from './i18n.js';
 export function achSupported(g) {
   const s = state.settings;
   if (!g || (s.achievements && s.achievements.enabled === false)) return false;
-  if (g.source === 'steam') return !!s.integrations.steam.apiKey;
+  if (g.source === 'steam') return true; // lê os arquivos da Steam; a chave da Web API é só reserva
   const ra = (s.achievements && s.achievements.ra) || {};
   return g.source === 'emulator' && !!(ra.user && ra.apiKey);
 }
@@ -18,6 +18,7 @@ const pct = (a) => (a.total ? Math.round((a.unlocked / a.total) * 100) : 0);
 function summary(g, onOpen) {
   const a = g.achievements;
   if (!a || !a.checked) return achSupported(g) ? h('span', { class: 'muted' }, 'Buscando conquistas…') : null;
+  if (a.error && !a.total) return h('div', { class: 'd-ach-msg' }, h('span', { class: 'd-hltb-title' }, 'Conquistas'), h('small', { class: 'muted' }, a.error));
   if (a.none || !a.total) return null;
   const recent = a.list.filter((x) => x.unlocked).sort((x, y) => (y.date || 0) - (x.date || 0)).slice(0, 6);
   return h('button', { class: 'd-ach focusable', onclick: onOpen },
@@ -41,7 +42,8 @@ export function achBox(g) {
       if (!box.isConnected) { off(); return; }
       if (u && u.id === g.id && u.achievements && u.achievements.checked) { draw(u); off(); }
     });
-    setTimeout(() => { off(); if (box.isConnected && !((gameById(g.id) || {}).achievements || {}).checked) box.replaceChildren(); }, 60000);
+    // Sem resposta em 1 minuto: some com o "buscando" (o resultado aparece da próxima vez)
+    setTimeout(() => { off(); const cur = gameById(g.id); if (box.isConnected && cur && cur.achievements && cur.achievements.checked) draw(cur); else if (box.isConnected) box.replaceChildren(); }, 60000);
   }
   return box;
 }
@@ -85,7 +87,8 @@ export function achievementsSection(save) {
   return [
     section('Conquistas',
       toggle('Mostrar conquistas nos detalhes dos jogos', s.enabled !== false, (v) => save({ achievements: { enabled: v } }), 'Atualizadas ao abrir os detalhes e logo depois de fechar o jogo.'),
-      h('p', { class: steamOk ? 'rc-ok' : 'rc-warn' }, steamOk ? '✓ Steam: usando a chave da Steam Web API de Lojas e bibliotecas.' : '⚠ Steam: coloque a chave da Steam Web API em Lojas e bibliotecas. O perfil precisa ter “Detalhes de jogos” público.')),
+      h('p', { class: 'rc-ok' }, '✓ Steam: as conquistas são lidas dos arquivos da própria Steam no seu PC, sem precisar de perfil público. Aparecem depois que o jogo foi aberto pela Steam ao menos uma vez.'),
+      h('p', { class: 'muted' }, steamOk ? 'Para jogos que nunca foram abertos neste PC, o Orbita usa a chave da Steam Web API (o perfil precisa ter “Detalhes de jogos” público).' : 'Opcional: com a chave da Steam Web API (Lojas e bibliotecas) e o perfil com “Detalhes de jogos” público, aparecem também as conquistas de jogos nunca abertos neste PC.')),
     section('RetroAchievements (jogos de emulador)',
       h('p', { class: 'muted' }, 'Mostra as conquistas que você ganhou jogando com o RetroAchievements ligado no emulador (RetroArch, DuckStation, PCSX2, PPSSPP, Dolphin…). O jogo é reconhecido pelo arquivo da ROM ou pelo nome.'),
       textField('Usuário do RetroAchievements', ra.user, (v) => setRa({ user: v.trim() })),

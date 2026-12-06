@@ -591,3 +591,5 @@ body[data-theme="lumen"] .bg-video { display: none; }
 .st-ach-item small { opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stats-layer { display: block !important; padding: 0 !important; background: var(--bg); }
 .stats-layer .stats-page { display: block; }
+.d-ach-msg { display: grid; gap: .2rem; max-width: 30rem; }
+.d-ach-msg .d-hltb-title { margin: 0; }

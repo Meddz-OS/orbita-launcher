@@ -28,11 +28,61 @@ async function steamId() {
   return steamIdCache;
 }
 
+/* Conquistas lidas dos arquivos da própria Steam (appcache/stats): funcionam sem chave da Web API
+   e com o perfil privado. O esquema (nomes, ícones) aparece depois que o jogo foi aberto uma vez. */
+async function fetchSteamLocal(g) {
+  const c = cfg();
+  const appid = String(g.sourceId).replace(/\D/g, '');
+  let steamPath = null;
+  try { steamPath = await require('./libraries/steam').findSteamPath(c.steam); } catch (_) { return null; }
+  if (!steamPath) return null;
+  const dir = path.join(steamPath, 'appcache', 'stats');
+  const schemaFile = path.join(dir, `UserGameStatsSchema_${appid}.bin`);
+  if (!fs.existsSync(schemaFile)) return null;
+  const binvdf = require('./util/binvdf');
+  const schemaRoot = binvdf.parse(fs.readFileSync(schemaFile));
+  const schema = schemaRoot[appid] || Object.values(schemaRoot)[0] || {};
+  // Arquivo do usuário: o da conta logada ou, se não souber, o mais recente
+  let userFile = null;
+  const sid = await steamId();
+  if (sid) { const f = path.join(dir, `UserGameStats_${BigInt(sid) - 76561197960265728n}_${appid}.bin`); if (fs.existsSync(f)) userFile = f; }
+  if (!userFile) {
+    const cands = (fs.readdirSync(dir).filter((n) => new RegExp(`^UserGameStats_\\d+_${appid}\\.bin$`).test(n)))
+      .map((n) => ({ n, t: fs.statSync(path.join(dir, n)).mtimeMs })).sort((a, b) => b.t - a.t);
+    if (cands.length) userFile = path.join(dir, cands[0].n);
+  }
+  let user = {};
+  if (userFile) { try { const r = binvdf.parse(fs.readFileSync(userFile)); user = r.cache || Object.values(r)[0] || {}; } catch (e) { log(`Conquistas: não li ${path.basename(userFile)}: ${e.message}`); } }
+  const pick = (v) => (v && typeof v === 'object' ? (v[c.lang] || v.english || Object.values(v).find((x) => typeof x === 'string') || '') : String(v || ''));
+  const cdn = (f) => (f ? `https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/${appid}/${f}` : '');
+  const list = [];
+  for (const [statId, st] of Object.entries(schema.stats || {})) {
+    if (!st || typeof st !== 'object' || !st.bits) continue;
+    const u = user[statId] || {};
+    const data = (Number(u.data) || 0) >>> 0;
+    const times = u.AchievementTimes || {};
+    for (const [bitKey, b] of Object.entries(st.bits)) {
+      if (!b || typeof b !== 'object') continue;
+      const bit = Number(b.bit !== undefined ? b.bit : bitKey);
+      const d = b.display || {};
+      const unlocked = bit < 32 && ((data >>> bit) & 1) === 1;
+      list.push({
+        id: b.name || `${statId}_${bit}`, name: pick(d.name) || b.name || '', desc: pick(d.desc), hidden: String(d.hidden) === '1',
+        icon: cdn(d.icon), iconLocked: cdn(d.icon_gray || d.icon), unlocked, date: unlocked && times[bitKey] ? Number(times[bitKey]) * 1000 : 0
+      });
+    }
+  }
+  if (!list.length) return { none: true };
+  return { source: 'steam', total: list.length, unlocked: list.filter((a) => a.unlocked).length, list, url: `https://steamcommunity.com/stats/${appid}/achievements`, local: true };
+}
+
 async function fetchSteam(g) {
+  // Primeiro os arquivos locais da Steam (não dependem do perfil público nem da chave)
+  try { const local = await fetchSteamLocal(g); if (local) return local; } catch (e) { log(`Conquistas: leitura local de "${g.name}" falhou: ${e.message}`); }
   const c = cfg();
   const key = c.steam.apiKey;
   const sid = await steamId();
-  if (!key || !sid) return { error: 'Configure a chave da Steam Web API (Configurações › Lojas e bibliotecas)' };
+  if (!key || !sid) return { error: 'Abra o jogo pela Steam uma vez para o Orbita ler as conquistas dele' };
   const appid = String(g.sourceId).replace(/\D/g, '');
   const base = 'https://api.steampowered.com/ISteamUserStats';
   let schema = [];
@@ -139,7 +189,7 @@ async function fetchRa(g) {
 function supported(g) {
   if (!g) return false;
   const c = cfg();
-  if (g.source === 'steam') return !!c.steam.apiKey;
+  if (g.source === 'steam') return true;
   if (g.source === 'emulator') return !!(c.ra.user && c.ra.apiKey && RA_CONSOLES[(g.extra && g.extra.platformId) || '']);
   return false;
 }
@@ -151,7 +201,7 @@ function enqueue(ids, { force = false, maxAge = 6 * 3600e3 } = {}) {
     const g = store.getGame(id);
     if (!supported(g)) continue;
     const a = g.achievements;
-    if (!force && a && a.checked && Date.now() - a.checked < (a.none ? 7 * 86400e3 : maxAge)) continue;
+    if (!force && a && a.checked && Date.now() - a.checked < (a.none ? 7 * 86400e3 : a.error ? 3600e3 : maxAge)) continue;
     if (!queue.includes(id)) queue.push(id);
   }
   run();
@@ -172,11 +222,16 @@ async function run() {
         if (r.error) {
           log(`Conquistas: ${g.name}: ${r.error}`);
           events.emit('error', r.error);
+          // Guarda o motivo para a tela mostrar (em vez de ficar "buscando"); tenta de novo em 1 hora
+          const old = (store.getGame(id) || {}).achievements;
+          if (!(old && old.total)) store.updateGame(id, { achievements: { checked: Date.now(), error: r.error, total: 0, unlocked: 0, list: [] } });
+          else store.updateGame(id, { achievements: { error: r.error } });
+          events.emit('updated', id);
           // Conta não configurada ou recusada: tira da fila os outros jogos da mesma origem
-          if (/configure|recusou|privado/i.test(r.error)) { const left = queue.filter((x) => { const o = store.getGame(x); return o && o.source !== g.source; }); queue.length = 0; queue.push(...left); }
+          if (/recusou|privado/i.test(r.error)) { const left = queue.filter((x) => { const o = store.getGame(x); return o && o.source !== g.source; }); queue.length = 0; queue.push(...left); }
           continue;
         }
-        const patch = { achievements: Object.assign({ checked: Date.now() }, r.none ? { none: true, total: 0, unlocked: 0, list: [] } : r) };
+        const patch = { achievements: Object.assign({ checked: Date.now(), error: '' }, r.none ? { none: true, total: 0, unlocked: 0, list: [] } : r) };
         if (r.raGameId) patch.extra = { raGameId: r.raGameId };
         delete patch.achievements.raGameId;
         store.updateGame(id, patch);

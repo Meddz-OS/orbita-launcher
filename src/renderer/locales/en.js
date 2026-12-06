@@ -861,7 +861,11 @@ export const strings = {
  "Ver na Steam": "View on Steam",
  "Ver no RetroAchievements": "View on RetroAchievements",
  "⚠ Steam: coloque a chave da Steam Web API em Lojas e bibliotecas. O perfil precisa ter “Detalhes de jogos” público.": "⚠ Steam: add the Steam Web API key in Stores & libraries. The profile needs public “Game details”.",
- "✓ Steam: usando a chave da Steam Web API de Lojas e bibliotecas.": "✓ Steam: using the Steam Web API key from Stores & libraries."
+ "✓ Steam: usando a chave da Steam Web API de Lojas e bibliotecas.": "✓ Steam: using the Steam Web API key from Stores & libraries.",
+ "Abra o jogo pela Steam uma vez para o Orbita ler as conquistas dele": "Open the game through Steam once so Orbita can read its achievements",
+ "Opcional: com a chave da Steam Web API (Lojas e bibliotecas) e o perfil com “Detalhes de jogos” público, aparecem também as conquistas de jogos nunca abertos neste PC.": "Optional: with the Steam Web API key (Stores & libraries) and a profile with public “Game details”, achievements also show up for games never opened on this PC.",
+ "Para jogos que nunca foram abertos neste PC, o Orbita usa a chave da Steam Web API (o perfil precisa ter “Detalhes de jogos” público).": "For games never opened on this PC, Orbita uses the Steam Web API key (the profile needs public “Game details”).",
+ "✓ Steam: as conquistas são lidas dos arquivos da própria Steam no seu PC, sem precisar de perfil público. Aparecem depois que o jogo foi aberto pela Steam ao menos uma vez.": "✓ Steam: achievements are read from Steam's own files on your PC, no public profile needed. They show up once the game has been opened through Steam at least once."
 };
 
 // Frases com valores: {0}, {1}… são trocados pelos valores reais.

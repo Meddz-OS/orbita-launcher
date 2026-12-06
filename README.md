@@ -218,7 +218,7 @@ Segure **Select + Start** por 1 segundo, com o jogo aberto, para fechá-lo e vol
 
 ## Conquistas e estatísticas
 
-- **Conquistas da Steam:** aparecem nos detalhes do jogo (quantas você tem, barra de progresso e as últimas desbloqueadas), com uma tela com a lista completa. Usam a chave da Steam Web API de Configurações › Lojas e bibliotecas, e o perfil precisa ter "Detalhes de jogos" público.
+- **Conquistas da Steam:** aparecem nos detalhes do jogo (quantas você tem, barra de progresso e as últimas desbloqueadas), com uma tela com a lista completa. São lidas dos arquivos da própria Steam no seu PC (pasta `appcache\stats`), então não precisa de perfil público nem de chave: basta o jogo ter sido aberto pela Steam uma vez. Para jogos nunca abertos no PC, o Orbita usa a chave da Steam Web API, se você tiver uma (aí o perfil precisa ter "Detalhes de jogos" público).
 - **RetroAchievements:** para jogos de emulador. Em Configurações › Conquistas, coloque seu usuário e a Web API Key do site. O jogo é reconhecido pelo arquivo da ROM (cartuchos) ou pelo nome (discos). Mostra também os pontos e dá para contar só o modo hardcore.
 - As conquistas são atualizadas ao abrir os detalhes e logo depois de fechar o jogo.
 - **Estatísticas** (Menu › Estatísticas): horas jogadas, jogos na biblioteca, já jogados, zerados, horas deste mês, conquistas, horas por mês e por dia da semana, por loja e sistema, gêneros mais jogados, os 10 mais jogados, status e conquistas recentes. O histórico de sessões fica em `Orbita Data\historico-de-sessoes.jsonl` e começa a contar na versão 1.11.

@@ -208,7 +208,7 @@ Hold **Select + Start** for 1 second with a game open to close it and return to 
 
 ## Achievements and statistics
 
-- **Steam achievements:** shown in the game details (how many you have, a progress bar and the latest unlocked), with a screen listing all of them. They use the Steam Web API key from Settings › Stores & libraries, and the profile needs public "Game details".
+- **Steam achievements:** shown in the game details (how many you have, a progress bar and the latest unlocked), with a screen listing all of them. They are read from Steam's own files on your PC (`appcache\stats` folder), so no public profile or key is needed: the game just has to have been opened through Steam once. For games never opened on the PC, Orbita uses the Steam Web API key if you have one (then the profile needs public "Game details").
 - **RetroAchievements:** for emulator games. In Settings › Achievements, enter your username and the site's Web API Key. The game is recognized by its ROM file (cartridges) or by name (discs). Points are shown too, and you can count hardcore mode only.
 - Achievements refresh when you open the details and right after you close the game.
 - **Statistics** (Menu › Statistics): hours played, games in the library, played, beaten, hours this month, achievements, hours per month and per weekday, by store and system, most played genres, top 10 most played, status and recent achievements. The session history is kept in `Orbita Data\historico-de-sessoes.jsonl` and starts counting in version 1.11.
